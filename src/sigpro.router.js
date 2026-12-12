@@ -45,11 +45,9 @@ if (import.meta.hot) {
 }
 
 export const router = (routes) => {
-  const sorted = [...routes].sort((a, b) =>
-    a.path.split('/').filter(p => p[0] === ':').length -
-    b.path.split('/').filter(p => p[0] === ':').length ||
-    (b.path === '*') - (a.path === '*')
-  );
+  // '*' always sorts last so it becomes the fallback (sorted[length-1]) for unmatched paths.
+  const rank = r => r.path === '*' ? Infinity : r.path.split('/').filter(p => p[0] === ':').length;
+  const sorted = [...routes].sort((a, b) => (rank(a) - rank(b)) || 0); // NaN (two '*') → 0, stable
 
   const hook = document.createElement('div');
   hook.classList.add('router-hook');
@@ -74,7 +72,7 @@ export const router = (routes) => {
 
     let route = sorted.find(r =>
       r.path.split('/').filter(Boolean).length === p2.length &&
-      r.path.split('/').every((p, i) => p[0] === ':' || p === p2[i])
+      r.path.split('/').filter(Boolean).every((p, i) => p[0] === ':' || p === p2[i])
     );
     if (!route) route = sorted[sorted.length - 1];
 
@@ -111,8 +109,10 @@ export const router = (routes) => {
 
 router.to = path => {
   const p = '/' + path.replace(/^\//, '');
-  if (mode === 'history') history.pushState({}, '', p);
-  else location.hash = '#/' + p;
+  // pushState fires no event: update the signal manually. Hash mode needs no manual
+  // update (location.hash fires hashchange), and '#' + p avoids a double slash.
+  if (mode === 'history') { history.pushState({}, '', p); currentPath(readPath()); }
+  else location.hash = '#' + p;
 };
 router.back = () => history.back();
 router.path = () => currentPath();

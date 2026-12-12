@@ -559,6 +559,9 @@ export function h(tag, props = {}, ...children) {
     return DOC.createComment('invalid tag');
   }
 
+  // Ready-made node as tag (e.g. a router hook): returned as-is so mount() can use it.
+  if (typeof Node !== 'undefined' && tag instanceof Node) return tag;
+
   if (typeof tag === 'function') {
     let element;
     const stop = effectScope(() => {
