@@ -9,6 +9,7 @@
  * Module map (see package.json "exports"):
  *   'sigpro'        → src/sigpro.js         core reactivity + h() renderer
  *   'sigpro/router' → src/sigpro.router.js  hash/history router
+ *   'sigpro/lang'   → src/sigpro.lang.js    minimal reactive i18n layer
  *   'sigpro/vite'   → src/sigpro.vite.js    file-based routes Vite plugin
  */
 
@@ -235,22 +236,6 @@ export const currentPath: Signal<string>;
 
 /** Params of the matched route (`:name` segments), replaced on every navigation. */
 export const routerParams: Signal<Record<string, string>>;
-
-// ============================================================================
-// i18n — exported from 'sigpro'
-// ============================================================================
-
-/** Active locale signal (default `'en'`). */
-export const currentLocale: Signal<string>;
-
-/** Registers translations for one or more locales. @example addLang({ en: { hello: "Hello" }, es: { hello: "Hola" } }) */
-export function addLang(obj: Record<string, Record<string, string>>): void;
-
-/** Sets the active locale — no-op if that locale has no registered translations. */
-export function setLocale(locale: string): void;
-
-/** Reactive translation getter: `t('key')` returns a signal-like read function; falls back to the key itself. */
-export function t(key: string): () => string;
 
 // ============================================================================
 // HTTP — exported from 'sigpro'

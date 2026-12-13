@@ -1,6 +1,6 @@
 {
   "name": "sigpro",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -22,6 +22,11 @@
       "import": "./src/sigpro.router.js",
       "default": "./src/sigpro.router.js"
     },
+    "./lang": {
+      "types": "./sigpro.lang.d.ts",
+      "import": "./src/sigpro.lang.js",
+      "default": "./src/sigpro.lang.js"
+    },
     "./vite": {
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.vite.js",
@@ -31,6 +36,7 @@
   "files": [
     "src/",
     "sigpro.d.ts",
+    "sigpro.lang.d.ts",
     "sigpro.virtual.d.ts"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",

@@ -346,7 +346,7 @@ h2(() => `Slug: ${routerParams().slug}`);
 ### `addLang(translations)`, `setLocale(locale)`
 
 ```javascript
-import { addLang, setLocale, t, currentLocale } from 'sigpro';
+import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 
 addLang({
   en: { hello: 'Hello' },

@@ -166,7 +166,7 @@ router.path(); // current path
 ### i18n
 
 ```javascript
-import { addLang, setLocale, t } from "sigpro";
+import { addLang, setLocale, t } from "sigpro/lang";
 
 addLang({
   en: { hello: "Hello" },
