@@ -14,9 +14,7 @@
   {
     "imports": {
       "sigpro": "./src/sigpro.js",
-      "sigpro/router": "./src/sigpro.router.js",
-      "sigpro/lang": "./src/sigpro.lang.js",
-      "sigpro/http": "./src/sigpro.db.js"
+      "sigpro/router": "./src/sigpro.router.js"
     }
   }
   </script>
@@ -78,8 +76,6 @@
       window.SigPro = SigPro;
       SigPro.exposeTags();
       await import("./src/sigpro.router.js").catch(() => {});
-      await import("./src/sigpro.lang.js").catch(() => {});
-      await import("./src/sigpro.db.js").catch(() => {});
       await import("./src/sigpro.convert.js").catch(() => {});
       await import("./src/sigpro.convert2.js").catch(() => {});
     })();

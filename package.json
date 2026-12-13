@@ -1,6 +1,6 @@
 {
   "name": "sigpro",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -21,16 +21,6 @@
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.router.js",
       "default": "./src/sigpro.router.js"
-    },
-    "./lang": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.lang.js",
-      "default": "./src/sigpro.lang.js"
-    },
-    "./db": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.db.js",
-      "default": "./src/sigpro.db.js"
     },
     "./vite": {
       "types": "./sigpro.d.ts",

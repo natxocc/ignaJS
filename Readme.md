@@ -166,7 +166,7 @@ router.path(); // current path
 ### i18n
 
 ```javascript
-import { addLang, setLocale, t } from "sigpro/lang";
+import { addLang, setLocale, t } from "sigpro";
 
 addLang({
   en: { hello: "Hello" },
@@ -181,7 +181,7 @@ h1(t("hello")); // "Hola" (reactive, updates when locale changes)
 ### HTTP Helper
 
 ```javascript
-import { db } from "sigpro/db";
+import { db } from "sigpro";
 
 const loading = signal(false);
 const data = await db("/api/users", null, loading);

@@ -1,20 +1,19 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/db' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and submodules for routing, i18n and HTTP. Source of truth is `src/*.js`; `sigpro.d.ts` mirrors it — keep both in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, i18n and a fetch helper in the core entry, plus submodules for routing and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` mirrors it — keep both in sync when changing the API.
 
 ## Imports
 
 ```js
 import { signal, computed, effect, watch, batch, untrack, local,
-         h, mount, unmount, teleport, slots, exposeTags, onMount, onError } from 'sigpro';
+         h, mount, unmount, teleport, slots, exposeTags, onMount, onError,
+         addLang, setLocale, t, currentLocale, db } from 'sigpro';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
-import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
-import { db } from 'sigpro/db';
 ```
 
 ## Reactivity rules
@@ -69,7 +68,7 @@ mount(App, '#app');                          // router() returns a hook Node —
 - `router.to(path)` / `.back()` / `.path()`; `currentPath`, `routerParams` are signals. Default mode is hash (`#/user/42`); `setRouterMode('history')` uses pathname+search (pushState updates the signal manually).
 - Every navigation re-renders the route component from scratch — local state inside a route component is lost; keep shared state in module-level signals.
 
-### i18n (`sigpro/lang`)
+### i18n (main entry)
 
 ```js
 addLang({ en: { hello: 'Hello' }, es: { hello: 'Hola' } });
@@ -77,7 +76,7 @@ setLocale('es');   // no-op if the locale was not registered
 t('hello');         // reactive getter; falls back to the key itself
 ```
 
-### HTTP (`sigpro/db`)
+### HTTP (main entry)
 
 `db(url, data = null, loading = null, abortSignal = null)` → Promise. POSTs when `data != null`, GETs otherwise. Plain objects JSON-encoded; FormData/Blob/URLSearchParams sent raw (no Content-Type). Cookies included (`credentials: 'include'`). Non-2xx throws an Error with `.status`/`.statusText`; 204/205 resolve to null.
 

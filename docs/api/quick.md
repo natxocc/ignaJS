@@ -346,7 +346,7 @@ h2(() => `Slug: ${routerParams().slug}`);
 ### `addLang(translations)`, `setLocale(locale)`
 
 ```javascript
-import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
+import { addLang, setLocale, t, currentLocale } from 'sigpro';
 
 addLang({
   en: { hello: 'Hello' },
@@ -391,7 +391,7 @@ GET when `data` is omitted, POST otherwise. Calls `loading(true/false)` if provi
 On non-2xx responses, the thrown `Error` has `status` and `statusText`. Returns `null` for 204/205. Parses the response as JSON.
 
 ```javascript
-import { db } from 'sigpro/db';
+import { db } from 'sigpro';
 import { signal } from 'sigpro';
 
 const loading = signal(false);

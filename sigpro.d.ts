@@ -9,8 +9,6 @@
  * Module map (see package.json "exports"):
  *   'sigpro'        → src/sigpro.js         core reactivity + h() renderer
  *   'sigpro/router' → src/sigpro.router.js  hash/history router
- *   'sigpro/lang'   → src/sigpro.lang.js    i18n
- *   'sigpro/db'     → src/sigpro.db.js      fetch helper
  *   'sigpro/vite'   → src/sigpro.vite.js    file-based routes Vite plugin
  */
 
@@ -239,7 +237,7 @@ export const currentPath: Signal<string>;
 export const routerParams: Signal<Record<string, string>>;
 
 // ============================================================================
-// i18n — import { ... } from 'sigpro/lang'
+// i18n — exported from 'sigpro'
 // ============================================================================
 
 /** Active locale signal (default `'en'`). */
@@ -255,7 +253,7 @@ export function setLocale(locale: string): void;
 export function t(key: string): () => string;
 
 // ============================================================================
-// HTTP — import { db } from 'sigpro/db'
+// HTTP — exported from 'sigpro'
 // ============================================================================
 
 /** Error thrown on non-2xx responses, augmented with `status` and `statusText`. */
