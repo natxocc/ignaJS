@@ -53,8 +53,8 @@
     "email": "sigpro@natxocc.com"
   },
   "scripts": {
-    "docs:sync": "mkdir -p docs/src && cp src/*.js docs/src/",
-    "docs": "bun run docs:sync && bun x serve docs"
+    "docs:build": "node scripts/build-docs.mjs",
+    "docs": "bun run docs:build && bun x serve docs"
   },
   "keywords": [
     "signals",
@@ -70,5 +70,9 @@
     "spa",
     "lightweight",
     "sigpro"
-  ]
+  ],
+  "devDependencies": {
+    "highlight.js": "^11.12.0",
+    "marked": "^18.4.1"
+  }
 }

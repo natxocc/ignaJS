@@ -9,10 +9,10 @@ SigPro passes the native event object straight to your handlers. Event modifiers
 Modifiers attach via dot-notation after the event name. Multiple modifiers chain left to right. Each modifier is a higher-order function: `modifier(fn)` returns a new handler that wraps `fn`.
 
 ```javascript
-button({ onclick.prevent: saveForm })
-button({ onclick.stop.once: closeModal })
-input({ onkeydown.enter: submit })
-input({ onkeydown.escape: cancel })
+button({ 'onclick.prevent': saveForm })
+button({ 'onclick.stop.once': closeModal })
+input({ 'onkeydown.enter': submit })
+input({ 'onkeydown.escape': cancel })
 ```
 
 Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `contextmenu`, `rightclick`, `debounce`, `key`.
@@ -20,33 +20,33 @@ Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `cont
 Modifiers chain left to right. `debounce` and `key` take an argument in parentheses:
 
 ```javascript
-button({ onclick.prevent: saveForm })
-button({ onclick.stop.once: closeModal })
-input({ onkeydown.enter: submit })
-input({ onkeydown.escape: cancel })
-input({ oninput.debounce(300): save })
-input({ onkeydown.key("Enter"): submit })
+button({ 'onclick.prevent': saveForm })
+button({ 'onclick.stop.once': closeModal })
+input({ 'onkeydown.enter': submit })
+input({ 'onkeydown.escape': cancel })
+input({ 'oninput.debounce(300)': save })
+input({ 'onkeydown.key("Enter")': submit })
 ```
 
 ### Usage
 
 ```javascript
 // Prevent default form submit
-form({ onsubmit.prevent: saveForm }, [
+form({ 'onsubmit.prevent': saveForm }, [
   button({ type: "submit" }, "Save")
 ]);
 
 // Close a modal only when clicking the backdrop (not the content inside it)
-div({ class: "modal-overlay", onclick.self: closeModal }, [
+div({ class: "modal-overlay", 'onclick.self': closeModal }, [
   div({ class: "modal-content" }, "...")
 ]);
 
 // Block the native context menu and show your own
-div({ oncontextmenu.prevent: openMenu }, "Right-click me");
+div({ 'oncontextmenu.prevent': openMenu }, "Right-click me");
 
 // Debounce an input, or fire only on a specific key
-input({ oninput.debounce(300): save });
-input({ onkeydown.key("Enter"): submit });
+input({ 'oninput.debounce(300)': save });
+input({ 'onkeydown.key("Enter")': submit });
 ```
 
 ---

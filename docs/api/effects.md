@@ -73,7 +73,7 @@ If you never return a cleanup, the effect has nothing to undo on re-run. Return 
 ### Stop
 
 ```js
-const stop = effect(() => { ... });
+const stop = effect(() => { /* reactive reads go here */ });
 
 // later
 stop();

@@ -43,3 +43,12 @@ Thumbs.db
 .eslintcache
 .stylelintcache
 .dyad/
+
+# Generated docs site artifacts (bun run docs:build) — source .md files are tracked
+docs/index.html
+docs/app.js
+docs/style.css
+docs/manifest.js
+docs/search-index.js
+docs/pages/
+docs/lib/

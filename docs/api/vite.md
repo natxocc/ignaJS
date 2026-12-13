@@ -195,20 +195,24 @@ Edit `src/pages/index.js` and the component updates in place. Edit `src/App.js` 
 The plugin also hooks the dev server's file watcher. When a page is added or removed, it invalidates the virtual module and sends a full-reload:
 
 ```js
-configureServer(server) {
-  const onChange = (file) => {
-    const posix = file.split(path.sep).join("/");
-    if (!posix.startsWith(pagesRootPosix + "/")) return;
-    if (!isPage(posix)) return;
-    const vm = server.moduleGraph.getModuleById(resolvedVirtualModuleId);
-    if (vm) {
-      server.moduleGraph.invalidateModule(vm);
-      server.ws.send({ type: "full-reload" });
-    }
-  };
-  server.watcher.on("add", onChange);
-  server.watcher.on("unlink", onChange);
-}
+// vite.config.js — part of the SigPro Vite plugin object
+export default {
+  name: 'sigpro-pages',
+  configureServer(server) {
+    const onChange = (file) => {
+      const posix = file.split(path.sep).join("/");
+      if (!posix.startsWith(pagesRootPosix + "/")) return;
+      if (!isPage(posix)) return;
+      const vm = server.moduleGraph.getModuleById(resolvedVirtualModuleId);
+      if (vm) {
+        server.moduleGraph.invalidateModule(vm);
+        server.ws.send({ type: "full-reload" });
+      }
+    };
+    server.watcher.on("add", onChange);
+    server.watcher.on("unlink", onChange);
+  },
+};
 ```
 
 ### How It Connects to the Router

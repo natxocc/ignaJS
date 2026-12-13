@@ -131,10 +131,10 @@ const App = () =>
 Attach modifiers with dot-notation after the event name. Multiple modifiers chain left to right. Each modifier is a higher-order function: `modifier(fn)` returns a new handler that wraps `fn`.
 
 ```javascript
-button({ onclick.prevent: saveForm })
-button({ onclick.stop.once: closeModal })
-input({ onkeydown.enter: submit })
-input({ onkeydown.escape: cancel })
+button({ 'onclick.prevent': saveForm })
+button({ 'onclick.stop.once': closeModal })
+input({ 'onkeydown.enter': submit })
+input({ 'onkeydown.escape': cancel })
 ```
 
 Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `contextmenu`, `rightclick`, `debounce`, `key`.
@@ -142,20 +142,20 @@ Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `cont
 Modifiers chain left to right. `debounce` and `key` take an argument in parentheses:
 
 ```javascript
-button({ onclick.prevent: saveForm })
-button({ onclick.stop.once: closeModal })
-input({ onkeydown.enter: submit })
-input({ onkeydown.escape: cancel })
-input({ oninput.debounce(300): save })
-input({ onkeydown.key("Enter"): submit })
+button({ 'onclick.prevent': saveForm })
+button({ 'onclick.stop.once': closeModal })
+input({ 'onkeydown.enter': submit })
+input({ 'onkeydown.escape': cancel })
+input({ 'oninput.debounce(300)': save })
+input({ 'onkeydown.key("Enter")': submit })
 ```
 
 ```javascript
 // Prevent default form submit
-form({ onsubmit.prevent: save })
+form({ 'onsubmit.prevent': save })
 
 // Close a modal only when clicking the backdrop
-div({ onclick.self: closeModal })
+div({ 'onclick.self': closeModal })
 ```
 
 **No `emit` helper.** Events flow through props: the parent passes `onX` and the child calls `props.onX(...)` directly. Simpler, no magic.

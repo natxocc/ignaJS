@@ -6,9 +6,12 @@ SigPro is designed to be drop-in ready. Whether you are building a complex appli
 
 Choose the method that best fits your workflow:
 
-<div class="tabs tabs-box w-full mt-8 mb-12">
-  <input type="radio" name="install_method" class="tab border-base-300" aria-label="npm" checked />
-  <div class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+<div class="tabs">
+<input type="radio" id="install-npm" name="install-method" checked />
+<input type="radio" id="install-cdn" name="install-method" />
+<div class="tab-radios"><label for="install-npm">npm / bun</label><label for="install-cdn">CDN</label></div>
+<div class="tab-panels">
+<div class="tab-panel" data-tab="install-npm">
 
 ```bash
 npm install sigpro
@@ -16,10 +19,8 @@ npm install sigpro
 bun add sigpro
 ```
 
-  </div>
-
-  <input type="radio" name="install_method" class="tab border-base-300 whitespace-nowrap" aria-label="CDN" />
-  <div class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+</div>
+<div class="tab-panel" data-tab="install-cdn">
 
 ```html
 <script type="module">
@@ -30,7 +31,8 @@ bun add sigpro
 </script>
 ```
 
-  </div>
+</div>
+</div>
 </div>
 
 ---
@@ -39,9 +41,12 @@ bun add sigpro
 
 SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax close to raw HTML, while still being pure JavaScript functions. Tag helpers are **not** named exports of the module — they are installed as globals on `window` when you call `exposeTags()` once at startup. If you prefer to avoid globals, use the `h()` primitive directly: `h('div', { ... }, ...)`.
 
-<div class="tabs tabs-box w-full mt-8 mb-12 bg-base-200/50 p-2 rounded-xl border border-base-300">
-  <input type="radio" name="quick_start_tabs" class="tab !rounded-lg" aria-label="ESM" checked />
-  <div class="tab-content bg-base-100 border-base-300 rounded-lg p-6 mt-2">
+<div class="tabs">
+<input type="radio" id="quick-esm" name="quick-tabs" checked />
+<input type="radio" id="quick-cdn" name="quick-tabs" />
+<div class="tab-radios"><label for="quick-esm">ESM project</label><label for="quick-cdn">Single HTML file</label></div>
+<div class="tab-panels">
+<div class="tab-panel" data-tab="quick-esm">
 
 ```javascript
 // App.js
@@ -63,10 +68,8 @@ const App = () => {
 mount(App, "#app");
 ```
 
-  </div>
-
-  <input type="radio" name="quick_start_tabs" class="tab !rounded-lg" aria-label="CDN" />
-  <div class="tab-content bg-base-100 border-base-300 rounded-lg p-6 mt-2">
+</div>
+<div class="tab-panel" data-tab="quick-cdn">
 
 ```html
 <!DOCTYPE html>
@@ -86,7 +89,6 @@ mount(App, "#app");
           h2(() => `Welcome, ${name()}`),
           input({
             type: "text",
-            class: "input input-bordered",
             value: () => name(),
             oninput: (e) => name(e.target.value),
             placeholder: "Type your name...",
@@ -99,7 +101,8 @@ mount(App, "#app");
 </html>
 ```
 
-  </div>
+</div>
+</div>
 </div>
 
 > **No build step required.** SigPro ships as plain ES Modules. You can import it from a CDN with no bundler at all, or run it through Vite/esbuild/whatever you already use. Only add a build step if you want minification and tree-shaking for production.
