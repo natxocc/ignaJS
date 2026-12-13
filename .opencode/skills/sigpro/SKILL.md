@@ -1,11 +1,11 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/db', 'sigpro/drag' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/db' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and submodules for routing, i18n, HTTP and drag & drop. Source of truth is `src/*.js`; `sigpro.d.ts` mirrors it — keep both in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and submodules for routing, i18n and HTTP. Source of truth is `src/*.js`; `sigpro.d.ts` mirrors it — keep both in sync when changing the API.
 
 ## Imports
 
@@ -15,7 +15,6 @@ import { signal, computed, effect, watch, batch, untrack, local,
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
 import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 import { db } from 'sigpro/db';
-import { drag, vDrag, sortable } from 'sigpro/drag';
 ```
 
 ## Reactivity rules
@@ -82,12 +81,6 @@ t('hello');         // reactive getter; falls back to the key itself
 
 `db(url, data = null, loading = null, abortSignal = null)` → Promise. POSTs when `data != null`, GETs otherwise. Plain objects JSON-encoded; FormData/Blob/URLSearchParams sent raw (no Content-Type). Cookies included (`credentials: 'include'`). Non-2xx throws an Error with `.status`/`.statusText`; 204/205 resolve to null.
 
-### Drag (`sigpro/drag`)
-
-- `drag(el, opts)` → `{ x, y, dragging }` signals + `setPosition`, `destroy`. opts: `handle` (selector), `disabled`, `threshold`, `bounds` ('window'|'parent'|selector|Element), `axis`, `grid`, `useTransform`, `initial`, `onStart/onMove/onEnd`.
-- `vDrag(opts)` — ref-style version for reactive elements; auto-cleans via `_cln`.
-- `sortable(container, { items, key = 'id', group, handle, onChange })` — items is a signal getter; cross-container moves only within the same `group`.
-
 ### Vite plugin (`sigpro/vite`)
 
 `sigproRouter({ pagesDir = 'src/pages' })` in vite.config plugins: file-based routing (`[param].js` → `:param`, `[...rest].js` → `*`), virtual module `virtual:sigpro-routes` exports `routes`; files starting with `_` and `*.store.*` are excluded; HMR re-renders the current page.
@@ -95,7 +88,6 @@ t('hello');         // reactive getter; falls back to the key itself
 ### Extras (main entry)
 
 - `onSwipe(dir, opts, fn)` / `onPullRefresh(threshold, fn)` — use as ref callbacks: `{ ref: onSwipe('x', {}, fn) }`.
-- `resize(el, opts)` → `{ w, h }` signals.
 
 ## Pitfalls (quick reference)
 

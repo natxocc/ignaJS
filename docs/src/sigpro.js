@@ -427,20 +427,22 @@ export function watch(source, cb, { immediate = false } = {}) {
 }
 
 export function local(key, initial) {
-  let value = initial;
-  let last;
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw !== null) { value = JSON.parse(raw); last = raw; }
-  } catch { }
+  const store = typeof localStorage !== 'undefined' ? localStorage : null;
+  let raw = null;
+  if (store) { try { raw = store.getItem(key); } catch {} }
+  let value = initial, last = null;
+  if (raw !== null) { try { value = JSON.parse(raw); last = raw; } catch {} }
+
   const s = signal(value);
-  effect(() => {
+  return (...args) => {
+    if (!args.length) return s();
+    const next = args[0];
+    if (!Object.is(s(), next)) s(next);
     try {
       const json = JSON.stringify(s());
-      if (last !== json) { localStorage.setItem(key, json); last = json; }
-    } catch { }
-  });
-  return s;
+      if (json !== last && store) { store.setItem(key, json); last = json; }
+    } catch {}
+  };
 }
 
 // ============================================================================
@@ -466,11 +468,14 @@ const BOOLEAN_PROPS = new Set([
   'muted', 'noValidate', 'open', 'playsInline', 'readOnly', 'required', 'reversed', 'selected',
 ]);
 
+// Attributes whose values must pass URL sanitisation (guards against javascript: etc.).
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'poster', 'data', 'xlink:href']);
+
 function setAttr(el, key, res, isSVG) {
   const k = key.toLowerCase();
   if (k === 'innerhtml' || k === 'outerhtml' || k === 'srcdoc') return;
   if (k.startsWith('on') && res != null && res !== false) return;
-  if (/^(href|src|action|formaction|poster|data|xlink:href)$/i.test(key) && res != null && res !== false) {
+  if (URL_ATTRS.has(k) && res != null && res !== false) {
     if (typeof res !== 'string') return;
     try {
       const proto = new URL(res, 'https://placeholder.invalid/').protocol;
@@ -553,6 +558,9 @@ export function h(tag, props = {}, ...children) {
     console.error('[sigpro] h() called with no tag');
     return DOC.createComment('invalid tag');
   }
+
+  // Ready-made node as tag (e.g. a router hook): returned as-is so mount() can use it.
+  if (typeof Node !== 'undefined' && tag instanceof Node) return tag;
 
   if (typeof tag === 'function') {
     let element;
@@ -804,49 +812,4 @@ export const onPullRefresh = (threshold = 60, fn) => {
   };
 };
 
-export const resize = (el, opts = {}) => {
-  const { axis = 'both', min = 0, max = Infinity, handle, onStart, onResize, onEnd } = opts;
-  const w = signal(el.offsetWidth || 0);
-  const h = signal(el.offsetHeight || 0);
 
-  let sx, sy, sw, sh, active;
-
-  const start = e => {
-    if (handle && !handle.contains(e.target) && handle !== e.target) return;
-    const t = e.changedTouches || [e];
-    sx = t[0].clientX; sy = t[0].clientY;
-    sw = el.offsetWidth; sh = el.offsetHeight;
-    active = true;
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', end);
-    document.addEventListener('pointercancel', end);
-    if (onStart) onStart();
-  };
-
-  const move = e => {
-    if (!active) return;
-    const t = e.changedTouches || [e];
-    const dx = t[0].clientX - sx, dy = t[0].clientY - sy;
-    if (axis === 'x' || axis === 'both') {
-      const nw = Math.min(max, Math.max(min, sw + dx));
-      if (nw !== w()) w(nw);
-    }
-    if (axis === 'y' || axis === 'both') {
-      const nh = Math.min(max, Math.max(min, sh + dy));
-      if (nh !== h()) h(nh);
-    }
-    if (onResize) onResize({ w: w(), h: h() });
-  };
-
-  const end = () => {
-    if (!active) return;
-    active = false;
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerup', end);
-    document.removeEventListener('pointercancel', end);
-    if (onEnd) onEnd();
-  };
-
-  el.addEventListener('mousedown', start);
-  return { w, h };
-};

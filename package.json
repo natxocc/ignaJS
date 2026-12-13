@@ -22,11 +22,6 @@
       "import": "./src/sigpro.router.js",
       "default": "./src/sigpro.router.js"
     },
-    "./drag": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.drag.js",
-      "default": "./src/sigpro.drag.js"
-    },
     "./lang": {
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.lang.js",

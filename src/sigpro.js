@@ -812,49 +812,4 @@ export const onPullRefresh = (threshold = 60, fn) => {
   };
 };
 
-export const resize = (el, opts = {}) => {
-  const { axis = 'both', min = 0, max = Infinity, handle, onStart, onResize, onEnd } = opts;
-  const w = signal(el.offsetWidth || 0);
-  const h = signal(el.offsetHeight || 0);
 
-  let sx, sy, sw, sh, active;
-
-  const start = e => {
-    if (handle && !handle.contains(e.target) && handle !== e.target) return;
-    const t = e.changedTouches || [e];
-    sx = t[0].clientX; sy = t[0].clientY;
-    sw = el.offsetWidth; sh = el.offsetHeight;
-    active = true;
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', end);
-    document.addEventListener('pointercancel', end);
-    if (onStart) onStart();
-  };
-
-  const move = e => {
-    if (!active) return;
-    const t = e.changedTouches || [e];
-    const dx = t[0].clientX - sx, dy = t[0].clientY - sy;
-    if (axis === 'x' || axis === 'both') {
-      const nw = Math.min(max, Math.max(min, sw + dx));
-      if (nw !== w()) w(nw);
-    }
-    if (axis === 'y' || axis === 'both') {
-      const nh = Math.min(max, Math.max(min, sh + dy));
-      if (nh !== h()) h(nh);
-    }
-    if (onResize) onResize({ w: w(), h: h() });
-  };
-
-  const end = () => {
-    if (!active) return;
-    active = false;
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerup', end);
-    document.removeEventListener('pointercancel', end);
-    if (onEnd) onEnd();
-  };
-
-  el.addEventListener('mousedown', start);
-  return { w, h };
-};

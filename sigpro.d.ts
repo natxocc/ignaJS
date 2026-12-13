@@ -11,7 +11,6 @@
  *   'sigpro/router' → src/sigpro.router.js  hash/history router
  *   'sigpro/lang'   → src/sigpro.lang.js    i18n
  *   'sigpro/db'     → src/sigpro.db.js      fetch helper
- *   'sigpro/drag'   → src/sigpro.drag.js    free-move drag + sortable lists
  *   'sigpro/vite'   → src/sigpro.vite.js    file-based routes Vite plugin
  */
 
@@ -210,23 +209,6 @@ export function onSwipe(
 /** Pull-down refresh detector (touch). Returns a directive. `fn` is required at runtime. */
 export function onPullRefresh(threshold?: number, fn?: (e: Event) => void): (el: Element) => void;
 
-/**
- * Mouse-drag resizer for an element. Returns reactive size signals.
- * When `handle` is given, only drags starting inside it count.
- */
-export function resize(
-  el: Element,
-  opts?: {
-    axis?: 'x' | 'y' | 'both';
-    min?: number;
-    max?: number;
-    handle?: Element;
-    onStart?: () => void;
-    onResize?: (size: { w: number; h: number }) => void;
-    onEnd?: () => void;
-  }
-): { w: Signal<number>; h: Signal<number> };
-
 // ============================================================================
 // Router — import { ... } from 'sigpro/router'
 // ============================================================================
@@ -313,97 +295,6 @@ export function db<T = any>(
   loading?: ((loading: boolean) => void) | null,
   abortSignal?: AbortSignal | null
 ): Promise<T>;
-
-// ============================================================================
-// Drag & drop — import { ... } from 'sigpro/drag'
-// ============================================================================
-
-/** Handle selector for drag interactions: CSS selector, element, or predicate `(target, root) => boolean`. */
-export type HandleMatcher = string | Element | ((target: EventTarget, root: Element) => boolean);
-
-/** Options for free-move dragging (`drag` without `items`). */
-export interface DragOptions {
-  /** Only drags starting on this handle count. Default: whole element. */
-  handle?: HandleMatcher;
-  /** Static or reactive disable. Default false. */
-  disabled?: boolean | (() => boolean);
-  /** Px of movement before a drag starts. Default 4. */
-  threshold?: number;
-  /** Clamp the dragged position to these bounds. Default null (unbounded). */
-  bounds?: 'window' | 'parent' | string | Element | null;
-  /** Constrain movement axis. Default 'both'. */
-  axis?: 'x' | 'y' | 'both';
-  /** Snap to a grid: number for both axes, or [gx, gy]. Default null. */
-  grid?: number | [number, number] | null;
-  /** true (default): position via style.translate; false: left/top (forces position:relative if static). */
-  useTransform?: boolean;
-  /** Default 'grab'. */
-  cursor?: string;
-  /** Default 'grabbing'. */
-  activeCursor?: string;
-  /** Class added while dragging. Default 'dragging'; falsy disables it. */
-  dragClass?: string;
-  /** Initial position. Default { x: 0, y: 0 }. */
-  initial?: { x?: number; y?: number };
-  /** stopPropagation on pointerdown. Default true. */
-  stopPropagation?: boolean;
-  /** Return false to cancel the drag before it starts. */
-  onStart?: (pos: { x: number; y: number }, el: Element) => void | false;
-  onMove?: (pos: { x: number; y: number }, el: Element) => void;
-  onEnd?: (pos: { x: number; y: number }, el: Element) => void;
-}
-
-/** Handle returned by `drag()`: reactive position + lifecycle. */
-export interface DragHandle {
-  /** X position signal (px). */
-  x: Signal<number>;
-  /** Y position signal (px). */
-  y: Signal<number>;
-  /** True while actively dragging. */
-  dragging: Signal<boolean>;
-  /** Jump to an absolute position (clamped to bounds). */
-  setPosition(nx: number, ny: number): void;
-  /** Detach the pointerdown listener. Position effects keep running until their scope stops. */
-  destroy(): void;
-}
-
-/** Free-move drag: positions `el` reactively via translate/left-top. Returns null for invalid elements. */
-export function drag(el: Element | null | undefined, opts?: DragOptions): DragHandle | null;
-
-/** h()-style directive wrapper around `drag()`; also registers the disposer on the element's cleanup list. */
-export const vDrag: (opts?: DragOptions) => (el: Element) => DragHandle | null;
-
-/** Session object passed to sortable callbacks. */
-export interface SortableSession<T = any> {
-  item: T;
-  fromIdx: number;
-  targetIdx: number;
-  fromList: Element;
-  targetList: Element;
-  keyVal: any;
-}
-
-/** Options for reorderable lists (`sortable`, or `drag()` when `items` is set). */
-export interface SortableOptions<T = any> {
-  /** Required: read/write signal holding the item array. It is mutated in place on drop (new array written back). */
-  items: Signal<T[]>;
-  /** Item identity: property name or function `(item, idx) => key`. Default 'id'. */
-  key?: string | ((item: T, idx: number) => PropertyKey);
-  /** Containers sharing a group can exchange items. Default 'default'. */
-  group?: string;
-  handle?: HandleMatcher;
-  disabled?: boolean | (() => boolean);
-  threshold?: number;
-  stopPropagation?: boolean;
-  onStart?: (session: SortableSession<T>) => void;
-  onMove?: (session: SortableSession<T>, e: PointerEvent) => void;
-  onEnd?: (session: SortableSession<T>) => void;
-  /** Fired after the items signal is written. Cross-list moves fire it on both containers (with `otherList`). */
-  onChange?: (info: { item: T; from: number; to: number; list: Element; otherList?: Element }) => void;
-}
-
-/** Sortable list reorderer. Items must carry the `data-drag-item` attribute to be draggable — render them with it. Returns a disposer. */
-export function sortable<T = any>(container: Element, opts: SortableOptions<T>): { destroy(): void };
 
 // ============================================================================
 // Vite plugin — import { sigproRouter } from 'sigpro/vite'

@@ -150,4 +150,4 @@ export const onSwipe = (dir, { distance = 50, threshold = 0.7 } = {}, fn) => { /
 export const onPullRefresh = (threshold = 60, fn) => { /* ... */ };
 ```
 
-> **Note:** `bind` is a built-in prop on `h()` (and all tag helpers), not an exported helper. `resize` is planned for `sigpro-ui`.
+> **Note:** `bind` is a built-in prop on `h()` (and all tag helpers), not an exported helper.
