@@ -1,0 +1,100 @@
+/* ============================================================================
+ * demo.css — styling for live demo output inside doc pages. Demos mount raw
+ * HTML (buttons, inputs, selects) that would otherwise render with browser
+ * defaults; here they get the same design tokens as the site shell, scoped to
+ * .doc-page so nothing outside documentation content is affected. shadcn-ish:
+ * quiet borders, soft radii, accent focus rings, theme-aware via [data-theme].
+ * ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+ * Form controls — buttons, inputs, selects, textareas
+ * -------------------------------------------------------------------------- */
+
+.doc-page button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.doc-page button:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.doc-page button:focus-visible,
+.doc-page input:focus-visible,
+.doc-page select:focus-visible,
+.doc-page textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.doc-page button:active { transform: translateY(1px); }
+
+.doc-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Text-like inputs share one look; checkbox/radio keep native behavior but get
+ * the accent color so they match the theme. */
+.doc-page input[type="text"],
+.doc-page input[type="email"],
+.doc-page input[type="password"],
+.doc-page input[type="number"],
+.doc-page input[type="search"],
+.doc-page input[type="url"],
+.doc-page input:not([type]),
+.doc-page select,
+.doc-page textarea {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.doc-page input::placeholder,
+.doc-page textarea::placeholder { color: var(--text-faint); }
+
+.doc-page input:hover,
+.doc-page select:hover,
+.doc-page textarea:hover { border-color: var(--accent); }
+
+.doc-page input[type="checkbox"],
+.doc-page input[type="radio"] { accent-color: var(--accent); }
+
+.doc-page input[type="range"] { accent-color: var(--accent); }
+
+/* ----------------------------------------------------------------------------
+ * Common demo layout helpers — classes the doc snippets happen to use.
+ * -------------------------------------------------------------------------- */
+
+.doc-page .card {
+  padding: 14px 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.doc-page .hint {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}

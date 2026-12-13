@@ -80,22 +80,44 @@ effect(() => {
 // ============================================================================
 // Live demos — code blocks tagged data-lang="js|javascript" without import
 // statements are executed against the window globals (same heuristic as the
-// old Docsify plugin). Blocks on one page share a REPL-like scope: top-level
-// const/let declarations become properties of a per-page scope object exposed
-// via with(), so sequential examples can reference earlier ones and redeclaring
-// a name across blocks just overwrites it. Runs in a microtask so the page is
-// attached to the DOM.
+// old Docsify plugin). Blocks on one page share a REPL-like scope: after each
+// block runs, its top-level const/let names are mirrored onto a per-page scope
+// object exposed via with(), so sequential examples can reference earlier ones.
+// Declarations themselves stay lexically local to their own block — that is what
+// makes deferred mounts (setTimeout) capture the right bindings when several
+// blocks declare the same name (e.g. App). Fences whose info string contains
+// `noeval` are tagged data-norun at build time and skipped entirely. Runs in a
+// microtask so the page is attached to the DOM.
 // ============================================================================
 
-const exposeDecls = src => src.replace(
-  /^(\s*)(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=/gm,
-  '$1scope.$2 =',
-);
+const collectDecls = src => {
+  const names = new Set();
+  for (const m of src.matchAll(/^\s*(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=/gm)) names.add(m[1]);
+  return [...names];
+};
+
+// Mirror top-level declarations onto the shared page scope so later blocks can
+// reference them. Injected inside a bare `{ ... }` wrapper when present (block-
+// scoped consts would otherwise be invisible out here); each mirror is try/catch'd
+// because illustrative fragments may name things that were never declared.
+const mirrorDecls = src => {
+  const names = collectDecls(src);
+  if (!names.length) return '';
+  const mirrors = '\n' + names.map(n => `try{scope.${n}=${n}}catch(e){}`).join(' ');
+  const first = src.search(/\S/);
+  const last = src.lastIndexOf('}');
+  if (first !== -1 && src[first] === '{' && last > first) {
+    return src.slice(0, last) + mirrors + '\n' + src.slice(last);
+  }
+  return src + mirrors;
+};
 
 const runDemos = scopeEl => {
   if (!scopeEl || !scopeEl.isConnected) return;
   const scope = Object.create(null);
-  const blocks = scopeEl.querySelectorAll('pre[data-lang="javascript"] code, pre[data-lang="js"] code');
+  const blocks = scopeEl.querySelectorAll(
+    'pre[data-lang="javascript"]:not([data-norun]) code, pre[data-lang="js"]:not([data-norun]) code',
+  );
   for (const code of blocks) {
     const src = code.textContent || '';
     // Module-syntax snippets (import/export/import.meta) are not runnable as scripts.
@@ -104,7 +126,7 @@ const runDemos = scopeEl => {
       // with() is illegal in strict-mode functions — fall back to a plain IIFE.
       const body = /['"]use strict['"]/.test(src)
         ? `(function() { ${src}\n}).call(window);`
-        : `with(scope) { ${exposeDecls(src)}\n}`;
+        : `with(scope) { ${mirrorDecls(src)}\n}`;
       // Async wrapper so top-level await in examples works; errors funnel here.
       new Function('scope', `return (async () => { ${body} })().catch(err => console.error('[sigpro docs] demo error:', err));`)(scope);
     } catch (err) {

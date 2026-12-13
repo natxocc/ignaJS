@@ -48,7 +48,8 @@ let pageCtx = null; // { dir, slugs: Map, toc: [] }
 
 const renderer = {
   code({ text, lang }) {
-    const language = (lang || '').trim().split(/\s+/)[0];
+    const info = (lang || '').trim();
+    const language = info.split(/\s+/)[0];
     let body;
     if (language && hljs.getLanguage(language)) {
       try {
@@ -60,7 +61,10 @@ const renderer = {
       body = esc(text);
     }
     const langAttr = language ? ` data-lang="${esc(language)}"` : '';
-    return `<pre${langAttr}><code>${body}</code></pre>\n`;
+    // Info-string meta words (e.g. ```javascript noeval) opt a snippet out of
+    // live evaluation; the demo runner skips blocks tagged data-norun.
+    const norunAttr = /\bnoeval\b/.test(info) ? ' data-norun' : '';
+    return `<pre${langAttr}${norunAttr}><code>${body}</code></pre>\n`;
   },
 
   heading({ tokens, depth }) {
@@ -208,6 +212,7 @@ for (const f of fs.readdirSync(srcDir)) {
 // Client shell assets.
 fs.copyFileSync(path.join(siteDir, 'app.js'), path.join(docsDir, 'app.js'));
 fs.copyFileSync(path.join(siteDir, 'style.css'), path.join(docsDir, 'style.css'));
+fs.copyFileSync(path.join(siteDir, 'demo.css'), path.join(docsDir, 'demo.css'));
 
 // index.html — the SPA shell (no CDN, no framework runtime: just SigPro).
 write('index.html', `<!doctype html>
@@ -219,6 +224,7 @@ write('index.html', `<!doctype html>
   <meta name="description" content="SigPro — the atomic unified reactive engine. Dependency-free vanilla JS reactivity: signals, h(), mount()." />
   <link rel="icon" href="./logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./demo.css" />
   <script type="importmap">
   {
     "imports": {

@@ -236,7 +236,7 @@ Note the **explicit two-way wiring**: `value: () => email()` for the forward dir
 
 ### ✅ DO: Compose signals explicitly
 
-```javascript
+```javascript noeval
 // Clear, predictable, memory-safe
 const user = {
   name: signal("Juan"),
@@ -253,7 +253,7 @@ const userDisplay = computed(() => `${user.name()} <${user.email()}>`);
 
 ### ✅ DO: Create store patterns
 
-```javascript
+```javascript noeval
 const createUserStore = () => {
   const name = signal("");
   const email = signal("");
@@ -276,7 +276,7 @@ const userStore = createUserStore();
 
 Because a signal **is** a function, destructuring a plain object that holds signals works fine:
 
-```javascript
+```javascript noeval
 const { name, email } = user;   // name and email are still signals (functions)
 name();                          // ✅ reactive read
 name("Ana");                     // ✅ write
@@ -284,7 +284,7 @@ name("Ana");                     // ✅ write
 
 What you must **not** do is store a signal's *result* and expect it to stay reactive:
 
-```javascript
+```javascript noeval
 const n = user.name();   // ❌ `n` is a snapshot, not a signal
 n;                       // won't update when user.name changes
 ```
@@ -293,7 +293,7 @@ Rule: keep the signal reference. Call it only when you want the current value.
 
 ### ❌ DON'T: Try to wrap objects with a single signal
 
-```javascript
+```javascript noeval
 // Wrong — nested property changes are invisible to the reactive system
 const user = signal({ name: "Juan", email: "..." });
 user().name = "Ana"; // ❌ Not reactive
@@ -305,7 +305,7 @@ const userEmail = signal("...");
 
 ### ❌ DON'T: Mutate in place
 
-```javascript
+```javascript noeval
 // ❌ Mutating the object returned by the signal is invisible to the runtime
 user().name = "Ana";
 todos().push(newTodo);
@@ -321,7 +321,7 @@ todos([...todos(), newTodo]);
 
 ### ✅ DO:
 
-```javascript
+```javascript noeval
 // Update arrays by replacing the reference
 todos([...todos(), newTodo]);
 
@@ -334,7 +334,7 @@ const fullName = computed(() => `${first()} ${last()}`);
 
 ### ❌ DON'T:
 
-```javascript
+```javascript noeval
 // Mutate objects in place — no reactivity
 user().name = "Ana"; // ❌
 
@@ -354,7 +354,7 @@ todos(prev => [...prev, newTodo]); // ❌ stores the function, not the array
 
 Effects and computations created during a component's render are disposed automatically when the component is unmounted. If you create an effect **outside** a component (in a module, in a `setTimeout`, in an event handler), you own its lifecycle:
 
-```javascript
+```javascript noeval
 const name = signal("Juan");
 
 // Inside a component — auto-cleanup on unmount
@@ -371,7 +371,7 @@ stop();
 
 Same for `watch`:
 
-```javascript
+```javascript noeval
 const stopWatch = watch(name, (v) => console.log(v));
 // later:
 stopWatch();
@@ -379,7 +379,7 @@ stopWatch();
 
 For **external resources** (`setInterval`, WebSocket, third-party libs), return a cleanup from the effect:
 
-```javascript
+```javascript noeval
 effect(() => {
   const id = setInterval(tick, 1000);
   return () => clearInterval(id);
