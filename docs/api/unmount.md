@@ -155,7 +155,7 @@ The stop function from `mount` only knows about the nodes it created. If you lat
 
 Example:
 
-```javascript
+```javascript noeval
 const stop = mount(App, '#app');
 
 // ...later, an external library added a node to #app:
@@ -192,7 +192,7 @@ unmount(el);
 
 If a component was mounted into a detached container, its scope is still alive even if the container is not in the DOM. `unmount` handles it:
 
-```javascript
+```javascript noeval
 import { unmount } from 'sigpro';
 
 const container = div({}, ...);   // after exposeTags(), or use h('div', ...)

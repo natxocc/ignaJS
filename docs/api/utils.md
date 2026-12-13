@@ -8,7 +8,7 @@ SigPro passes the native event object straight to your handlers. Event modifiers
 
 Modifiers attach via dot-notation after the event name. Multiple modifiers chain left to right. Each modifier is a higher-order function: `modifier(fn)` returns a new handler that wraps `fn`.
 
-```javascript
+```javascript noeval
 button({ 'onclick.prevent': saveForm })
 button({ 'onclick.stop.once': closeModal })
 input({ 'onkeydown.enter': submit })
@@ -19,7 +19,7 @@ Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `cont
 
 Modifiers chain left to right. `debounce` and `key` take an argument in parentheses:
 
-```javascript
+```javascript noeval
 button({ 'onclick.prevent': saveForm })
 button({ 'onclick.stop.once': closeModal })
 input({ 'onkeydown.enter': submit })
@@ -30,7 +30,7 @@ input({ 'onkeydown.key("Enter")': submit })
 
 ### Usage
 
-```javascript
+```javascript noeval
 // Prevent default form submit
 form({ 'onsubmit.prevent': saveForm }, [
   button({ type: "submit" }, "Save")
@@ -60,6 +60,8 @@ import { signal } from 'sigpro';
 
 const name = signal("");
 const agree = signal(false);
+const color = signal("red");
+const bio = signal("");
 const country = signal("AR");
 
 input({ type: "text", bind: name });

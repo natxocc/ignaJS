@@ -5,7 +5,7 @@ SigPro includes a lightweight router for single-page applications with two histo
 ## Function Signature
 
 ```typescript
-router(routes: Route[]): () => HTMLElement
+router(routes: Route[]): HTMLElement
 
 interface Route {
   path: string;                     // "/", "/user/:id", "*"
@@ -13,7 +13,7 @@ interface Route {
 }
 ```
 
-**Returns:** a **component function**. You pass it to `mount()`, or call it inside another component to render the outlet.
+**Returns:** an **outlet element** (`<div class="router-hook">`) that re-renders itself on navigation. Pass it to `mount()`, or embed it as a child of another component.
 
 The route component receives the route parameters as its first argument.
 
@@ -66,7 +66,7 @@ const App = router([
 mount(App, '#app');
 ```
 
-The router returns a component. `mount` renders it into `#app` and manages its lifecycle.
+The router returns the outlet element. `mount` inserts it into `#app` and manages its lifecycle.
 
 ### 2. Nested in a Layout
 
@@ -90,13 +90,13 @@ const App = () =>
       a({ href: '#/' }, 'Home'),
       a({ href: '#/about' }, 'About')
     ),
-    main(Router())
+    main(Router)
   );
 
 mount(App, '#app');
 ```
 
-`Router()` returns the router outlet element. Only the content inside `main` changes on navigation — the nav stays untouched.
+The router is an outlet element that updates itself when the route changes. Only the content inside `main` changes — the nav stays untouched.
 
 ### 3. Dynamic Segments
 
@@ -322,13 +322,13 @@ const App = () => div({ class: 'layout' },
     a({ href: '#/about' }, 'About'),
     a({ href: '#/user/42' }, 'User 42')
   ),
-  main(route())
+  main(route)
 );
 
 mount(App, '#app');
 ```
 
-Note that `route` is created **once**, outside the component. Calling `route()` inside `App` creates the outlet element. This is the recommended pattern — creating a new router on every render of the layout would leak (a fresh `effectScope` and `hashchange` effect per render).
+Note that `route` is created **once**, outside the component, and embedded as a child of `main`. This is the recommended pattern — calling `router([...])` inside the component body would create a new router on every render (a fresh `effectScope` and navigation effect per render), leaking.
 
 ---
 
@@ -377,7 +377,7 @@ See [Vite Plugin](api/vite.md) for the plugin that wires it up.
 
 | Function / Signal | Description |
 | :--- | :--- |
-| `router(routes)` | Returns a component. Pass to `mount` or call inside another component as `Router()`. |
+| `router(routes)` | Returns the outlet element (`<div class="router-hook">`). Pass it to `mount`, or embed it as a child of another component. |
 | `setRouterMode(mode)` | Switch routing strategy: `'hash'` (default) or `'history'` (clean URLs). No-op with an invalid value; leaks no listeners on switch. |
 | `router.to(path)` | Navigate to a path (`location.hash` in hash mode, `pushState` in history mode). |
 | `router.back()` | Go back in browser history. |

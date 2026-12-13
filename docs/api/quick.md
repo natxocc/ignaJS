@@ -69,7 +69,7 @@ Runs `fn` once when the effect is created, without tracking any reads. `fn` may 
 
 Useful for initializing external libraries (charts, maps, editors):
 
-```javascript
+```javascript noeval
 import { onMount } from 'sigpro';
 
 onMount(() => {
@@ -82,7 +82,7 @@ onMount(() => {
 
 Sets a global handler called when an `effect`, `h()` component, or router component throws. `where` is the throwing function (for debugging). Without a handler, errors go to `console.error('[sigpro] error in', where, err)`.
 
-```javascript
+```javascript noeval
 import { onError } from 'sigpro';
 
 onError((err, where) => {
@@ -266,7 +266,7 @@ unmount(document.querySelector('.widget'));
 
 SigPro does **not** track mounted targets. Calling `mount` twice on the same target cleans up existing children (scopes and listeners) but does **not** stop the previous app scope. **Keep the stop function** and call it before remounting:
 
-```javascript
+```javascript noeval
 let stop = mount(Login, '#app');
 
 // later
@@ -287,7 +287,7 @@ All effects, listeners, and nested scopes are cleaned up automatically when the 
 
 **You must clean up manually for external resources**: `setInterval`, `setTimeout`, WebSocket, `IntersectionObserver`, third-party library instances. Use `onMount` or an `effect` that returns a cleanup function.
 
-```javascript
+```javascript noeval
 effect(() => {
   const id = setInterval(tick, 1000);
   return () => clearInterval(id);
@@ -300,7 +300,7 @@ effect(() => {
 
 ### `router(routes)` – Hash-Based Router
 
-```javascript
+```javascript noeval
 import { mount } from 'sigpro';
 import { router } from 'sigpro/router';
 
@@ -322,7 +322,7 @@ mount(App, '#app');
 
 ### `router.to(path)`, `router.back()`, `router.path()`
 
-```javascript
+```javascript noeval
 import { router } from 'sigpro/router';
 
 router.to('/about');   // navigate
@@ -390,7 +390,7 @@ GET when `data` is omitted, POST otherwise. Calls `loading(true/false)` if provi
 
 On non-2xx responses, the thrown `Error` has `status` and `statusText`. Returns `null` for 204/205. Parses the response as JSON.
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 import { signal } from 'sigpro';
 
@@ -409,7 +409,7 @@ await db('/api/search', new URLSearchParams({ q: 'foo' }));
 
 Pass an `AbortSignal` to cancel:
 
-```javascript
+```javascript noeval
 const controller = new AbortController();
 db('/api/long', null, null, controller.signal);
 controller.abort();

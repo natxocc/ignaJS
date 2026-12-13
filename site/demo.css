@@ -83,6 +83,29 @@
 .doc-page input[type="range"] { accent-color: var(--accent); }
 
 /* ----------------------------------------------------------------------------
+ * Demo stage — boxes where mount() targets ('#app', '#root', …) that do not
+ * exist on the docs shell are redirected; the label shows the selector so it
+ * is clear where demo output went.
+ * -------------------------------------------------------------------------- */
+
+.doc-page .demo-stage {
+  margin: 1em 0;
+  padding: 14px 16px;
+  background: var(--bg-sunken);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.doc-page .demo-stage::before {
+  content: attr(data-demo-target) " →";
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-faint);
+}
+
+/* ----------------------------------------------------------------------------
  * Common demo layout helpers — classes the doc snippets happen to use.
  * -------------------------------------------------------------------------- */
 

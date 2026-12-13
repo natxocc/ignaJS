@@ -93,7 +93,7 @@ watch(
 
 The first call receives `oldValue === undefined`, which lets you distinguish the initial invocation from real changes:
 
-```javascript
+```javascript noeval
 watch(source, (nuevo, viejo) => {
   if (viejo === undefined) {
     console.log('initial:', nuevo);

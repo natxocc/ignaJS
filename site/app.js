@@ -30,6 +30,38 @@ Object.assign(window, SigProLang); // addLang, setLocale, t, currentLocale
 Object.assign(window, Router);      // router, currentPath — for docs demos
 exposeTags();
 
+// ----------------------------------------------------------------------------
+// Demo mount sandbox — doc examples conventionally call mount(App, '#app'),
+// but here #app hosts the entire shell: mounting into it would wipe the site.
+// The wrapper redirects '#app' (and any selector matching nothing) into a
+// per-page stage box appended to .doc-page, so demos render visibly and
+// safely. The shell's own mount() call at the bottom of this file uses the
+// imported binding directly and is unaffected by the window override.
+// ----------------------------------------------------------------------------
+
+const realMount = mount;
+let stageHost = null;          // current page's .doc-page element
+const stages = new Map();      // selector → stage box
+
+const ensureStage = sel => {
+  if (!stageHost || !stageHost.isConnected) return null;
+  let box = stages.get(sel);
+  if (!box) {
+    box = h('div', { class: 'demo-stage', 'data-demo-target': sel });
+    stageHost.appendChild(box);
+    stages.set(sel, box);
+  }
+  return box;
+};
+
+window.mount = (component, target) => {
+  if (typeof target === 'string' && (!document.querySelector(target) || target === '#app')) {
+    const box = ensureStage(target);
+    if (box) return realMount(component, box);
+  }
+  return realMount(component, target);
+};
+
 // ============================================================================
 // Global state — theme persisted with local() (dogfood), UI signals below.
 // ============================================================================
@@ -78,16 +110,17 @@ effect(() => {
 });
 
 // ============================================================================
-// Live demos — code blocks tagged data-lang="js|javascript" without import
-// statements are executed against the window globals (same heuristic as the
-// old Docsify plugin). Blocks on one page share a REPL-like scope: after each
-// block runs, its top-level const/let names are mirrored onto a per-page scope
-// object exposed via with(), so sequential examples can reference earlier ones.
-// Declarations themselves stay lexically local to their own block — that is what
-// makes deferred mounts (setTimeout) capture the right bindings when several
-// blocks declare the same name (e.g. App). Fences whose info string contains
-// `noeval` are tagged data-norun at build time and skipped entirely. Runs in a
-// microtask so the page is attached to the DOM.
+// Live demos — code blocks tagged data-lang="js|javascript" are executed
+// against the window globals (same spirit as the old Docsify plugin). Imports
+// from sigpro/sigpro/lang/sigpro/router are stripped (those names live on
+// window); any other module syntax skips the block. Blocks on one page share a
+// REPL-like scope: after each block runs, its top-level const/let names are
+// mirrored onto a per-page scope object exposed via with(), so sequential
+// examples can reference earlier ones. Declarations themselves stay lexically
+// local to their own block — that is what makes deferred mounts (setTimeout)
+// capture the right bindings when several blocks declare the same name (e.g.
+// App). Fences whose info string contains `noeval` are tagged data-norun at
+// build time and skipped entirely. Runs in a microtask so the page is attached.
 // ============================================================================
 
 const collectDecls = src => {
@@ -112,16 +145,37 @@ const mirrorDecls = src => {
   return src + mirrors;
 };
 
+// Blocks that import from the library itself are runnable too: every sigpro
+// export lives on window (bootstrap above), so those import lines are simply
+// stripped and the rest executes. Any other module syntax (foreign imports,
+// bare side-effect imports, export, import.meta) still skips the block — it is
+// illustrative or bundler-specific. Returns null when the block must be skipped.
+const stripLibImports = src => {
+  if (/import\.meta\b/.test(src)) return null;
+  const kept = [];
+  for (const line of src.split('\n')) {
+    const m = /^\s*import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+['"]([^'"]+)['"];?\s*$/.exec(line);
+    if (m) {
+      if (!/^sigpro(\/lang|\/router)?$/.test(m[1])) return null; // foreign import → skip
+      continue; // drop the line; names resolve via window globals
+    }
+    if (/^\s*(import|export)\b/.test(line)) return null;
+    kept.push(line);
+  }
+  return kept.join('\n');
+};
+
 const runDemos = scopeEl => {
   if (!scopeEl || !scopeEl.isConnected) return;
+  stageHost = scopeEl;   // demo mounts targeting '#app' land in boxes here
+  stages.clear();
   const scope = Object.create(null);
   const blocks = scopeEl.querySelectorAll(
     'pre[data-lang="javascript"]:not([data-norun]) code, pre[data-lang="js"]:not([data-norun]) code',
   );
   for (const code of blocks) {
-    const src = code.textContent || '';
-    // Module-syntax snippets (import/export/import.meta) are not runnable as scripts.
-    if (/^\s*(import|export)\b/m.test(src) || /import\.meta\b/.test(src)) continue;
+    const src = stripLibImports(code.textContent || '');
+    if (src === null) continue;
     try {
       // with() is illegal in strict-mode functions — fall back to a plain IIFE.
       const body = /['"]use strict['"]/.test(src)

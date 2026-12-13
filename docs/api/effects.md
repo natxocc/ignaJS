@@ -95,7 +95,7 @@ onMount(fn: () => void | (() => void)): () => void
 
 Use it to initialize external libraries (charts, maps, editors) whose lifecycle is tied to the component:
 
-```js
+```js noeval
 import { onMount } from 'sigpro';
 
 onMount(() => {
@@ -118,7 +118,7 @@ onError(handler: (err: unknown, where: unknown) => void): void
 
 `where` is the throwing function (the effect's `fn`, the component function, or the router component). It is `undefined` if not available.
 
-```js
+```js noeval
 import { onError } from 'sigpro';
 
 onError((err, where) => {

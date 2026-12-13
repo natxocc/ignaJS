@@ -98,7 +98,7 @@ When you call `mount`, SigPro performs these steps:
 
 Call the returned function to tear down the app at any time. This is essential for imperatively managed UI like **modals**, **toasts**, or **dynamic panels**.
 
-```javascript
+```javascript noeval
 const stop = mount(MyToast, '#toast-container');
 
 // Later, remove it completely:
@@ -146,7 +146,7 @@ const App = () => {
 
 SigPro does **not** track mounted targets in a registry. If you call `mount` twice on the same target:
 
-```javascript
+```javascript noeval
 mount(LoginScreen, '#app');
 // ...later
 mount(Dashboard, '#app');
@@ -156,7 +156,7 @@ The second call cleans up the existing children (scopes and listeners) before re
 
 For deterministic lifecycle management, keep the stop function and call it before mounting again:
 
-```javascript
+```javascript noeval
 let stop = mount(LoginScreen, '#app');
 
 // ...later
@@ -217,7 +217,7 @@ setTimeout(stop, 10000);
 
 `mount` renders into a target **inside the component tree**. Sometimes you need a node to live **outside** that tree — at the end of `<body>` — so it is not affected by the parent's `overflow`, `transform`, `z-index`, or `filter`. That is what `teleport` does: it renders a component into a different target (default `document.body`) and swaps the content reactively.
 
-```javascript
+```javascript noeval
 import { teleport } from 'sigpro';
 
 const done = teleport(document.body); // target defaults to document.body
@@ -241,7 +241,7 @@ A modal or draggable window should float over the entire tree, not be clipped by
 - It is not truncated by `overflow: hidden` or distorted by `transform` on ancestors.
 - You control it from anywhere — the DOM lives in `body`, but the `signal` that toggles it is global.
 
-```javascript
+```javascript noeval
 import { signal, effect, teleport } from 'sigpro';
 
 const open = signal(false);

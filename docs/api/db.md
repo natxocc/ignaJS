@@ -48,7 +48,7 @@ db<T = any>(
 
 ### GET
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 const users = await db('/api/users');
@@ -56,7 +56,7 @@ const users = await db('/api/users');
 
 ### POST (JSON)
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 const created = await db('/api/users', { name: 'Ada', role: 'admin' });
@@ -64,7 +64,7 @@ const created = await db('/api/users', { name: 'Ada', role: 'admin' });
 
 ### File upload (FormData)
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 const form = new FormData();
@@ -77,7 +77,7 @@ await db('/api/upload', form);
 
 ### Form-encoded (URLSearchParams)
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 await db('/api/search', new URLSearchParams({ q: 'foo', page: '2' }));
@@ -86,7 +86,7 @@ await db('/api/search', new URLSearchParams({ q: 'foo', page: '2' }));
 
 ### Binary (Blob/File)
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 await db('/api/raw', new Blob([buffer], { type: 'application/octet-stream' }));
@@ -96,7 +96,7 @@ await db('/api/raw', new Blob([buffer], { type: 'application/octet-stream' }));
 
 <div id="demo-db-loading"></div>
 
-```js
+```js noeval
 {
   const loading = signal(false);
   const users = signal([]);
@@ -128,7 +128,7 @@ await db('/api/raw', new Blob([buffer], { type: 'application/octet-stream' }));
 
 Pass an `AbortSignal` to cancel a request. Typical for "cancel the previous search when a new one starts" or "abort on unmount".
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 const controller = new AbortController();
@@ -171,7 +171,7 @@ const UserProfile = () => {
 
 <div id="demo-db-search"></div>
 
-```js
+```js noeval
 {
   const query = signal("");
   const results = signal([]);
@@ -215,7 +215,7 @@ Every keystroke aborts the previous request before starting a new one.
 
 `db` throws on non-OK responses, network failures, and JSON parse errors. The thrown `Error` carries the HTTP status code and status text, so you can branch on them without parsing the message.
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 try {
@@ -237,7 +237,7 @@ try {
 
 Wrap `db` for app-wide error handling:
 
-```javascript
+```javascript noeval
 import { db } from 'sigpro';
 
 const api = {
@@ -264,7 +264,7 @@ try {
 
 The `loading` parameter is a callback, not a signal. You can pass anything that responds to `true` / `false`:
 
-```javascript
+```javascript noeval
 // Signal
 const loading = signal(false);
 await db('/api/users', null, loading);
