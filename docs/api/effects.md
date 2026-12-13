@@ -33,14 +33,13 @@ If `fn` throws, the effect is disposed (`flags = None`), its dependencies are re
 ```js
 {
   const count = signal(0);
+  const out = document.createElement("p");
 
   effect(() => {
-    console.log("count:", count());
+    out.textContent = `effect ran → count: ${count()}`;
   });
 
-  const App = () => div(
-    button({ onclick: () => count(count() + 1) }, "Increment")
-  );
+  const App = () => div(out, button({ onclick: () => count(count() + 1) }, "Increment"));
 
   setTimeout(() => mount(App, "#demo-effect-basic"), 50);
 }
@@ -56,15 +55,18 @@ The cleanup runs **before** the next re-execution (so you can undo the previous 
 
 ```js
 {
-  const count = signal(0);
+  const out = document.createElement("p");
+  let ticks = 0;
 
   const stop = effect(() => {
-    const id = setInterval(() => console.log("tick:", count()), 1000);
-    return () => clearInterval(id);
+    const id = setInterval(() => {
+      out.textContent = `tick ${++ticks} — every second`;
+    }, 1000);
+    return () => { clearInterval(id); out.textContent = `stopped after ${ticks} ticks`; };
   });
 
-  // after 5 seconds, stop the effect and clear the interval
-  setTimeout(stop, 5000);
+  document.querySelector("#demo-effect-cleanup").appendChild(out);
+  setTimeout(stop, 5000); // cleanup runs on stop(): interval cleared, message updated
 }
 ```
 
@@ -148,18 +150,20 @@ batch<T>(fn: () => T): T
 {
   const a = signal(0);
   const b = signal(0);
+  let runs = 0;
+  const out = document.createElement("p");
 
-  effect(() => console.log(a(), b()));
+  effect(() => {
+    out.textContent = `effect ran ${++runs}× — a: ${a()}, b: ${b()}`;
+  });
 
-  // two separate writes = two runs
+  // two separate writes = two runs per click
   const run = () => {
     a(a() + 1);
     b(b() + 1);
   };
 
-  const App = () => div(
-    button({ onclick: run }, "Both +1")
-  );
+  const App = () => div(out, button({ onclick: run }, "Both +1"));
 
   setTimeout(() => mount(App, "#demo-batch-without"), 50);
 }
@@ -173,17 +177,20 @@ batch<T>(fn: () => T): T
 {
   const a = signal(0);
   const b = signal(0);
+  let runs = 0;
+  const out = document.createElement("p");
 
-  effect(() => console.log(a(), b()));
+  effect(() => {
+    out.textContent = `effect ran ${++runs}× — a: ${a()}, b: ${b()}`;
+  });
 
+  // one batched flush = one run per click
   const run = () => batch(() => {
     a(a() + 1);
     b(b() + 1);
   });
 
-  const App = () => div(
-    button({ onclick: run }, "Both +1")
-  );
+  const App = () => div(out, button({ onclick: run }, "Both +1"));
 
   setTimeout(() => mount(App, "#demo-batch-with"), 50);
 }
@@ -217,16 +224,15 @@ untrack<T>(fn: () => T): T
 {
   const a = signal(0);
   const b = signal(0);
+  let runs = 0;
+  const out = document.createElement("p");
 
   effect(() => {
-    console.log("a:", a());
-    console.log("b (untracked):", untrack(() => b()));
+    runs++;
+    out.textContent = `effect ran ${runs}× — a: ${a()}, b (untracked): ${untrack(() => b())}`;
   });
 
-  const App = () => div(
-    button({ onclick: () => a(a() + 1) }, "a +1"),
-    button({ onclick: () => b(b() + 1) }, "b +1 (no effect re-run)")
-  );
+  const App = () => div(out, button({ onclick: () => a(a() + 1) }, "a +1"), button({ onclick: () => b(b() + 1) }, "b +1 (no effect re-run)"));
 
   setTimeout(() => mount(App, "#demo-untrack"), 50);
 }
@@ -264,18 +270,23 @@ Typical composition inside a component:
 {
   const items = signal([]);
   const query = signal("");
+  let logRuns = 0, filterRuns = 0;
+  const out = document.createElement("p");
+  const render = () => { out.textContent = `items effect ran ${logRuns}× · filtered effect ran ${filterRuns}×`; };
 
   const App = () => {
     effect(() => {
-      // Log every change to the item list.
-      console.log("items:", items());
+      // Tracks items: re-runs when the list changes.
+      logRuns++;
+      render();
     });
 
     effect(() => {
-      // Re-filter only when the query changes, not when items change.
-      // (Read `items` untracked to keep it out of the dependency set.)
+      // Tracks query only — items is read untracked, so list changes don't re-run it.
+      filterRuns++;
       const filtered = untrack(() => items()).filter(i => i.includes(query()));
       console.log("filtered:", filtered);
+      render();
     });
 
     const addAndSearch = () => batch(() => {
@@ -283,9 +294,7 @@ Typical composition inside a component:
       query(query() === "" ? "n" : "");
     });
 
-    return div(
-      button({ onclick: addAndSearch }, "Add + Search")
-    );
+    return div(out, button({ onclick: addAndSearch }, "Add + Search"));
   };
 
   setTimeout(() => mount(App, "#demo-combined"), 50);
