@@ -147,7 +147,7 @@ effect(() => {
 
 The universal DOM builder. `props` is optional and defaults to `{}`. Children are **variadic**.
 
-```javascript
+```javascript noeval
 import { h } from 'sigpro';
 
 h('div', { class: 'box' }, 'Hello');
@@ -166,7 +166,7 @@ h('div', {}, [child1, child2]); // arrays are flattened
 | SVG | Auto-detected by tag name (`svg`, `circle`, `path`, ...) |
 
 **No two-way binding.** Wire explicitly:
-```javascript
+```javascript noeval
 input({
   value: () => name(),
   oninput: e => name(e.target.value)
@@ -208,7 +208,7 @@ SigPro does not ship `when` or `each` as primitives. Use reactive child function
 
 ### Conditionals
 
-```javascript
+```javascript noeval
 div({}, () =>
   user.loggedIn()
     ? div({}, 'Welcome back!')
@@ -218,7 +218,7 @@ div({}, () =>
 
 ### Lists
 
-```javascript
+```javascript noeval
 ul({}, () =>
   items().map(item =>
     li({}, [

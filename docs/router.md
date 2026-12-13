@@ -25,7 +25,7 @@ The route component receives the route parameters as its first argument.
 
 By default the router uses **hash** history (`#/...`). This works on any static host without server config. Switch to **history** mode (clean URLs via `pushState`, no `#`) with `setRouterMode`:
 
-```javascript
+```javascript noeval
 import { setRouterMode } from 'sigpro/router';
 
 setRouterMode('history'); // clean URLs: /about instead of #/about
@@ -160,7 +160,7 @@ router([
 
 Sets `window.location.hash`. Accepts a plain path or a full hash.
 
-```javascript
+```javascript noeval
 import { router } from 'sigpro/router';
 
 button({ onclick: () => router.to('/about') }, 'Go to About');

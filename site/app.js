@@ -135,7 +135,7 @@ const collectDecls = src => {
 // because illustrative fragments may name things that were never declared.
 const mirrorDecls = src => {
   const names = collectDecls(src);
-  if (!names.length) return '';
+  if (!names.length) return src;
   const mirrors = '\n' + names.map(n => `try{scope.${n}=${n}}catch(e){}`).join(' ');
   const first = src.search(/\S/);
   const last = src.lastIndexOf('}');

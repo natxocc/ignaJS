@@ -99,7 +99,7 @@ p(() => `Hello, ${name()}`);
 
 **`bind`** — auto-detects the input type. Text, radio, and textarea use `value`/`input`; checkbox uses `checked`/`change`; `select` uses `value`/`change`. The value may be a signal or a getter function.
 
-```javascript
+```javascript noeval
 input({ type: 'text', bind: name });
 input({ type: 'checkbox', bind: agree });
 input({ type: 'radio', bind: color });
@@ -130,7 +130,7 @@ const App = () =>
 
 Attach modifiers with dot-notation after the event name. Multiple modifiers chain left to right. Each modifier is a higher-order function: `modifier(fn)` returns a new handler that wraps `fn`.
 
-```javascript
+```javascript noeval
 button({ 'onclick.prevent': saveForm })
 button({ 'onclick.stop.once': closeModal })
 input({ 'onkeydown.enter': submit })
@@ -141,7 +141,7 @@ Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `cont
 
 Modifiers chain left to right. `debounce` and `key` take an argument in parentheses:
 
-```javascript
+```javascript noeval
 button({ 'onclick.prevent': saveForm })
 button({ 'onclick.stop.once': closeModal })
 input({ 'onkeydown.enter': submit })
@@ -150,7 +150,7 @@ input({ 'oninput.debounce(300)': save })
 input({ 'onkeydown.key("Enter")': submit })
 ```
 
-```javascript
+```javascript noeval
 // Prevent default form submit
 form({ 'onsubmit.prevent': save })
 
@@ -166,7 +166,7 @@ div({ 'onclick.self': closeModal })
 
 SVG tags are detected by name. No namespace prop needed.
 
-```javascript
+```javascript noeval
 svg({ width: 100, height: 100 }, [
   circle({ cx: 50, cy: 50, r: 40, fill: 'red' })
 ]);
@@ -200,7 +200,7 @@ Attributes and reactive bindings work the same as HTML — everything goes throu
 
 If you genuinely need raw HTML insertion, do it manually with a `ref`:
 
-```javascript
+```javascript noeval
 div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 ```
 
