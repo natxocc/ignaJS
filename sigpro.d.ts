@@ -193,23 +193,6 @@ export function unmount(node: Node): void;
 export function teleport(target?: HTMLElement): (fn: () => Node | Node[] | null) => void;
 
 // ============================================================================
-// Gesture / interaction helpers — exported from 'sigpro'
-// ============================================================================
-
-/**
- * Swipe detector (touch + mouse). Returns a directive: call it with an element
- * to attach listeners. `fn` is required at runtime despite the optional type.
- */
-export function onSwipe(
-  dir: 'x' | 'y',
-  opts?: { distance?: number; threshold?: number },
-  fn?: (e: Event) => void
-): (el: Element) => void;
-
-/** Pull-down refresh detector (touch). Returns a directive. `fn` is required at runtime. */
-export function onPullRefresh(threshold?: number, fn?: (e: Event) => void): (el: Element) => void;
-
-// ============================================================================
 // Router — import { ... } from 'sigpro/router'
 // ============================================================================
 

@@ -74,18 +74,22 @@ export const router = (routes) => {
       r.path.split('/').filter(Boolean).length === p2.length &&
       r.path.split('/').filter(Boolean).every((p, i) => p[0] === ':' || p === p2[i])
     );
-    if (!route) route = sorted[sorted.length - 1];
+    // Unknown paths only fall through to an explicit catch-all '*' route; without
+    // one, nothing renders instead of silently reusing the last sorted route.
+    if (!route && sorted[sorted.length - 1]?.path === '*') route = sorted[sorted.length - 1];
 
     const params = {};
-    route.path.split('/').filter(Boolean).reduce((acc, p, i) => {
-      if (p[0] === ':') {
-        try { params[p.slice(1)] = decodeURIComponent(p2[i]); }
-        catch { params[p.slice(1)] = p2[i]; }
-      }
-      return acc;
-    }, null);
+    if (route) {
+      route.path.split('/').filter(Boolean).reduce((acc, p, i) => {
+        if (p[0] === ':') {
+          try { params[p.slice(1)] = decodeURIComponent(p2[i]); }
+          catch { params[p.slice(1)] = p2[i]; }
+        }
+        return acc;
+      }, null);
+    }
 
-    const component = (import.meta.hot && hmrRegistry.get(route.path)) || route.component;
+    const component = route ? ((import.meta.hot && hmrRegistry.get(route.path)) || route.component) : null;
 
     if (hash === lastPath && component === lastComponent) return;
     lastPath = hash; lastComponent = component;

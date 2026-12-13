@@ -781,35 +781,4 @@ const MODIFIERS = {
   key: (key, fn) => e => { if (e.key === key) fn(e); },
 };
 
-export const onSwipe = (dir, { distance = 50, threshold = 0.7 } = {}, fn) => {
-  let sx, sy, active;
-  const start = e => { const t = e.changedTouches || [e]; sx = t[0].clientX; sy = t[0].clientY; active = true; };
-  const end = e => {
-    if (!active) return;
-    const t = e.changedTouches || [e];
-    const dx = t[0].clientX - sx, dy = t[0].clientY - sy;
-    if (dir === 'x' && Math.abs(dx) > distance && Math.abs(dx) > Math.abs(dy) * threshold) { active = false; fn(e); }
-    if (dir === 'y' && Math.abs(dy) > distance && Math.abs(dy) > Math.abs(dx) * threshold) { active = false; fn(e); }
-  };
-  return h => {
-    h.addEventListener('touchstart', start, { passive: true });
-    h.addEventListener('touchend', end, { passive: true });
-    h.addEventListener('mousedown', start);
-    h.addEventListener('mouseup', end);
-  };
-};
-export const onPullRefresh = (threshold = 60, fn) => {
-  let startY, pulling;
-  const start = e => { const t = e.changedTouches || [e]; startY = t[0].clientY; pulling = true; };
-  const move = e => {
-    if (!pulling) return;
-    const t = e.changedTouches || [e];
-    if (t[0].clientY - startY > threshold) { pulling = false; fn(e); }
-  };
-  return h => {
-    h.addEventListener('touchstart', start, { passive: true });
-    h.addEventListener('touchmove', move, { passive: true });
-  };
-};
-
 

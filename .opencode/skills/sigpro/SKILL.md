@@ -85,10 +85,6 @@ t('hello');         // reactive getter; falls back to the key itself
 
 `sigproRouter({ pagesDir = 'src/pages' })` in vite.config plugins: file-based routing (`[param].js` → `:param`, `[...rest].js` → `*`), virtual module `virtual:sigpro-routes` exports `routes`; files starting with `_` and `*.store.*` are excluded; HMR re-renders the current page.
 
-### Extras (main entry)
-
-- `onSwipe(dir, opts, fn)` / `onPullRefresh(threshold, fn)` — use as ref callbacks: `{ ref: onSwipe('x', {}, fn) }`.
-
 ## Pitfalls (quick reference)
 
 1. Signal reads in event handlers don't track — move UI reads into effects or function children.
