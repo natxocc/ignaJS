@@ -659,22 +659,9 @@ export function h(tag, props = {}, ...children) {
     }
 
     if (key.startsWith('on')) {
-      const parts = key.split('.');
-      const ev = parts.shift().slice(2).toLowerCase();
-      let fn = val;
-      for (const part of parts) {
-        const m = part.match(/(\w+)\s*(?:\((.*)\))?$/);
-        if (!m) continue;
-        const name = m[1];
-        const mod = MODIFIERS[name];
-        if (!mod) continue;
-        const args = m[2]
-          ? JSON.parse(`[${m[2].replace(/'/g, '"')}]`)
-          : [];
-        fn = mod(...args, fn);
-      }
-      el.addEventListener(ev, fn);
-      (el._cln || (el._cln = [])).push(() => el.removeEventListener(ev, fn));
+      const ev = key.slice(2).toLowerCase().split('.')[0];
+      el.addEventListener(ev, val);
+      (el._cln || (el._cln = [])).push(() => el.removeEventListener(ev, val));
     } else if (typeof val === 'function') {
       effect(() => setAttr(el, key, val(), isSVG));
     } else {
@@ -793,19 +780,6 @@ export const slots = children => {
       : { default: () => children }
   )
 }
-
-const MODIFIERS = {
-  prevent: fn => e => { e.preventDefault(); fn(e); },
-  stop: fn => e => { e.stopPropagation(); fn(e); },
-  self: fn => e => { if (e.target !== e.currentTarget) return; fn(e); },
-  once: fn => { let c = false; return e => { if (!c) { c = true; fn(e); } }; },
-  contextmenu: fn => e => { e.preventDefault(); fn(e); },
-  rightclick: fn => e => { if (e.button === 2) fn(e); },
-  enter: fn => e => { if (e.key === 'Enter') fn(e); },
-  escape: fn => e => { if (e.key === 'Escape') fn(e); },
-  debounce: (ms, fn) => { let t; return e => { clearTimeout(t); t = setTimeout(() => fn(e), ms); }; },
-  key: (key, fn) => e => { if (e.key === key) fn(e); },
-};
 
 // ============================================================================
 // HTTP — fetch helper (db)

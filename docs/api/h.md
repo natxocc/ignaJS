@@ -126,36 +126,24 @@ const App = () =>
   ]);
 ```
 
-### 6. Event Modifiers
+### 6. Events
 
-Attach modifiers with dot-notation after the event name. Multiple modifiers chain left to right. Each modifier is a higher-order function: `modifier(fn)` returns a new handler that wraps `fn`.
+Any prop starting with `on` becomes an event listener — the value goes straight to `addEventListener`, no magic in between:
 
 ```javascript noeval
-button({ 'onclick.prevent': saveForm })
-button({ 'onclick.stop.once': closeModal })
-input({ 'onkeydown.enter': submit })
-input({ 'onkeydown.escape': cancel })
+button({ onclick: saveForm }, 'Save');
+input({ onkeydown: e => { if (e.key === 'Enter') submit(e); } });
+form({ onsubmit: e => { e.preventDefault(); save(); } });
 ```
 
-Available modifiers: `prevent`, `stop`, `self`, `once`, `enter`, `escape`, `contextmenu`, `rightclick`, `debounce`, `key`.
-
-Modifiers chain left to right. `debounce` and `key` take an argument in parentheses:
+Need `preventDefault`, key filtering, or debouncing? Write a tiny helper function and compose it — see the [Event Helpers](utils.md) guide for ready-made one-liners (`prevent`, `stop`, `self`, `once`, `onKey`, `debounce`, `throttle`). They live in **your** code, not in SigPro:
 
 ```javascript noeval
-button({ 'onclick.prevent': saveForm })
-button({ 'onclick.stop.once': closeModal })
-input({ 'onkeydown.enter': submit })
-input({ 'onkeydown.escape': cancel })
-input({ 'oninput.debounce(300)': save })
-input({ 'onkeydown.key("Enter")': submit })
-```
+const prevent = fn => e => { e.preventDefault(); fn(e); };
 
-```javascript noeval
-// Prevent default form submit
-form({ 'onsubmit.prevent': save })
-
-// Close a modal only when clicking the backdrop
-div({ 'onclick.self': closeModal })
+button({ onclick: prevent(saveForm) }, 'Save');
+div({ class: 'modal-overlay', onclick: self(closeModal) });
+input({ oninput: debounce(save, 300) });
 ```
 
 **No `emit` helper.** Events flow through props: the parent passes `onX` and the child calls `props.onX(...)` directly. Simpler, no magic.
@@ -182,7 +170,7 @@ Attributes and reactive bindings work the same as HTML — everything goes throu
 | :--- | :--- |
 | **`ref`** | `ref: (el) => ...` or `ref: { current: null }`. Provides direct access to the DOM node after creation. If the node is unmounted, the reference is **not** automatically cleared — handle that yourself if needed. |
 | **`bind`** | Two-way binds a signal to a form control. Auto-detects the input type: `value`/`input` for text, radio, and textarea; `checked`/`change` for checkbox; `value`/`change` for `select`. The value may be a signal or a getter function. |
-| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. **Modifiers** via dot-notation: `onclick.prevent`, `onclick.stop.once`. Listeners are tracked and removed on cleanup. **Non-function values log a `console.error` and are skipped.** |
+| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. The handler is plain JS — wrap it yourself for modifiers (see [Event Helpers](utils.md)). Listeners are tracked and removed on cleanup. **Non-function values log a `console.error` and are skipped.** |
 | **`class` / `className`** | Both aliases work. Accepts a string or a reactive function. For HTML, uses `el.className = ...`; for SVG, uses `setAttribute('class', ...)`. |
 | **`style`** | Accepts a **string** or an **object** (reactive or static). String → `setAttribute('style', ...)`. Object → per-property diffing with `el.style[p] = v` (camelCase) and `el.style.setProperty('--var', v)` for CSS variables. Values of `null` or `false` remove the property. |
 | **`value` / `checked`** | Plain attributes. No auto-binding. Assign directly or via a reactive getter, and wire `oninput` yourself for the reverse direction. `checked` is specially handled to sync the property + attribute. |

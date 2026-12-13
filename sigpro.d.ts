@@ -90,11 +90,9 @@ export type PropValue<T = any> = T | (() => T);
  *   control — input/textarea use the `input` event, checkbox/radio/select use
  *   `change`. Pitfall: `<select>` loses the initial signal value; also pass a
  *   `value` prop.
- * - `on*`: DOM listeners. The key may carry dot-suffix modifiers that wrap the
- *   handler, e.g. `'onclick.prevent'`, `'oninput.debounce(300)'`,
- *   `'onkeydown.key(\'Enter\')'`. Available: prevent, stop, self, once,
- *   contextmenu, rightclick, enter, escape, debounce(ms), key(name). Args in
- *   parentheses are parsed as a JSON array (quote string args with ').
+ * - `on*`: DOM listeners. The value goes straight to addEventListener — plain JS, no
+ *   built-in modifiers. Wrap the handler yourself when you need preventDefault,
+ *   stopPropagation, debounce, etc.; see the Event Helpers guide in the docs.
  * - `class` / `className`: element class.
  * - `style`: CSS string or object (camelCase keys; `--custom` keys go through
  *   setProperty; null/false removes the property).

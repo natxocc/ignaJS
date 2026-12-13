@@ -39,7 +39,7 @@ import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 - Non-object/array/Node `props` is treated as the first child.
 - **Component** = plain fn `(props, children) => Node | Node[] | null`; `children` is the array of remaining h() args. Rendered in an effectScope; its disposer runs on unmount.
 - Function-valued props become reactive effects (re-set on every change).
-- **Events**: `onclick`, `oninput`, … with modifier suffixes parsed from the key: `.prevent .stop .self .once .debounce(ms) .enter .escape .key(name) .rightclick .contextmenu`. Example: `{ 'onclick.debounce(300)': fn, 'onkeydown.enter': fn }`.
+- **Events**: `onclick`, `oninput`, … passed straight to `addEventListener` — plain JS, no built-in modifiers (dot-suffixes were removed in 2.1.13). Wrap the handler yourself when needed: `const prevent = fn => e => { e.preventDefault(); fn(e); }`.
 - **`bind` prop**: two-way binding between a signal and form controls — input/textarea (input event), checkbox/radio (change + reactive `checked`), select (change). Pitfall: `<select>` loses the initial signal value (options are appended after props processing); also pass a `value` prop.
 - **Function children** render as a reactive list at a comment anchor; null/false/true skipped; arrays flattened.
 - `style`: string or object (camelCase keys, `--custom` via setProperty). Boolean-ish props are set as DOM properties when possible.
