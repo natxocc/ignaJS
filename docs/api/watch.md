@@ -30,19 +30,33 @@ watch<T>(
 
 ### 1. Watch a Signal
 
+<div id="demo-watch-basic"></div>
+
 ```javascript
-import { signal, watch } from 'sigpro';
+{
+  const count = signal(0);
+  const out = document.createElement("p");
+  let fires = 0;
+  let unwatch = null;
 
-const count = signal(0);
+  const cb = (nuevo, viejo) => {
+    fires++;
+    out.textContent = `watch fired ${fires}× — last change: ${viejo} → ${nuevo}`;
+  };
+  unwatch = watch(count, cb);
 
-const stop = watch(count, (nuevo, viejo) => {
-  console.log(`${viejo} → ${nuevo}`);
-});
+  const App = () => div(
+    out,
+    button({ onclick: () => count(count() + 1) }, "count +1"),
+    button({ onclick: () => count(7) }, "set to 7 (click twice — the second write is silent)"),
+    button({ onclick: () => {
+      if (unwatch) { unwatch(); unwatch = null; out.textContent = "watcher stopped — writes no longer fire it"; }
+      else { unwatch = watch(count, cb); out.textContent = "watcher resumed"; }
+    } }, "stop / resume")
+  );
 
-count(5);   // logs: "0 → 5"
-count(5);   // no log (same value)
-count(7);   // logs: "5 → 7"
-stop();     // detach
+  setTimeout(() => mount(App, "#demo-watch-basic"), 50);
+}
 ```
 
 `watch` uses `Object.is` for equality. Writing the same value does **not** trigger the callback.
@@ -51,17 +65,33 @@ stop();     // detach
 
 If your value is derived from multiple signals, pass a getter:
 
+<div id="demo-watch-getter"></div>
+
 ```javascript
-import { signal, watch } from 'sigpro';
+{
+  const firstNames = ["Ada", "Grace", "Marie"];
+  const lastNames = ["Lovelace", "Turing", "Hopper"];
+  let fi = 0;
+  let li = 0;
 
-const first = signal('Ada');
-const last  = signal('Lovelace');
+  const first = signal(firstNames[fi]);
+  const last = signal(lastNames[li]);
+  const out = document.createElement("p");
+  let fires = 0;
 
-watch(() => `${first()} ${last()}`, (fullName, oldFullName) => {
-  console.log(`${oldFullName} → ${fullName}`);
-});
+  watch(() => `${first()} ${last()}`, (fullName, oldFullName) => {
+    fires++;
+    out.textContent = `watch fired ${fires}× — "${oldFullName}" → "${fullName}"`;
+  });
 
-first('Grace'); // logs: "Ada Lovelace → Grace Lovelace"
+  const App = () => div(
+    out,
+    button({ onclick: () => first(firstNames[++fi % firstNames.length]) }, "change first name"),
+    button({ onclick: () => last(lastNames[++li % lastNames.length]) }, "change last name")
+  );
+
+  setTimeout(() => mount(App, "#demo-watch-getter"), 50);
+}
 ```
 
 The getter is tracked inside an effect, so any signal it reads becomes a dependency.
@@ -78,17 +108,30 @@ The getter is tracked inside an effect, so any signal it reads becomes a depende
 
 By default `watch` skips the initial read. Use `immediate` to fire once at setup:
 
+<div id="demo-watch-immediate"></div>
+
 ```javascript
-import { signal, watch } from 'sigpro';
+{
+  const theme = signal("dark");
+  const out = document.createElement("p");
+  let log = [];
 
-const theme = signal('dark');
+  watch(
+    theme,
+    (value, oldValue) => {
+      log.push(oldValue === undefined ? `immediate call: "${value}" (oldValue is undefined)` : `"${oldValue}" → "${value}"`);
+      out.textContent = log.join(" · ");
+    },
+    { immediate: true }
+  );
 
-watch(
-  theme,
-  (value) => console.log('theme:', value),
-  { immediate: true }
-);
-// logs immediately: "theme: dark"
+  const App = () => div(
+    out,
+    button({ onclick: () => theme(theme() === "dark" ? "light" : "dark") }, "toggle theme")
+  );
+
+  setTimeout(() => mount(App, "#demo-watch-immediate"), 50);
+}
 ```
 
 The first call receives `oldValue === undefined`, which lets you distinguish the initial invocation from real changes:
@@ -118,17 +161,29 @@ If you create the watcher **inside a component** (inside a component function bo
 
 The callback is invoked inside `untrack`, so any signal read **inside the callback** does **not** become a dependency of the watcher. This prevents accidental loops and hidden dependencies:
 
+<div id="demo-watch-untrack"></div>
+
 ```javascript
-const a = signal(0);
-const b = signal(0);
+{
+  const a = signal(0);
+  const b = signal(0);
+  const out = document.createElement("p");
+  let fires = 0;
 
-watch(a, (value) => {
-  // b() is read inside the callback — it does NOT create a dependency.
-  console.log('a changed to', value, 'and b is', b());
-});
+  watch(a, value => {
+    // b() is read inside the callback — it does NOT create a dependency.
+    fires++;
+    out.textContent = `watcher fired ${fires}× — a changed to ${value}; callback also read b() = ${b()} without depending on it`;
+  });
 
-b(99);   // watcher does NOT fire
-a(1);    // watcher fires once, logs b's current value
+  const App = () => div(
+    out,
+    button({ onclick: () => a(a() + 1) }, "a +1 (watcher fires)"),
+    button({ onclick: () => b(b() + 1) }, "b +1 (watcher stays silent)")
+  );
+
+  setTimeout(() => mount(App, "#demo-watch-untrack"), 50);
+}
 ```
 
 If you *want* the callback to re-run when another signal changes, use `effect` directly.
