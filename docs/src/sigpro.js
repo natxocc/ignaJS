@@ -1,4 +1,13 @@
-/* ALIEN SIGNALS */
+/* ============================================================================
+ * sigpro.js — SigPro core entry ('sigpro')
+ * Fine-grained reactivity (alien-signals class push-pull graph) plus the h()
+ * DOM renderer. Source of truth for sigpro.d.ts — keep both in sync.
+ * ========================================================================== */
+
+// ============================================================================
+// Error handling
+// ============================================================================
+
 const None = 0, Mutable = 1, Watching = 2, RecursedCheck = 4,
   Recursed = 8, Dirty = 16, Pending = 32, HasChildEffect = 64;
 
@@ -11,6 +20,10 @@ export function reportError(err, where) {
     console.error('[sigpro] error in', where, err);
   }
 }
+
+// ============================================================================
+// Reactive core — internal dependency graph (alien-signals class)
+// ============================================================================
 
 function createReactiveSystem({ update, notify, unwatched }) {
   return { link, unlink, propagate, checkDirty, shallowPropagate };
@@ -173,6 +186,10 @@ const { link, unlink, propagate, checkDirty, shallowPropagate } = createReactive
   },
 });
 
+// ============================================================================
+// Public reactivity API — signal, computed, effect, effectScope, batch
+// ============================================================================
+
 export function signal(initialValue) {
   return signalOper.bind({
     currentValue: initialValue, pendingValue: initialValue,
@@ -234,6 +251,10 @@ export function batch(fn) {
   try { return fn(); }
   finally { if (!--batchDepth) flush(); }
 }
+
+// ============================================================================
+// Scheduler & disposal — internal (update, run, flush, oper bindings)
+// ============================================================================
 
 function updateComputed(c) {
   if (c.flags & HasChildEffect) {
@@ -395,6 +416,10 @@ function purgeDeps(sub) {
   while (dep !== undefined) dep = unlink(dep, sub);
 }
 
+// ============================================================================
+// Reactive utilities — untrack, onMount, watch, local
+// ============================================================================
+
 export function untrack(fn) {
   const prev = activeSub;
   activeSub = undefined;
@@ -446,7 +471,10 @@ export function local(key, initial) {
 }
 
 // ============================================================================
-// DOM Rendering
+// DOM rendering — h(), mount/unmount, teleport, exposeTags, slots
+// URL attributes are sanitised (http/https/mailto/tel/blob only), innerHTML /
+// outerHTML / srcdoc are ignored, event listeners are tracked and cleaned up
+// with their node.
 // ============================================================================
 
 const DOC = typeof document !== 'undefined' ? document : null;
@@ -468,7 +496,6 @@ const BOOLEAN_PROPS = new Set([
   'muted', 'noValidate', 'open', 'playsInline', 'readOnly', 'required', 'reversed', 'selected',
 ]);
 
-// Attributes whose values must pass URL sanitisation (guards against javascript: etc.).
 const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'poster', 'data', 'xlink:href']);
 
 function setAttr(el, key, res, isSVG) {
@@ -559,7 +586,6 @@ export function h(tag, props = {}, ...children) {
     return DOC.createComment('invalid tag');
   }
 
-  // Ready-made node as tag (e.g. a router hook): returned as-is so mount() can use it.
   if (typeof Node !== 'undefined' && tag instanceof Node) return tag;
 
   if (typeof tag === 'function') {
@@ -782,7 +808,7 @@ const MODIFIERS = {
 };
 
 // ============================================================================
-// HTTP — fetch helper
+// HTTP — fetch helper (db)
 // ============================================================================
 
 export const db = async (url, data = null, loading = null, abortSignal = null) => {

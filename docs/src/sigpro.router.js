@@ -1,7 +1,16 @@
-// sigpro.router.js
+/* ============================================================================
+ * sigpro.router.js — hash/history router (entry 'sigpro/router')
+ * Exports: router(), currentPath, routerParams, setRouterMode.
+ * ========================================================================== */
+
 import { signal, effect } from 'sigpro';
 
-// Hash o History (pushState, sin "#"). Modo por defecto: hash. Cambia con setRouterMode('history').
+// ============================================================================
+// Navigation mode — hash by default; history uses pushState (no '#').
+// Only one nav listener is active at a time; setRouterMode swaps modes without
+// accumulating listeners and re-syncs currentPath.
+// ============================================================================
+
 let mode = 'hash';
 let navListener;
 
@@ -18,7 +27,6 @@ function attachNav() {
   addEventListener(type, navListener.fn);
 }
 
-// Conmutea entre hash e history sin acumular listeners (uno solo activo).
 export function setRouterMode(next) {
   if ((next !== 'history' && next !== 'hash') || next === mode) return;
   mode = next;
@@ -32,6 +40,10 @@ export const routerParams = signal({});
 
 if (typeof window !== 'undefined') attachNav();
 
+// ============================================================================
+// HMR support — the Vite plugin re-registers page components here on edit.
+// ============================================================================
+
 let hmrTick, hmrRegistry;
 
 if (import.meta.hot) {
@@ -44,10 +56,15 @@ if (import.meta.hot) {
   };
 }
 
+// ============================================================================
+// Route matching — routes are sorted so '*' always lands last and acts as the
+// fallback for unmatched paths. Unknown paths render nothing unless an explicit
+// catch-all exists. ':name' segments become URL-decoded params.
+// ============================================================================
+
 export const router = (routes) => {
-  // '*' always sorts last so it becomes the fallback (sorted[length-1]) for unmatched paths.
   const rank = r => r.path === '*' ? Infinity : r.path.split('/').filter(p => p[0] === ':').length;
-  const sorted = [...routes].sort((a, b) => (rank(a) - rank(b)) || 0); // NaN (two '*') → 0, stable
+  const sorted = [...routes].sort((a, b) => (rank(a) - rank(b)) || 0);
 
   const hook = document.createElement('div');
   hook.classList.add('router-hook');
@@ -74,8 +91,6 @@ export const router = (routes) => {
       r.path.split('/').filter(Boolean).length === p2.length &&
       r.path.split('/').filter(Boolean).every((p, i) => p[0] === ':' || p === p2[i])
     );
-    // Unknown paths only fall through to an explicit catch-all '*' route; without
-    // one, nothing renders instead of silently reusing the last sorted route.
     if (!route && sorted[sorted.length - 1]?.path === '*') route = sorted[sorted.length - 1];
 
     const params = {};
@@ -111,10 +126,13 @@ export const router = (routes) => {
   return hook;
 };
 
+// ============================================================================
+// Navigation API — router.to/back/path. In history mode pushState fires no
+// event, so currentPath is updated manually; hash mode relies on hashchange.
+// ============================================================================
+
 router.to = path => {
   const p = '/' + path.replace(/^\//, '');
-  // pushState fires no event: update the signal manually. Hash mode needs no manual
-  // update (location.hash fires hashchange), and '#' + p avoids a double slash.
   if (mode === 'history') { history.pushState({}, '', p); currentPath(readPath()); }
   else location.hash = '#' + p;
 };

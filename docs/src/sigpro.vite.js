@@ -1,4 +1,9 @@
-// sigpro.vite.js
+/* ============================================================================
+ * sigpro.vite.js — file-based routing Vite plugin (entry 'sigpro/vite')
+ * Exports: sigproRouter(). Generates the virtual module 'virtual:sigpro-routes'
+ * from a pages directory ([param].js → :param, [...rest].js → *, files starting
+ * with '_' and *.store.* excluded) and wires HMR for page edits.
+ * ========================================================================== */
 
 import fs from "fs";
 import path from "path";
@@ -119,7 +124,11 @@ if (import.meta.hot) {
 }
 
 
-/* Vite Config
+// ============================================================================
+// Usage — vite.config.js
+// ============================================================================
+
+/*
 
 import { defineConfig } from "vite";
 import { sigproRouter } from "sigpro/vite";
@@ -132,7 +141,11 @@ export default defineConfig({
 
 */
 
-/* main.js 
+// ============================================================================
+// Usage — main.js (HMR remount)
+// ============================================================================
+
+/*
 
 import { mount } from 'sigpro'
 import App from './pages/App.js'
@@ -145,4 +158,5 @@ if (import.meta.hot) {
     dispose = mount(newModule.default, '#root');
   });
 }
-  */
+
+*/

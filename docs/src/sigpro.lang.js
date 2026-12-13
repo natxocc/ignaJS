@@ -1,7 +1,13 @@
+/* ============================================================================
+ * sigpro.lang.js — minimal reactive i18n (entry 'sigpro/lang')
+ * Exports: addLang, setLocale, t, currentLocale. Key → string lookup with
+ * reactivity; no ICU, no plural engine. Source of truth for sigpro.lang.d.ts.
+ * ========================================================================== */
+
 import { signal } from 'sigpro';
 
 // ============================================================================
-// i18n — import { ... } from 'sigpro/lang'
+// Translations — register dictionaries, switch locale, read keys reactively
 // ============================================================================
 
 export const currentLocale = signal('en');
