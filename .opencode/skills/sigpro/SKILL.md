@@ -5,7 +5,7 @@ description: How to program with SigPro, a vanilla JS reactive renderer (signals
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and submodules for routing, i18n, HTTP and drag & drop. Source of truth is `src/*.js`; `sigpro.d.ts` is stale (declares non-existent exports like `bindvalue`, `onPrevent`).
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and submodules for routing, i18n, HTTP and drag & drop. Source of truth is `src/*.js`; `sigpro.d.ts` mirrors it — keep both in sync when changing the API.
 
 ## Imports
 

@@ -45,7 +45,8 @@
   },
   "files": [
     "src/",
-    "sigpro.d.ts"
+    "sigpro.d.ts",
+    "sigpro.virtual.d.ts"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",
   "sideEffects": false,
