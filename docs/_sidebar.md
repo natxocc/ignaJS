@@ -2,7 +2,7 @@
 
 * **Getting Started**
   * [Installation](install.md)
-  * [Quick Start](api/quick.md)
+  * [Quick Reference](api/quick.md)
 
 * **Core**
   * [Signals, Computed & Local](api/signal.md)

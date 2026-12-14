@@ -9,10 +9,10 @@ SigPro creates a wrapper function for each standard HTML tag, all pointing to `h
 - **Under the hood:** `h('button', { onclick: ... }, 'Click')`
 - **SigPro style:** `button({ onclick: ... }, 'Click')`
 
-> **Note:** Tag helpers are **not registered automatically** and are **not named exports** of the module. Call `exposeTags()` once at startup to install them as globals on `window`.
+> **Note:** Tag helpers are **not registered automatically**. Call `exposeTags()` — a named export of the `sigpro/tags` submodule — once at startup to install them as globals on `window`.
 
 ```javascript
-import { exposeTags } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 
 exposeTags(); // now window.div, window.button, window.span, etc. exist
 ```

@@ -2,7 +2,7 @@
 
 SigPro leverages the native power and efficiency of **signals** to create robust global stores with **zero complexity**. While other frameworks force you into heavy libraries and rigid boilerplate (Redux, Pinia, or Svelte stores), SigPro treats "the store" as a simple architectural choice: **defining a signal outside of a component.**
 
-> **Availability:** Core functions (`signal`, `computed`, `effect`, `local`, `batch`, `untrack`, ...) are exported from the SigPro module. In **ESM** you must import them (`import { signal, computed, local } from 'sigpro'`). The HTML tag helpers (`div`, `span`, `button`, ...) are **not** named exports — they are installed as globals on `window` when you call `exposeTags()` once at startup. All examples below assume `exposeTags()` has been called and the core functions are imported.
+> 📎 **Import:** core functions come from `sigpro`; tag helpers used in examples need `exposeTags()` — see [Tags](tags.md). Store patterns below are userland: no SigPro API beyond the primitives.
 
 ## Modular Organization (Zero Constraints)
 
@@ -32,7 +32,7 @@ Once exported, these signals act as a **single source of truth**. SigPro ensures
 
 ```javascript
 // Profile.js
-import { exposeTags } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { user } from "./auth.js";
 
 const Profile = () => div({}, [
@@ -124,7 +124,8 @@ export const filteredTodos = computed(() => {
 
 ```javascript
 // components/TodoApp.js
-import { mount, signal, exposeTags } from 'sigpro';
+import { mount, signal } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { filteredTodos, addTodo, toggleTodo, filter } from "../store/todos.js";
 
 exposeTags();

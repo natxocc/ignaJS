@@ -39,7 +39,7 @@ bun add sigpro
 
 ## 2. Quick Start Examples
 
-SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax close to raw HTML, while still being pure JavaScript functions. Tag helpers are **not** named exports of the module — they are installed as globals on `window` when you call `exposeTags()` once at startup. If you prefer to avoid globals, use the `h()` primitive directly: `h('div', { ... }, ...)`.
+SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax close to raw HTML, while still being pure JavaScript functions. They are installed as globals on `window` when you call `exposeTags()` once at startup — details and the complete list: [Tag Helpers](api/tags.md). If you prefer to avoid globals, use the `h()` primitive directly: `h('div', { ... }, ...)`.
 
 <div class="tabs">
 <input type="radio" id="quick-esm" name="quick-tabs" checked />
@@ -50,7 +50,8 @@ SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax
 
 ```javascript
 // App.js
-import { signal, mount, exposeTags } from "sigpro";
+import { signal, mount } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 
 exposeTags();   // installs div, h1, button, ... as globals
 
@@ -78,7 +79,8 @@ mount(App, "#app");
     <div id="app"></div>
 
     <script type="module">
-      import { signal, mount, exposeTags } from "https://cdn.jsdelivr.net/npm/sigpro/+esm";
+      import { signal, mount } from "https://esm.sh/sigpro";
+      import { exposeTags } from "https://esm.sh/sigpro/tags";
 
       exposeTags();
 

@@ -230,7 +230,8 @@ write('index.html', `<!doctype html>
     "imports": {
       "sigpro": "./lib/sigpro.js",
       "sigpro/router": "./lib/sigpro.router.js",
-      "sigpro/lang": "./lib/sigpro.lang.js"
+      "sigpro/lang": "./lib/sigpro.lang.js",
+      "sigpro/tags": "./lib/sigpro.tags.js"
     }
   }
   </script>

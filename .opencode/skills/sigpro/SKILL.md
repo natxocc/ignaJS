@@ -1,18 +1,19 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/tags' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and a fetch helper in the core entry, plus submodules for routing, i18n and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.lang.d.ts` mirror it — keep both in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and a fetch helper in the core entry, plus submodules for routing, i18n, tag helpers and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.lang.d.ts` / `sigpro.tags.d.ts` mirror it — keep them in sync when changing the API.
 
 ## Imports
 
 ```js
 import { signal, computed, effect, watch, batch, untrack, local,
-         h, mount, unmount, teleport, slots, exposeTags, onMount, onError,
+         h, mount, unmount, teleport, slots, onMount, onError,
          db } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
 import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 ```
@@ -124,3 +125,10 @@ Two-way form binding:
 const name = signal('');
 mount(() => div({}, input({ bind: name }), p({}, () => `hello ${name()}`)), '#app');
 ```
+
+## Scaffold & tests
+
+- New app: `bun .opencode/skills/sigpro/scripts/new-app.mjs <name> [--local /path/to/sigpro]` generates a verified SPA skeleton (zero-build dev server via importmap, `bun build` for prod, happy-dom harness) and runs install+test — exits non-zero if not green. Default dep is npm `latest`; use `--local` to develop against source.
+- Test pattern (repo suite lives in `test/`, run with `bun test`): set up happy-dom globals **before** importing sigpro — the core captures `document` at module evaluation time (`test/helpers/dom.js` singleton). Use `exposeTags(globalThis)` in app code so tag helpers resolve as bare identifiers in tests too.
+- Characterized behaviors worth knowing: writes to a watched signal from inside `watch`'s cb apply but don't cascade synchronously (no loops); `<select bind>` initial value is lost unless a `value` prop is also passed; route components re-create on every navigation.
+

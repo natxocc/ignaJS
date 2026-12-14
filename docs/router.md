@@ -48,7 +48,8 @@ Valid values are `'hash'` (default) and `'history'`. Passing anything else is a 
 ### 1. Basic Setup
 
 ```javascript
-import { mount, exposeTags } from 'sigpro';
+import { mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { router } from 'sigpro/router';
 
 exposeTags();
@@ -73,7 +74,8 @@ The router returns the outlet element. `mount` inserts it into `#app` and manage
 You can call the router inside another component to keep a persistent layout:
 
 ```javascript
-import { mount, exposeTags } from 'sigpro';
+import { mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { router } from 'sigpro/router';
 
 exposeTags();
@@ -284,7 +286,8 @@ Or make it layout-neutral:
 ## Complete Example
 
 ```javascript
-import { mount, exposeTags } from 'sigpro';
+import { mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import { router, currentPath, routerParams } from 'sigpro/router';
 
 exposeTags();

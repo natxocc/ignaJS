@@ -18,7 +18,7 @@ mount(
 
 **Returns:** A **stop function**. Call it to dispose the app's root scope and clear the target. There is no runtime object, no `.destroy()` method, no `.container` property — just a plain function.
 
-> **Availability:** `mount` is exported from the SigPro module. Import it (`import { mount } from 'sigpro'`). The tag helpers (`div`, `h1`, `button`, ...) become globals after calling `exposeTags()` once at startup.
+> 📎 **Import:** `import { mount } from 'sigpro'`. Examples use tag helpers — see [Tags](tags.md). Removing individual nodes by hand: [unmount](unmount.md).
 
 ---
 
@@ -27,7 +27,8 @@ mount(
 ### 1. Main Application Entry Point
 
 ```javascript
-import { mount, exposeTags } from 'sigpro';
+import { mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 
 exposeTags();
 
@@ -45,7 +46,8 @@ const stop = mount(App, '#app');
 Mount small reactive components into static HTML pages.
 
 ```javascript
-import { signal, mount, exposeTags } from 'sigpro';
+import { signal, mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 
 exposeTags();
 
@@ -105,15 +107,7 @@ const stop = mount(MyToast, '#toast-container');
 stop();
 ```
 
-For a **single node** created outside the mount tree, use `unmount(node)` instead:
-
-```javascript
-import { unmount } from 'sigpro';
-
-unmount(document.querySelector('.some-node'));
-```
-
-`unmount` recursively stops scopes and removes tracked listeners on the node and its descendants, then detaches it from the DOM.
+For a **single node** created outside the mount tree, use `unmount(node)` — see [unmount](unmount.md) for its full semantics (what it cleans up, and what it does not).
 
 ---
 
@@ -128,7 +122,7 @@ When the stop function is called, everything created under the mount scope is pu
 
 > **You must clean up manually** for external resources not managed by SigPro: `setInterval`, `setTimeout`, WebSocket connections, third-party library instances, `IntersectionObserver`, etc.
 
-**How to register cleanup:** return a function from an `effect()`, or use `onMount()`.
+**How to register cleanup:** return a function from an `effect()`, or use `onMount()` — see [Effects](effects.md).
 
 ```javascript
 const App = () => {
@@ -186,7 +180,8 @@ Ten lines. No hidden registry in the core.
 ## Complete Example
 
 ```javascript
-import { signal, effect, mount, exposeTags } from 'sigpro';
+import { signal, effect, mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 
 exposeTags();
 

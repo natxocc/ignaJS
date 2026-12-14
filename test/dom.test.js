@@ -1,0 +1,238 @@
+// DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
+// teleport, exposeTags, slots.
+import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
+import { describe, test, expect } from 'bun:test';
+import {
+  signal, effect, h, mount, unmount, teleport, slots, onError,
+} from '../src/sigpro.js';
+import { exposeTags } from '../src/sigpro.tags.js';
+
+const win = globalThis.window;
+const doc = globalThis.document;
+
+describe('h() basics', () => {
+  test('creates elements with props and children', () => {
+    const el = h('div', { class: 'box' }, 'hello');
+    expect(el.tagName).toBe('DIV');
+    expect(el.className).toBe('box');
+    expect(el.textContent).toBe('hello');
+  });
+
+  test('non-object props are treated as the first child', () => {
+    const el = h('div', 'just text');
+    expect(el.textContent).toBe('just text');
+    const arr = h('ul', null, ['a', 'b']); // null props + array flattened
+    expect(arr.querySelectorAll('li').length).toBe(0);
+    expect(arr.textContent).toBe('ab');
+  });
+
+  test('Node tags are returned as-is', () => {
+    const node = doc.createElement('span');
+    expect(h(node)).toBe(node);
+  });
+
+  test('boolean-ish props set DOM properties', () => {
+    const el = h('input', { disabled: true, value: 'x' });
+    expect(el.disabled).toBe(true);
+    expect(el.value).toBe('x');
+  });
+
+  test('function-valued props are reactive', () => {
+    const v = signal('a');
+    const el = h('input', { value: () => v() });
+    expect(el.value).toBe('a');
+    v('b');
+    expect(el.value).toBe('b');
+  });
+
+  test('style object supports camelCase and custom properties', () => {
+    const el = h('div', { style: { color: 'red', '--x': '1' } });
+    expect(el.style.color).toBe('red');
+    expect(el.style.getPropertyValue('--x')).toBe('1');
+  });
+
+  test('SVG tags get the SVG namespace', () => {
+    const el = h('circle', { cx: 1 });
+    expect(el.tagName.toLowerCase()).toBe('circle');
+    expect(el.getAttribute('cx')).toBe('1');
+  });
+});
+
+describe('h() events and bind', () => {
+  test('on* props attach listeners; unmount removes them', () => {
+    let clicks = 0;
+    const el = h('button', { onclick: () => clicks++ }, 'go');
+    el.dispatchEvent(new win.Event('click'));
+    expect(clicks).toBe(1);
+    unmount(el);
+    el.dispatchEvent(new win.Event('click'));
+    expect(clicks).toBe(1); // listener cleaned up with the node
+  });
+
+  test('bind: input is two-way', () => {
+    const s = signal('');
+    const el = h('input', { bind: s });
+    el.value = 'typed';
+    el.dispatchEvent(new win.Event('input'));
+    expect(s()).toBe('typed'); // DOM → signal
+    s('external');
+    expect(el.value).toBe('external'); // signal → DOM
+  });
+
+  test('bind: checkbox uses change + checked', () => {
+    const s = signal(false);
+    const el = h('input', { type: 'checkbox', bind: s });
+    expect(s()).toBe(false);
+    el.checked = true;
+    el.dispatchEvent(new win.Event('change'));
+    expect(s()).toBe(true);
+  });
+
+  test('bind on select loses the initial signal value (known pitfall #3)', () => {
+    const s = signal('b');
+    // Without an explicit `value` prop the initial selection is lost: options are
+    // appended after props processing, so the bind effect ran against an empty
+    // list. (happy-dom falls back to the first option; browsers may report '' —
+    // either way the signal's value does not survive.)
+    const el = h('select', { bind: s }, [h('option', { value: 'a' }, 'A'), h('option', { value: 'b' }, 'B')]);
+    expect(el.value).not.toBe('b');
+    // Passing `value` alongside bind fixes it (deferred until options exist).
+    const el2 = h('select', { bind: s, value: () => s() }, [h('option', { value: 'a' }, 'A'), h('option', { value: 'b' }, 'B')]);
+    expect(el2.value).toBe('b');
+  });
+});
+
+describe('h() security (silent sanitising)', () => {
+  test('javascript: URLs are dropped, safe schemes kept', () => {
+    const bad = h('a', { href: 'javascript:alert(1)' }, 'x');
+    expect(bad.getAttribute('href')).toBe(null);
+    const good = h('a', { href: 'https://example.com' }, 'x');
+    expect(good.getAttribute('href')).toBe('https://example.com');
+  });
+
+  test('data: URLs only allowed as images on media tags', () => {
+    const img = h('img', { src: 'data:image/png;base64,AAA' });
+    expect(img.getAttribute('src')).toBe('data:image/png;base64,AAA');
+    const badImg = h('img', { src: 'data:text/html,<script>' });
+    expect(badImg.getAttribute('src')).toBe(null);
+    const a = h('a', { href: 'data:image/png;base64,AAA' }, 'x');
+    expect(a.getAttribute('href')).toBe(null); // data: only whitelisted on src of media tags
+  });
+
+  test('innerHTML / outerHTML / srcdoc props are ignored', () => {
+    const el = h('div', { innerHTML: '<b>x</b>', outerHTML: '<i>y</i>' });
+    expect(el.innerHTML).toBe('');
+  });
+
+  test('target=_blank links get rel=noopener noreferrer', () => {
+    const el = h('a', { href: 'https://example.com', target: '_blank' }, 'x');
+    expect(el.rel).toBe('noopener noreferrer');
+  });
+});
+
+describe('reactive children (function children)', () => {
+  test('render as a list at a comment anchor and update on signal change', () => {
+    const items = signal(['a']);
+    const el = h('ul', {}, () => items().map(i => h('li', {}, i)));
+    expect(el.querySelectorAll('li').length).toBe(1);
+    items([...items(), 'b']);
+    expect(el.querySelectorAll('li').length).toBe(2);
+    items([]);
+    expect(el.querySelectorAll('li').length).toBe(0);
+  });
+
+  test('null / false / true entries are skipped; arrays flattened', () => {
+    const el = h('div', {}, [null, false, 'text', true, ['more']]);
+    expect(el.textContent).toBe('textmore');
+  });
+});
+
+describe('mount / unmount lifecycle', () => {
+  test('mount clears the target (with cleanup) and returns a disposer', () => {
+    const target = doc.createElement('main');
+    doc.body.appendChild(target);
+    const oldChild = doc.createElement('p');
+    target.appendChild(oldChild);
+
+    const count = signal(0);
+    let renders = 0;
+    const App = () => { renders++; return h('span', {}, () => `n:${count()}`); };
+    const dispose = mount(App, target);
+
+    expect(target.children.length).toBe(1);
+    expect(oldChild.parentNode).toBe(null); // previous content cleaned
+    expect(target.textContent).toBe('n:0');
+    count(1);
+    expect(target.textContent).toBe('n:1');
+
+    dispose();
+    expect(target.children.length).toBe(0);
+    count(2); // effects stopped — no DOM writes, no leaks
+    expect(renders).toBe(1);
+  });
+
+  test('mount accepts a string selector', () => {
+    const target = doc.createElement('div');
+    target.id = 'sel-target';
+    doc.body.appendChild(target);
+    mount(() => h('b', {}, 'x'), '#sel-target');
+    expect(target.textContent).toBe('x');
+  });
+
+  test('unmount stops effects created inside the subtree (pitfall #2)', () => {
+    const s = signal(0);
+    let runs = 0;
+    const el = h('div', {}, () => { runs++; return String(s()); });
+    doc.body.appendChild(el);
+    expect(runs).toBe(1);
+    unmount(el);
+    s(1);
+    expect(runs).toBe(1); // effect disposed with the node
+    expect(el.parentNode).toBe(null);
+  });
+
+  test('component errors are reported and render an error comment', () => {
+    const seen = [];
+    onError((err, where) => seen.push(err.message));
+    const el = h(() => { throw new Error('render-boom'); });
+    expect(seen).toEqual(['render-boom']);
+    expect(el.nodeType).toBe(8); // comment placeholder
+    onError(undefined); // restore default console.error behaviour
+  });
+});
+
+describe('teleport', () => {
+  test('set() replaces previous content and disposes its effects', () => {
+    const target = doc.createElement('div');
+    doc.body.appendChild(target);
+    const set = teleport(target);
+    const s = signal(0);
+    let runs = 0;
+
+    set(() => h('p', {}, () => { runs++; return `first:${s()}`; }));
+    expect(target.textContent).toBe('first:0');
+    set(() => h('p', {}, 'second')); // replaces + disposes previous scope
+    expect(target.textContent).toBe('second');
+    s(1);
+    expect(runs).toBe(1); // old effect stopped, new content has no signal read
+  });
+});
+
+describe('exposeTags / slots', () => {
+  test('exposeTags installs tag helpers on the target object', () => {
+    const fake = {};
+    exposeTags(fake);
+    expect(typeof fake.div).toBe('function');
+    const el = fake.div({ class: 'x' }, 'y');
+    expect(el.tagName).toBe('DIV');
+    expect(el.textContent).toBe('y');
+  });
+
+  test('slots([{ named }]) passes the map through; slots({ named }) wraps it in default', () => {
+    const header = () => h('header', {}, 'H');
+    const named = slots([{ header }]);
+    expect(named.header).toBe(header); // array-wrapped form: pass-through
+    const wrapped = slots({ header });
+    expect(typeof wrapped.default).toBe('function'); // plain object form: wrapped
+  });
+});

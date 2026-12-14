@@ -36,7 +36,8 @@ Create reactive, persistent components with a syntax that feels like Vanilla JS,
 ```
 
 ```javascript
-import { signal, computed, local, mount, exposeTags } from "sigpro";
+import { signal, computed, local, mount } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 
 exposeTags();
 
@@ -110,7 +111,8 @@ theme("dark");  // stored, survives reloads
 ### Rendering
 
 ```javascript
-import { h, mount, exposeTags } from "sigpro";
+import { h, mount } from "sigpro";
+import { exposeTags } from "sigpro/tags";
 
 exposeTags(); // → window.div, window.span, window.button, etc.
 
@@ -226,10 +228,13 @@ npm install sigpro
 **Or without build tools (Native ES Modules):**
 ```html
 <script type="module">
-  import { signal, mount, exposeTags } from "https://cdn.jsdelivr.net/npm/sigpro/+esm";
+  import { signal, mount } from "https://esm.sh/sigpro";
+  import { exposeTags } from "https://esm.sh/sigpro/tags";
   // ...
 </script>
 ```
+
+> **Note:** subpath imports (`sigpro/router`, `sigpro/lang`, `sigpro/tags`) require a CDN that resolves export maps — use [esm.sh](https://esm.sh). jsdelivr does not resolve them.
 
 -----
 

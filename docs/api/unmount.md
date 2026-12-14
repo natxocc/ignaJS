@@ -14,7 +14,7 @@ unmount(node: Node): void
 
 **Returns:** nothing.
 
-> **Availability:** `unmount` is exported from the SigPro module. Import it by name (`import { unmount } from 'sigpro'`). Tag helpers (`div`, `button`, ...) are globals after `exposeTags()` — they are **not** named exports.
+> 📎 **Import:** `import { unmount } from 'sigpro'`. To tear down a whole mounted app, use the stop function instead — see [mount](mount.md). Tag helpers used in examples: [Tags](tags.md).
 
 ---
 
@@ -144,7 +144,7 @@ The `effect` handles the library's internal teardown. The `unmount` handles the 
 
 ## `unmount` vs `mount`'s Stop Function
 
-They serve different purposes:
+They serve different purposes (full mount lifecycle: [mount](mount.md)):
 
 | Function | Removes | Disposes |
 | :--- | :--- | :--- |

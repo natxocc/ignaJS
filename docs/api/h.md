@@ -2,7 +2,7 @@
 
 The `h` function is the **core DOM builder** of SigPro. It creates DOM elements from a tag name, props, and children. The global tag helpers (`div()`, `button()`, etc.) are thin wrappers around `h`, so anything you can do with them you can do with `h` directly — and vice versa.
 
-> **Availability:** `h` is exported from the SigPro module (`import { h } from 'sigpro'`). The tag helpers (`div`, `button`, ...) are **not** named exports — they are installed as globals on `window` when you call `exposeTags()` once at startup. The examples below assume `exposeTags()` has been called and `h` is in scope via import.
+> 📎 **Import:** `import { h } from 'sigpro'`. Examples below also use tag helpers (`div()`, `button()`) — they are sugar installed by `exposeTags()`; see [Tags](tags.md) for how to enable them.
 
 ## Function Signature
 
@@ -203,14 +203,15 @@ div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 | **Availability** | Import from `sigpro` | Global on `window` after `exposeTags()` (**not** a named export) |
 | **Performance** | Identical | Identical (helpers call `h` internally) |
 
-> **Recommendation:** Use tag helpers (`div()`, `button()`, etc.) for most cases — they are shorter and more readable. Use `h` directly only when the tag name is dynamic.
+> **Recommendation:** Use tag helpers (`div()`, `button()`, etc.) for most cases — they are shorter and more readable. Use `h` directly only when the tag name is dynamic. Full details of the helpers (activation, complete list): [Tags](tags.md).
 
 ---
 
 ## Complete Example
 
 ```javascript
-import { signal, mount, h, exposeTags } from 'sigpro';
+import { signal, mount, h } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 
 exposeTags();
 

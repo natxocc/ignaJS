@@ -1,6 +1,6 @@
 {
   "name": "sigpro",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -27,6 +27,11 @@
       "import": "./src/sigpro.lang.js",
       "default": "./src/sigpro.lang.js"
     },
+    "./tags": {
+      "types": "./sigpro.tags.d.ts",
+      "import": "./src/sigpro.tags.js",
+      "default": "./src/sigpro.tags.js"
+    },
     "./vite": {
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.vite.js",
@@ -37,6 +42,7 @@
     "src/",
     "sigpro.d.ts",
     "sigpro.lang.d.ts",
+    "sigpro.tags.d.ts",
     "sigpro.virtual.d.ts"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",
@@ -53,6 +59,7 @@
     "email": "sigpro@natxocc.com"
   },
   "scripts": {
+    "test": "bun test",
     "docs:build": "node scripts/build-docs.mjs",
     "docs": "bun run docs:build && bun x serve docs"
   },
@@ -72,6 +79,7 @@
     "sigpro"
   ],
   "devDependencies": {
+    "happy-dom": "^21.0.4",
     "highlight.js": "^11.12.0",
     "marked": "^18.4.1"
   }

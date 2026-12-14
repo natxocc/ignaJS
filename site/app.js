@@ -6,7 +6,8 @@
  * scripts/build-docs.mjs and loaded lazily on navigation.
  * ========================================================================== */
 
-import { signal, computed, effect, local, h, mount, exposeTags } from 'sigpro';
+import { signal, computed, effect, local, h, mount } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
 import * as SigPro from 'sigpro';
 import * as SigProLang from 'sigpro/lang';
 import * as Router from 'sigpro/router';
