@@ -17,7 +17,6 @@
  * **Built-ins**
     * [Router](router.md)
     * [Vite Plugin](api/vite.md)
-    * [db](api/db.md)
 
  * **Tooling**
     * [VS Code Extension](https://open-vsx.org/extension/natxocc/sigpro-vscode)

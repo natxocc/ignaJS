@@ -27,11 +27,6 @@
       "import": "./src/sigpro.tags.js",
       "default": "./src/sigpro.tags.js"
     },
-    "./db": {
-      "types": "./sigpro.db.d.ts",
-      "import": "./src/sigpro.db.js",
-      "default": "./src/sigpro.db.js"
-    },
     "./vite": {
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.vite.js",
@@ -42,7 +37,6 @@
     "src/",
     "sigpro.d.ts",
     "sigpro.tags.d.ts",
-    "sigpro.db.d.ts",
     "sigpro.virtual.d.ts"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",

@@ -213,8 +213,6 @@ export const currentPath: Signal<string>;
 /** Params of the matched route (`:name` segments), replaced on every navigation. */
 export const routerParams: Signal<Record<string, string>>;
 
-// The HTTP fetch helper (`db`, `DbError`) lives in sigpro.db.d.ts ('sigpro/db').
-
 // ============================================================================
 // Vite plugin — import { sigproRouter } from 'sigpro/vite'
 // ============================================================================

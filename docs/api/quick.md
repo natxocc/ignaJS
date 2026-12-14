@@ -59,13 +59,12 @@ For large reordering lists with DOM state (inputs, focus, scroll), keyed reconci
 
 ## Built-ins
 
-> 📎 Details: [Router](../router.md) · [db](db.md)
+> 📎 Details: [Router](../router.md)
 
 | API | What it does |
 | :--- | :--- |
 | `router(routes)` | Hash-based router: `:param` segments, `*` fallback, static beats dynamic. Route components receive `params`. |
 | `currentPath` / `routerParams` | Reactive signals with the current path / decoded params. |
-| `db(url, data?, loading?, signal?)` | Fetch helper: GET/POST, JSON / FormData / Blob / urlencoded bodies, errors carry `status`. Supports `AbortSignal`. |
 
 ## Events & forms
 

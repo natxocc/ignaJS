@@ -1,11 +1,11 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/tags', 'sigpro/db' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/tags' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, tag helpers, the HTTP fetch helper (`sigpro/db`) and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.tags.d.ts` / `sigpro.db.d.ts` mirror it — keep them in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, tag helpers and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.tags.d.ts` mirror it — keep them in sync when changing the API.
 
 ## Imports
 
@@ -13,7 +13,6 @@ Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscrip
 import { signal, computed, effect, watch, batch, untrack, local,
          h, mount, unmount, teleport, onMount, onError } from 'sigpro';
 import { exposeTags } from 'sigpro/tags';
-import { db } from 'sigpro/db';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
 ```
 
@@ -69,10 +68,6 @@ mount(App, '#app');                          // router() returns a hook Node —
 - `router.to(path)` / `.back()` / `.path()`; `currentPath`, `routerParams` are signals. Default mode is hash (`#/user/42`); `setRouterMode('history')` uses pathname+search (pushState updates the signal manually).
 - Every navigation re-renders the route component from scratch — local state inside a route component is lost; keep shared state in module-level signals.
 
-### HTTP (main entry)
-
-`db(url, data = null, loading = null, abortSignal = null)` → Promise. POSTs when `data != null`, GETs otherwise. Plain objects JSON-encoded; FormData/Blob/URLSearchParams sent raw (no Content-Type). Cookies included (`credentials: 'include'`). Non-2xx throws an Error with `.status`/`.statusText`; 204/205 resolve to null.
-
 ### Vite plugin (`sigpro/vite`)
 
 `sigproRouter({ pagesDir = 'src/pages' })` in vite.config plugins: file-based routing (`[param].js` → `:param`, `[...rest].js` → `*`), virtual module `virtual:sigpro-routes` exports `routes`; files starting with `_` and `*.store.*` are excluded; HMR re-renders the current page.
@@ -103,9 +98,10 @@ Fetch a list with loading state:
 
 ```js
 const rows = signal([]); const loading = signal(true);
-db('/api/items', null, loading)
-  .then(data => { rows(data || []); loading(false); })
-  .catch(e => { console.error(e.status, e.message); loading(false); });
+fetch('/api/items')
+  .then((r) => r.json())
+  .then((data) => { rows(data || []); loading(false); })
+  .catch((e) => { console.error(e); loading(false); });
 mount(() => ul({}, () => loading() ? 'loading…' : rows().map(r => li({}, r.name))), '#app');
 ```
 

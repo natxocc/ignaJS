@@ -165,21 +165,6 @@ router.back();
 router.path(); // current path
 ```
 
-### HTTP Helper
-
-```javascript
-import { db } from "sigpro/db";
-
-const loading = signal(false);
-const data = await db("/api/users", null, loading);
-
-// POST JSON
-await db("/api/save", { name: "Ada" });
-
-// Upload files (FormData is supported natively)
-await db("/api/upload", formData);
-```
-
 -----
 
 ## Performance Without Compromise
