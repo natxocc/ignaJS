@@ -3,7 +3,7 @@
 Blazing fast, zero-overhead, vanilla JS renderer with atomic reactivity.
 
 [![npm version](https://img.shields.io/npm/v/sigpro.svg)](https://www.npmjs.com/package/sigpro)
-![js size](https://img.shields.io/badge/js_size-~5_kB_brotli-blue)
+![js size](https://img.shields.io/badge/js_size-~4_kB_brotli-blue)
 [![license](https://img.shields.io/npm/l/sigpro)](https://github.com/natxocc/sigpro/blob/main/LICENSE)
 
 [**Explore the Docs →**](https://sigpro.natxocc.com/#/)
@@ -165,21 +165,6 @@ router.back();
 router.path(); // current path
 ```
 
-### i18n
-
-```javascript
-import { addLang, setLocale, t } from "sigpro/lang";
-
-addLang({
-  en: { hello: "Hello" },
-  es: { hello: "Hola" }
-});
-
-setLocale("es");
-t("hello")();   // "Hola" (imperative read)
-h1(t("hello")); // "Hola" (reactive, updates when locale changes)
-```
-
 ### HTTP Helper
 
 ```javascript
@@ -201,7 +186,7 @@ await db("/api/upload", formData);
 
 | Feature | **SigPro** | React / Vue | Svelte |
 | :--- | :--- | :--- | :--- |
-| **Payload (Brotli)** | **~5KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
+| **Payload (Brotli)** | **~4KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
 | **State Logic** | **Push-pull Signals** | Virtual DOM Diffing | Compiler Dirty Bits |
 | **Update Speed** | **Direct Node Access** | Component Re-render | Block Reconciliation |
 | **Native Persistence** | **`local()`** | Requires Plugins | Manual |
@@ -234,7 +219,7 @@ npm install sigpro
 </script>
 ```
 
-> **Note:** subpath imports (`sigpro/router`, `sigpro/lang`, `sigpro/tags`) require a CDN that resolves export maps — use [esm.sh](https://esm.sh). jsdelivr does not resolve them.
+> **Note:** subpath imports (`sigpro/router`, `sigpro/tags`) require a CDN that resolves export maps — use [esm.sh](https://esm.sh). jsdelivr does not resolve them.
 
 -----
 

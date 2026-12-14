@@ -1,9 +1,8 @@
-// Submodules: sigpro/router, sigpro/lang, and the db() fetch helper.
+// Submodules: sigpro/router, sigpro/tags, and the db() fetch helper.
 import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect, afterAll } from 'bun:test';
 import { signal, effect } from '../src/sigpro.js';
 import { router, currentPath, routerParams, setRouterMode } from '../src/sigpro.router.js';
-import { addLang, setLocale, t, currentLocale } from '../src/sigpro.lang.js';
 import { db } from '../src/sigpro.db.js';
 
 const doc = globalThis.document;
@@ -66,25 +65,6 @@ describe('router (hash mode default)', () => {
     expect(router.path()).toBe('/about');
     expect(hook.textContent).toBe('about');
     setRouterMode('hash'); // restore default for any later suite
-  });
-});
-
-describe('lang (i18n)', () => {
-  test('t() is reactive on locale changes and falls back to the key', () => {
-    addLang({ en: { hello: 'Hello' }, es: { hello: 'Hola' } });
-    expect(currentLocale()).toBe('en'); // default
-    let last;
-    effect(() => { last = t('hello')(); });
-    expect(last).toBe('Hello');
-    setLocale('es');
-    expect(last).toBe('Hola');
-    expect(t('missing.key')()).toBe('missing.key'); // fallback to key itself
-  });
-
-  test('setLocale with an unregistered locale is a no-op', () => {
-    setLocale('en');
-    setLocale('klingon');
-    expect(currentLocale()).toBe('en');
   });
 });
 

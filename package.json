@@ -22,11 +22,6 @@
       "import": "./src/sigpro.router.js",
       "default": "./src/sigpro.router.js"
     },
-    "./lang": {
-      "types": "./sigpro.lang.d.ts",
-      "import": "./src/sigpro.lang.js",
-      "default": "./src/sigpro.lang.js"
-    },
     "./tags": {
       "types": "./sigpro.tags.d.ts",
       "import": "./src/sigpro.tags.js",
@@ -46,7 +41,6 @@
   "files": [
     "src/",
     "sigpro.d.ts",
-    "sigpro.lang.d.ts",
     "sigpro.tags.d.ts",
     "sigpro.db.d.ts",
     "sigpro.virtual.d.ts"

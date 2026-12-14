@@ -9,7 +9,6 @@
  * Module map (see package.json "exports"):
  *   'sigpro'        → src/sigpro.js         core reactivity + h() renderer
  *   'sigpro/router' → src/sigpro.router.js  hash/history router
- *   'sigpro/lang'   → src/sigpro.lang.js    minimal reactive i18n layer
  *   'sigpro/vite'   → src/sigpro.vite.js    file-based routes Vite plugin
  */
 

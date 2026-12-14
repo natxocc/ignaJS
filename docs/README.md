@@ -26,7 +26,7 @@ SigPro replaces slow template parsing with high-efficiency function calls. While
 <div class="feature-grid">
   <div class="feature-card"><h3>Functional</h3><p>No strings. No templates. Pure JS function calls for instant DOM mounting.</p></div>
   <div class="feature-card"><h3>Atomic</h3><p>Fine-grained signals update exactly what changes. No V-DOM diffing overhead.</p></div>
-  <div class="feature-card"><h3>Ultra-thin</h3><p>Under 5KB runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
+  <div class="feature-card"><h3>Ultra-thin</h3><p>Under 4KB runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
   <div class="feature-card"><h3>Compiler-free</h3><p>Standard vanilla JS. What you write is what the browser executes. Period.</p></div>
 </div>
 

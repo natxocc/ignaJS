@@ -9,7 +9,6 @@
 import { signal, computed, effect, local, h, mount } from 'sigpro';
 import { exposeTags } from 'sigpro/tags';
 import * as SigPro from 'sigpro';
-import * as SigProLang from 'sigpro/lang';
 import * as Router from 'sigpro/router';
 import { router, currentPath } from 'sigpro/router';
 import { pages, nav } from './manifest.js';
@@ -27,7 +26,6 @@ import './src/sigpro.convert2.js';
 
 Object.assign(window, SigPro);
 window.SigPro = SigPro;
-Object.assign(window, SigProLang); // addLang, setLocale, t, currentLocale
 Object.assign(window, Router);      // router, currentPath — for docs demos
 exposeTags();
 
@@ -113,7 +111,7 @@ effect(() => {
 // ============================================================================
 // Live demos — code blocks tagged data-lang="js|javascript" are executed
 // against the window globals (same spirit as the old Docsify plugin). Imports
-// from sigpro/sigpro/lang/sigpro/router are stripped (those names live on
+// from sigpro/sigpro/router are stripped (those names live on
 // window); any other module syntax skips the block. Blocks on one page share a
 // REPL-like scope: after each block runs, its top-level const/let names are
 // mirrored onto a per-page scope object exposed via with(), so sequential
@@ -157,7 +155,7 @@ const stripLibImports = src => {
   for (const line of src.split('\n')) {
     const m = /^\s*import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+['"]([^'"]+)['"];?\s*$/.exec(line);
     if (m) {
-      if (!/^sigpro(\/lang|\/router)?$/.test(m[1])) return null; // foreign import → skip
+      if (!/^sigpro(\/router)?$/.test(m[1])) return null; // foreign import → skip
       continue; // drop the line; names resolve via window globals
     }
     if (/^\s*(import|export)\b/.test(line)) return null;

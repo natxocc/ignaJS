@@ -1,11 +1,11 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/tags', 'sigpro/db' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/tags', 'sigpro/db' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, i18n, tag helpers, the HTTP fetch helper (`sigpro/db`) and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.lang.d.ts` / `sigpro.tags.d.ts` / `sigpro.db.d.ts` mirror it — keep them in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, tag helpers, the HTTP fetch helper (`sigpro/db`) and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.tags.d.ts` / `sigpro.db.d.ts` mirror it — keep them in sync when changing the API.
 
 ## Imports
 
@@ -15,7 +15,6 @@ import { signal, computed, effect, watch, batch, untrack, local,
 import { exposeTags } from 'sigpro/tags';
 import { db } from 'sigpro/db';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
-import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 ```
 
 ## Reactivity rules
@@ -69,14 +68,6 @@ mount(App, '#app');                          // router() returns a hook Node —
 
 - `router.to(path)` / `.back()` / `.path()`; `currentPath`, `routerParams` are signals. Default mode is hash (`#/user/42`); `setRouterMode('history')` uses pathname+search (pushState updates the signal manually).
 - Every navigation re-renders the route component from scratch — local state inside a route component is lost; keep shared state in module-level signals.
-
-### i18n (`sigpro/lang`)
-
-```js
-addLang({ en: { hello: 'Hello' }, es: { hello: 'Hola' } });
-setLocale('es');   // no-op if the locale was not registered
-t('hello');         // reactive getter; falls back to the key itself
-```
 
 ### HTTP (main entry)
 

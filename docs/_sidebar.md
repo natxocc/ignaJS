@@ -17,7 +17,6 @@
  * **Built-ins**
     * [Router](router.md)
     * [Vite Plugin](api/vite.md)
-    * [i18n](api/i18n.md)
     * [db](api/db.md)
 
  * **Tooling**

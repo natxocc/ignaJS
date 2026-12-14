@@ -66,7 +66,6 @@ write('index.html', `<!doctype html>
   { "imports": {
       "sigpro": "/node_modules/sigpro/src/sigpro.js",
       "sigpro/router": "/node_modules/sigpro/src/sigpro.router.js",
-      "sigpro/lang": "/node_modules/sigpro/src/sigpro.lang.js",
       "sigpro/tags": "/node_modules/sigpro/src/sigpro.tags.js",
       "sigpro/db": "/node_modules/sigpro/src/sigpro.db.js"
   } }
