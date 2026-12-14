@@ -75,7 +75,7 @@ export function onError(handler: (err: unknown, where?: unknown) => void): void;
 export function reportError(err: unknown, where?: unknown): void;
 
 // ============================================================================
-// DOM rendering — h(), mount(), unmount(), teleport(), slots()
+// DOM rendering — h(), mount(), unmount(), teleport()
 // ============================================================================
 
 /** Static value or reactive getter. */
@@ -141,24 +141,7 @@ export function h(tag: string, props?: Props | Child | null, ...children: Child[
 export function h<P extends object>(tag: Component<P>, props?: P | Child | null, ...children: Child[]): Node | Node[] | null;
 export function h(tag: Node): Node;
 
-/**
- * Normalizes children into a `Slots` map.
- *
- * - An array with a single plain-object element passes that object through as
- *   the slots map: `slots([{ header: fn, footer: fn }])`.
- * - Anything else is wrapped as `{ default: () => children }`.
- *
- * Pitfall: passing a named map directly (`slots({ header })`) wraps it into
- * `default` instead of passing through — wrap it in an array.
- */
-export function slots(children: Child[] | Slots): Slots;
-
-/** A slot: a function returning the rendered content when called. */
-export type Slot = () => Child | Child[];
-
-/** Map of slot names to slot functions. */
-export type Slots = Record<string, Slot>;
-
+// Components are plain functions — see the "Building Components" docs page for patterns.
 // Tag helpers (`exposeTags`, `TagHelper`) live in sigpro.tags.d.ts ('sigpro/tags').
 
 /**
@@ -231,30 +214,7 @@ export const currentPath: Signal<string>;
 /** Params of the matched route (`:name` segments), replaced on every navigation. */
 export const routerParams: Signal<Record<string, string>>;
 
-// ============================================================================
-// HTTP — exported from 'sigpro'
-// ============================================================================
-
-/** Error thrown on non-2xx responses, augmented with `status` and `statusText`. */
-export interface DbError extends Error {
-  status: number;
-  statusText: string;
-}
-
-/**
- * Fetch helper. GET when `data` is null/undefined, POST otherwise. Calls
- * `loading(true/false)` around the request (finally). Pass an AbortSignal to cancel.
- *
- * `data` encoding: plain object/array/primitive → JSON; FormData → multipart;
- * Blob/File → binary; URLSearchParams → urlencoded. Response parsed as JSON;
- * 204/205 resolve to `null`.
- */
-export function db<T = any>(
-  url: string,
-  data?: any | null,
-  loading?: ((loading: boolean) => void) | null,
-  abortSignal?: AbortSignal | null
-): Promise<T>;
+// The HTTP fetch helper (`db`, `DbError`) lives in sigpro.db.d.ts ('sigpro/db').
 
 // ============================================================================
 // Vite plugin — import { sigproRouter } from 'sigpro/vite'

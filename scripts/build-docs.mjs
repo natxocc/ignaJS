@@ -231,7 +231,8 @@ write('index.html', `<!doctype html>
       "sigpro": "./lib/sigpro.js",
       "sigpro/router": "./lib/sigpro.router.js",
       "sigpro/lang": "./lib/sigpro.lang.js",
-      "sigpro/tags": "./lib/sigpro.tags.js"
+      "sigpro/tags": "./lib/sigpro.tags.js",
+      "sigpro/db": "./lib/sigpro.db.js"
     }
   }
   </script>

@@ -2,8 +2,6 @@
 
 The `h` function is the **core DOM builder** of SigPro. It creates DOM elements from a tag name, props, and children. The global tag helpers (`div()`, `button()`, etc.) are thin wrappers around `h`, so anything you can do with them you can do with `h` directly — and vice versa.
 
-> 📎 **Import:** `import { h } from 'sigpro'`. Examples below also use tag helpers (`div()`, `button()`) — they are sugar installed by `exposeTags()`; see [Tags](tags.md) for how to enable them.
-
 ## Function Signature
 
 ```typescript
@@ -43,6 +41,8 @@ h('button', { class: 'btn', onclick: () => alert('clicked') }, 'Click me');
 Children can be a single node, an array, or a mix. They are appended in order.
 
 ```javascript
+import { h } from 'sigpro';
+
 h('div', { class: 'container' }, [
   h('h1', {}, 'Title'),
   h('p', {}, 'Paragraph text')
@@ -55,6 +55,9 @@ Pass a **function** as a child. It re-evaluates whenever any signal inside chang
 
 ```javascript
 import { signal } from 'sigpro';
+import { exposeTags } from 'sigpro/tags';
+
+exposeTags(); // installs div, p, button, ... as globals
 
 const count = signal(0);
 

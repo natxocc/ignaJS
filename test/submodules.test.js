@@ -4,7 +4,7 @@ import { describe, test, expect, afterAll } from 'bun:test';
 import { signal, effect } from '../src/sigpro.js';
 import { router, currentPath, routerParams, setRouterMode } from '../src/sigpro.router.js';
 import { addLang, setLocale, t, currentLocale } from '../src/sigpro.lang.js';
-import { db } from '../src/sigpro.js';
+import { db } from '../src/sigpro.db.js';
 
 const doc = globalThis.document;
 

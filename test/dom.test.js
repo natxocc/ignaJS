@@ -1,9 +1,9 @@
 // DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
-// teleport, exposeTags, slots.
+// teleport, exposeTags.
 import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
-  signal, effect, h, mount, unmount, teleport, slots, onError,
+  signal, effect, h, mount, unmount, teleport, onError,
 } from '../src/sigpro.js';
 import { exposeTags } from '../src/sigpro.tags.js';
 
@@ -218,7 +218,7 @@ describe('teleport', () => {
   });
 });
 
-describe('exposeTags / slots', () => {
+describe('exposeTags', () => {
   test('exposeTags installs tag helpers on the target object', () => {
     const fake = {};
     exposeTags(fake);
@@ -228,11 +228,4 @@ describe('exposeTags / slots', () => {
     expect(el.textContent).toBe('y');
   });
 
-  test('slots([{ named }]) passes the map through; slots({ named }) wraps it in default', () => {
-    const header = () => h('header', {}, 'H');
-    const named = slots([{ header }]);
-    expect(named.header).toBe(header); // array-wrapped form: pass-through
-    const wrapped = slots({ header });
-    expect(typeof wrapped.default).toBe('function'); // plain object form: wrapped
-  });
 });

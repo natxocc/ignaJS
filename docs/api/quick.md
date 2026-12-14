@@ -27,13 +27,12 @@ The whole SigPro API at a glance. Each section links to its detail page, where t
 
 ## DOM
 
-> 📎 Details: [h](h.md) · [Tags](tags.md) · [Slots](slots.md)
+> 📎 Details: [h](h.md) · [Tags](tags.md)
 
 | API | What it does |
 | :--- | :--- |
 | `h(tag, props, ...children)` | The core builder: reactive attributes and children, `on*` events, `ref`, boolean props, SVG auto-namespacing, security defaults. |
 | `exposeTags(target?)` | Installs the tag helpers (`div()`, `button()`, …) as globals — named export of `sigpro/tags`. Complete tag list: [Tags](tags.md). |
-| `slots(children)` | Named-slot projection for components. |
 
 ## Mounting
 
@@ -53,6 +52,8 @@ Conditionals and lists are just reactive child functions:
 div({}, () => user.loggedIn() ? span('Welcome') : button({ onclick: login }, 'Login'));
 ul({}, () => items().map(i => li({}, i.text)));
 ```
+
+Components are plain functions too — props, named content and per-instance state need no API beyond this: see the [Building Components](../components.md) guide.
 
 For large reordering lists with DOM state (inputs, focus, scroll), keyed reconciliation is **not** in the core — use a userland helper. See [h → Reactive Children](h.md).
 

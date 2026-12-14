@@ -9,7 +9,6 @@
   * [Effects](api/effects.md)
   * [watch](api/watch.md)
   * [h](api/h.md)
-  * [Slots](api/slots.md)
   * [Tags](api/tags.md)
   * [mount](api/mount.md)
   * [unmount](api/unmount.md)
@@ -25,6 +24,7 @@
     * [VS Code Extension](https://open-vsx.org/extension/natxocc/sigpro-vscode)
 
 * **Guides**
+  * [Building Components](components.md)
   * [Global Store](api/global.md)
   * [HTML Converter](convert.md)
   * [Live Preview](live.md)

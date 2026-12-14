@@ -20,8 +20,6 @@ watch<T>(
 
 **Returns:** A stop function. Call it to dispose the watcher.
 
-> **Availability:** `watch` is exported from the SigPro module. Import it (`import { watch } from 'sigpro'`). The examples below assume it is in scope.
-
 > **Comparison with `effect`:** `watch` is sugar over `effect` for the specific case of "run a callback when a value changes". If you need full control (multiple dependencies, cleanup, side effects on every read), use `effect` directly.
 
 ---

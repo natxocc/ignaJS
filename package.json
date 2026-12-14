@@ -1,6 +1,6 @@
 {
   "name": "sigpro",
-  "version": "2.1.14",
+  "version": "2.1.15",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -32,6 +32,11 @@
       "import": "./src/sigpro.tags.js",
       "default": "./src/sigpro.tags.js"
     },
+    "./db": {
+      "types": "./sigpro.db.d.ts",
+      "import": "./src/sigpro.db.js",
+      "default": "./src/sigpro.db.js"
+    },
     "./vite": {
       "types": "./sigpro.d.ts",
       "import": "./src/sigpro.vite.js",
@@ -43,6 +48,7 @@
     "sigpro.d.ts",
     "sigpro.lang.d.ts",
     "sigpro.tags.d.ts",
+    "sigpro.db.d.ts",
     "sigpro.virtual.d.ts"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",

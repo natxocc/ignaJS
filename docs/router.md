@@ -17,7 +17,7 @@ interface Route {
 
 The route component receives the route parameters as its first argument.
 
-> **Availability:** `router`, `currentPath`, `routerParams`, and `setRouterMode` are exported from `sigpro/router`. Import them by name: `import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router'`.
+
 
 ---
 

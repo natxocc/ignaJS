@@ -471,7 +471,7 @@ export function local(key, initial) {
 }
 
 // ============================================================================
-// DOM rendering — h(), mount/unmount, teleport, slots (tag helpers: sigpro/tags)
+// DOM rendering — h(), mount/unmount, teleport (tag helpers: sigpro/tags)
 // URL attributes are sanitised (http/https/mailto/tel/blob only), innerHTML /
 // outerHTML / srcdoc are ignored, event listeners are tracked and cleaned up
 // with their node.
@@ -761,43 +761,5 @@ export function teleport(target = DOC.body) {
   };
   return set;
 }
-
-export const slots = children => {
-  const s = children[0]
-  return (
-    children.length === 1 && s && typeof s === 'object' &&
-      !Array.isArray(s) && !(s instanceof Node)
-      ? s
-      : { default: () => children }
-  )
-}
-
-// ============================================================================
-// HTTP — fetch helper (db)
-// ============================================================================
-
-export const db = async (url, data = null, loading = null, abortSignal = null) => {
-  if (loading) loading(true);
-  try {
-    const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
-    const isBlob = typeof Blob !== 'undefined' && data instanceof Blob;
-    const isParams = typeof URLSearchParams !== 'undefined' && data instanceof URLSearchParams;
-    const raw = isFormData || isBlob || isParams;
-
-    const res = await fetch(url, {
-      method: data != null ? 'POST' : 'GET',
-      headers: raw ? undefined : { 'Content-Type': 'application/json' },
-      body: data == null ? undefined : raw ? data : JSON.stringify(data),
-      credentials: 'include',
-      signal: abortSignal,
-    });
-
-    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, statusText: res.statusText });
-    if (res.status === 204 || res.status === 205) return null;
-    return await res.json();
-  } finally {
-    if (loading) loading(false);
-  }
-};
 
 

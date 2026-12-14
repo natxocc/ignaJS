@@ -18,8 +18,6 @@ mount(
 
 **Returns:** A **stop function**. Call it to dispose the app's root scope and clear the target. There is no runtime object, no `.destroy()` method, no `.container` property — just a plain function.
 
-> 📎 **Import:** `import { mount } from 'sigpro'`. Examples use tag helpers — see [Tags](tags.md). Removing individual nodes by hand: [unmount](unmount.md).
-
 ---
 
 ## Usage Patterns

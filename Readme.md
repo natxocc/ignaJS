@@ -183,7 +183,7 @@ h1(t("hello")); // "Hola" (reactive, updates when locale changes)
 ### HTTP Helper
 
 ```javascript
-import { db } from "sigpro";
+import { db } from "sigpro/db";
 
 const loading = signal(false);
 const data = await db("/api/users", null, loading);

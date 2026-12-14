@@ -1,19 +1,19 @@
 ---
 name: sigpro
-description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/tags' or 'sigpro/vite'.
+description: How to program with SigPro, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'sigpro', 'sigpro/router', 'sigpro/lang', 'sigpro/tags', 'sigpro/db' or 'sigpro/vite'.
 ---
 
 # SigPro
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, and a fetch helper in the core entry, plus submodules for routing, i18n, tag helpers and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.lang.d.ts` / `sigpro.tags.d.ts` mirror it — keep them in sync when changing the API.
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, i18n, tag helpers, the HTTP fetch helper (`sigpro/db`) and Vite file-based routes. Source of truth is `src/*.js`; `sigpro.d.ts` / `sigpro.lang.d.ts` / `sigpro.tags.d.ts` / `sigpro.db.d.ts` mirror it — keep them in sync when changing the API.
 
 ## Imports
 
 ```js
 import { signal, computed, effect, watch, batch, untrack, local,
-         h, mount, unmount, teleport, slots, onMount, onError,
-         db } from 'sigpro';
+         h, mount, unmount, teleport, onMount, onError } from 'sigpro';
 import { exposeTags } from 'sigpro/tags';
+import { db } from 'sigpro/db';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
 import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 ```
@@ -52,7 +52,7 @@ import { addLang, setLocale, t, currentLocale } from 'sigpro/lang';
 - `mount(component, target)` — clears the target (with cleanup), renders, returns a disposer. component may be a fn or a Node.
 - `unmount(node)` — cleans scopes/listeners in the subtree, then removes it. **Never use plain `.remove()`** on SigPro-rendered nodes: effects and listeners leak.
 - `teleport(target = document.body)` → `set(fn)`: each call disposes previous content, clears target, renders fn() (modals/toasts).
-- `slots(children)` — array of nodes → `{ default: () => nodes }`. Pitfall: a plain-object arg is wrapped into `default` instead of passing through; wrap named maps in an array: `slots([{ header: fn }])`.
+- Named content ("slots") is userland, not an API: pass an object of functions as props — `Card({ header: () => h1('T') })` — and destructure inside the component. Guard optional ones with `?.()`.
 
 ## Submodules
 
@@ -92,8 +92,7 @@ t('hello');         // reactive getter; falls back to the key itself
 2. Plain `.remove()` / `replaceChildren()` on SigPro nodes leaks effects and listeners — use `unmount()`.
 3. `<select bind={signal}>` ignores the initial signal value — also pass a `value` prop.
 4. Route components are fully re-created on every navigation — hoist shared state to module-level signals.
-5. `slots({ named })` gets wrapped into `default`; use `slots([{ named }])`.
-6. Trust `src/*.js`, not `sigpro.d.ts`.
+5. Trust `src/*.js`, not `sigpro.d.ts`.
 
 ## Recipes
 

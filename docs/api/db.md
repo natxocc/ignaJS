@@ -22,8 +22,6 @@ db<T = any>(
 
 **Returns:** a `Promise<T>` resolving to the parsed JSON body, or `null` for 204/205 responses.
 
-> **Availability:** `db` is exported from the main entry. Import it by name: `import { db } from 'sigpro'`.
-
 ---
 
 ## Behavior
@@ -49,7 +47,7 @@ db<T = any>(
 ### GET
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const users = await db('/api/users');
 ```
@@ -57,7 +55,7 @@ const users = await db('/api/users');
 ### POST (JSON)
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const created = await db('/api/users', { name: 'Ada', role: 'admin' });
 ```
@@ -65,7 +63,7 @@ const created = await db('/api/users', { name: 'Ada', role: 'admin' });
 ### File upload (FormData)
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const form = new FormData();
 form.append('file', fileInput.files[0]);
@@ -78,7 +76,7 @@ await db('/api/upload', form);
 ### Form-encoded (URLSearchParams)
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 await db('/api/search', new URLSearchParams({ q: 'foo', page: '2' }));
 // Content-Type: application/x-www-form-urlencoded
@@ -87,7 +85,7 @@ await db('/api/search', new URLSearchParams({ q: 'foo', page: '2' }));
 ### Binary (Blob/File)
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 await db('/api/raw', new Blob([buffer], { type: 'application/octet-stream' }));
 ```
@@ -129,7 +127,7 @@ await db('/api/raw', new Blob([buffer], { type: 'application/octet-stream' }));
 Pass an `AbortSignal` to cancel a request. Typical for "cancel the previous search when a new one starts" or "abort on unmount".
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const controller = new AbortController();
 
@@ -150,7 +148,7 @@ Return a cleanup from an `effect` so the request is aborted on unmount:
 
 ```javascript
 import { signal, effect } from 'sigpro';
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const UserProfile = () => {
   const user = signal(null);
@@ -216,7 +214,7 @@ Every keystroke aborts the previous request before starting a new one.
 `db` throws on non-OK responses, network failures, and JSON parse errors. The thrown `Error` carries the HTTP status code and status text, so you can branch on them without parsing the message.
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 try {
   const data = await db('/api/protected');
@@ -238,7 +236,7 @@ try {
 Wrap `db` for app-wide error handling:
 
 ```javascript noeval
-import { db } from 'sigpro';
+import { db } from 'sigpro/db';
 
 const api = {
   async get(url) {

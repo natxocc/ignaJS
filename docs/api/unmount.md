@@ -14,8 +14,6 @@ unmount(node: Node): void
 
 **Returns:** nothing.
 
-> 📎 **Import:** `import { unmount } from 'sigpro'`. To tear down a whole mounted app, use the stop function instead — see [mount](mount.md). Tag helpers used in examples: [Tags](tags.md).
-
 ---
 
 ## When You Need It

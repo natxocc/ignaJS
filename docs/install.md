@@ -24,7 +24,7 @@ bun add sigpro
 
 ```html
 <script type="module">
-  import { signal, h, mount } from "https://cdn.jsdelivr.net/npm/sigpro/+esm";
+  import { signal, h, mount } from "https://esm.sh/sigpro";
 
   const count = signal(0);
   mount(() => h("h1", {}, () => `Count: ${count()}`), "#app");

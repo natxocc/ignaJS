@@ -2,8 +2,6 @@
 
 SigPro leverages the native power and efficiency of **signals** to create robust global stores with **zero complexity**. While other frameworks force you into heavy libraries and rigid boilerplate (Redux, Pinia, or Svelte stores), SigPro treats "the store" as a simple architectural choice: **defining a signal outside of a component.**
 
-> 📎 **Import:** core functions come from `sigpro`; tag helpers used in examples need `exposeTags()` — see [Tags](tags.md). Store patterns below are userland: no SigPro API beyond the primitives.
-
 ## Modular Organization (Zero Constraints)
 
 You are not restricted to a single `store.js`. You can organize your state by **feature**, **domain**, or **page**. Since a SigPro store is just a standard JavaScript module exporting signals, you can name your files whatever you like (`auth.js`, `cart.js`, `settings.js`) to keep your logic clean.
