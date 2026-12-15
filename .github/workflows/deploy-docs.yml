@@ -1,4 +1,4 @@
-name: Publicar docs en Nginx (8004)
+name: Publicar docs
 on:
   push:
     branches: [main]
@@ -23,7 +23,20 @@ jobs:
         run: |
           git clone --depth 1 --branch main https://git.natxocc.com/natxocc/sigpro.git source
 
-      - name: Copiar carpeta docs a sigpro
+      - name: Instalar Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Generar web de documentación
         run: |
+          cd source
+          bun install
+          bun run docs:build
+
+      - name: Copiar web generada a Nginx
+        run: |
+          mkdir -p /volume1/docker/nginx/data/sigpro
           rm -rf /volume1/docker/nginx/data/sigpro/*
           cp -r source/docs/. /volume1/docker/nginx/data/sigpro/
+          chmod -R a+rX /volume1/docker/nginx/data/sigpro
