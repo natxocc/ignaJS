@@ -1,0 +1,22 @@
+name: Publicar docs en Nginx (8004)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container:
+      image: node:20-bullseye
+      volumes:
+        - /volume1/webdocs/sigpro:/volume1/webdocs/sigpro
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Copiar carpeta docs a sigpro
+        run: |
+          rm -rf /volume1/webdocs/sigpro/*
+          cp -r docs/. /volume1/webdocs/sigpro/
