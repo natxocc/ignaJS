@@ -12,12 +12,12 @@ jobs:
     container:
       image: node:20-bullseye
       volumes:
-        - /volume1/webdocs/sigpro:/volume1/webdocs/sigpro
+        - /volume1/docker/nginx/data/sigpro:/volume1/docker/nginx/data/sigpro 
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
 
       - name: Copiar carpeta docs a sigpro
         run: |
-          rm -rf /volume1/webdocs/sigpro/*
-          cp -r docs/. /volume1/webdocs/sigpro/
+          rm -rf /volume1/docker/nginx/data/sigpro*
+          cp -r docs/. /volume1/docker/nginx/data/sigpro
