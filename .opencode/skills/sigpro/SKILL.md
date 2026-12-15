@@ -11,7 +11,7 @@ Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscrip
 
 ```js
 import { signal, computed, effect, watch, batch, untrack, local,
-         h, mount, unmount, teleport, onMount, onError } from 'sigpro';
+         h, mount, unmount, onMount, onError } from 'sigpro';
 import { exposeTags } from 'sigpro/tags';
 import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router';
 ```
@@ -49,7 +49,6 @@ import { router, currentPath, routerParams, setRouterMode } from 'sigpro/router'
 - Call `exposeTags(window)` once at startup → global tag helpers: `div(props, ...children)`, `span()`, …
 - `mount(component, target)` — clears the target (with cleanup), renders, returns a disposer. component may be a fn or a Node.
 - `unmount(node)` — cleans scopes/listeners in the subtree, then removes it. **Never use plain `.remove()`** on SigPro-rendered nodes: effects and listeners leak.
-- `teleport(target = document.body)` → `set(fn)`: each call disposes previous content, clears target, renders fn() (modals/toasts).
 - Named content ("slots") is userland, not an API: pass an object of functions as props — `Card({ header: () => h1('T') })` — and destructure inside the component. Guard optional ones with `?.()`.
 
 ## Submodules

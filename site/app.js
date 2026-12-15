@@ -290,7 +290,7 @@ const SearchOverlay = () => div({
       type: 'search',
       placeholder: 'Search the docs…',
       bind: query,
-      'onkeydown.escape': closeSearch,
+      onkeydown: e => { if (e.key === 'Escape') closeSearch(); },
     }),
     div({ class: 'search-results' },
       () => results().map(r =>

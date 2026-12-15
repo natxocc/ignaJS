@@ -403,10 +403,12 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition), visibility var(--transition);
+  /* Closing: keep visible during the fade-out, then hide (delayed flip). */
+  transition: opacity var(--transition), visibility 0s linear var(--transition);
 }
 
-.search-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+/* Opening: flip visibility immediately so the input is focusable right away. */
+.search-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--transition), visibility 0s; }
 
 .search-panel {
   width: min(620px, calc(100vw - 32px));

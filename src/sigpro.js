@@ -471,7 +471,7 @@ export function local(key, initial) {
 }
 
 // ============================================================================
-// DOM rendering — h(), mount/unmount, teleport (tag helpers: sigpro/tags)
+// DOM rendering — h(), mount/unmount (tag helpers: sigpro/tags)
 // URL attributes are sanitised (http/https/mailto/tel/blob only), innerHTML /
 // outerHTML / srcdoc are ignored, event listeners are tracked and cleaned up
 // with their node.
@@ -745,21 +745,5 @@ export function unmount(node) {
   if (node.parentNode) node.parentNode.removeChild(node);
 }
 
-export function teleport(target = DOC.body) {
-  let scope, node;
-  const set = (fn) => {
-    scope?.();
-    scope = effectScope(() => { node = fn(); });
-    const nodes = (Array.isArray(node) ? node : [node])
-      .filter(n => n != null && n !== false && n !== true)
-      .map(n => (n instanceof Node ? n : DOC.createTextNode(String(n))));
-    while (target.firstChild) {
-      cleanupNode(target.firstChild);
-      target.removeChild(target.firstChild);
-    }
-    for (const n of nodes) target.appendChild(n);
-  };
-  return set;
-}
 
 

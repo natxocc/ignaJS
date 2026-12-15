@@ -1,9 +1,9 @@
 // DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
-// teleport, exposeTags.
+// exposeTags.
 import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
-  signal, effect, h, mount, unmount, teleport, onError,
+  signal, effect, h, mount, unmount, onError,
 } from '../src/sigpro.js';
 import { exposeTags } from '../src/sigpro.tags.js';
 
@@ -201,22 +201,6 @@ describe('mount / unmount lifecycle', () => {
   });
 });
 
-describe('teleport', () => {
-  test('set() replaces previous content and disposes its effects', () => {
-    const target = doc.createElement('div');
-    doc.body.appendChild(target);
-    const set = teleport(target);
-    const s = signal(0);
-    let runs = 0;
-
-    set(() => h('p', {}, () => { runs++; return `first:${s()}`; }));
-    expect(target.textContent).toBe('first:0');
-    set(() => h('p', {}, 'second')); // replaces + disposes previous scope
-    expect(target.textContent).toBe('second');
-    s(1);
-    expect(runs).toBe(1); // old effect stopped, new content has no signal read
-  });
-});
 
 describe('exposeTags', () => {
   test('exposeTags installs tag helpers on the target object', () => {

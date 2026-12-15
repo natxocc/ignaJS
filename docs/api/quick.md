@@ -42,7 +42,6 @@ The whole SigPro API at a glance. Each section links to its detail page, where t
 | :--- | :--- |
 | `mount(component, target)` | Renders a component into a target and owns its root scope. Returns a **stop function**. No auto-replace on the same target — keep the stopper. |
 | `unmount(node)` | Manual removal of hand-made nodes: stops subtree scopes, runs `_cln` cleanups, detaches. Only needed outside the `h()` tree. |
-| `teleport(target?)` | Renders content outside the component tree (modals/toasts at end of `<body>`). Documented on the [mount](mount.md) page. |
 
 ## Patterns — no primitives needed
 

@@ -74,7 +74,7 @@ export function onError(handler: (err: unknown, where?: unknown) => void): void;
 export function reportError(err: unknown, where?: unknown): void;
 
 // ============================================================================
-// DOM rendering — h(), mount(), unmount(), teleport()
+// DOM rendering — h(), mount(), unmount()
 // ============================================================================
 
 /** Static value or reactive getter. */
@@ -159,13 +159,6 @@ export function mount(
  */
 export function unmount(node: Node): void;
 
-/**
- * Renders content into a floating target (default `document.body`), replacing
- * it on every call. Returns the setter: pass a component function to render,
- * or anything falsy-producing to clear. Target must be an Element (not a
- * selector). Useful for modals/toasts that must escape parent overflow.
- */
-export function teleport(target?: HTMLElement): (fn: () => Node | Node[] | null) => void;
 
 // ============================================================================
 // Router — import { ... } from 'sigpro/router'
