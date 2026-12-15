@@ -7,7 +7,7 @@
  * ========================================================================== */
 
 import { signal, computed, effect, local, h, mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+import * as Tags from 'sigpro/tags'; // importing auto-registers div(), button(), … on window
 import * as SigPro from 'sigpro';
 import * as Router from 'sigpro/router';
 import { router, currentPath } from 'sigpro/router';
@@ -27,7 +27,7 @@ import './src/sigpro.convert2.js';
 Object.assign(window, SigPro);
 window.SigPro = SigPro;
 Object.assign(window, Router);      // router, currentPath — for docs demos
-exposeTags();
+Object.assign(window, Tags);        // exposeTags — for docs demos that use a custom target
 
 // ----------------------------------------------------------------------------
 // Demo mount sandbox — doc examples conventionally call mount(App, '#app'),
@@ -147,15 +147,17 @@ const mirrorDecls = src => {
 // Blocks that import from the library itself are runnable too: every sigpro
 // export lives on window (bootstrap above), so those import lines are simply
 // stripped and the rest executes. Any other module syntax (foreign imports,
-// bare side-effect imports, export, import.meta) still skips the block — it is
-// illustrative or bundler-specific. Returns null when the block must be skipped.
+// bare side-effect imports of non-sigpro modules, export, import.meta) still
+// skips the block — it is illustrative or bundler-specific. Returns null when
+// the block must be skipped.
 const stripLibImports = src => {
   if (/import\.meta\b/.test(src)) return null;
   const kept = [];
   for (const line of src.split('\n')) {
-    const m = /^\s*import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+['"]([^'"]+)['"];?\s*$/.exec(line);
+    const m = /^\s*import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+['"]([^'"]+)['"];?\s*$/.exec(line)
+      || /^\s*import\s+['"]([^'"]+)['"];?\s*$/.exec(line); // bare side-effect import
     if (m) {
-      if (!/^sigpro(\/router)?$/.test(m[1])) return null; // foreign import → skip
+      if (!/^sigpro(\/router|\/tags)?$/.test(m[1])) return null; // foreign import → skip
       continue; // drop the line; names resolve via window globals
     }
     if (/^\s*(import|export)\b/.test(line)) return null;

@@ -8,9 +8,9 @@ Effects are the bridge between reactive state and side effects. SigPro has five 
 - **`batch`** — defers flushing until a group of writes finishes.
 - **`untrack`** — reads a signal without registering it as a dependency.
 
-All five are exported from the module. None require `exposeTags()`.
+All five are exported from the module. None require any setup — no tag helpers, no registration.
 
-> **Note:** `effectScope` exists internally (it backs `h()`, `mount()`, and `router()`) but is **not exported**. You do not need it — components already wrap every render in a scope and dispose it on unmount.
+> **Note:** `effectScope` backs `h()`, `mount()`, and `router()` internally. It is exported (and typed) for advanced manual scope management, but you almost certainly don't need it — components already wrap every render in a scope and dispose it on unmount.
 
 ---
 
@@ -41,7 +41,7 @@ If `fn` throws, the effect is disposed (`flags = None`), its dependencies are re
 
   const App = () => div(out, button({ onclick: () => count(count() + 1) }, "Increment"));
 
-  setTimeout(() => mount(App, "#demo-effect-basic"), 50);
+  mount(App, "#demo-effect-basic"), 50);;
 }
 ```
 
@@ -120,8 +120,22 @@ onError(handler: (err: unknown, where: unknown) => void): void
 
 `where` is the throwing function (the effect's `fn`, the component function, or the router component). It is `undefined` if not available.
 
+`onError` is entirely native — no dependencies. Without it, SigPro already reports errors via `console.error`; you only need a handler when you want your own behavior:
+
 ```js noeval
 import { onError } from 'sigpro';
+
+onError((err, where) => {
+  // Your call: custom logging, a toast in the UI, metrics…
+  console.error('[app] error in', where?.name, err);
+});
+```
+
+If you do use an error-monitoring service, forward to it from the handler — e.g. Sentry:
+
+```js noeval
+import { onError } from 'sigpro';
+import * as Sentry from '@sentry/browser'; // npm i @sentry/browser
 
 onError((err, where) => {
   Sentry.captureException(err, { extra: { where: where?.name } });
@@ -129,6 +143,8 @@ onError((err, where) => {
 ```
 
 Only **one** handler exists at a time — calling `onError` again replaces the previous one. Pass `null` or `undefined` to reset to the default `console.error` behavior.
+
+`reportError(err, where)` is also exported: it is the dispatcher that invokes your handler (or falls back to `console.error`). Effects, components and router components call it internally — you only need it directly when building tooling on top of SigPro.
 
 ---
 
@@ -165,7 +181,7 @@ batch<T>(fn: () => T): T
 
   const App = () => div(out, button({ onclick: run }, "Both +1"));
 
-  setTimeout(() => mount(App, "#demo-batch-without"), 50);
+  mount(App, "#demo-batch-without"), 50);;
 }
 ```
 
@@ -192,7 +208,7 @@ batch<T>(fn: () => T): T
 
   const App = () => div(out, button({ onclick: run }, "Both +1"));
 
-  setTimeout(() => mount(App, "#demo-batch-with"), 50);
+  mount(App, "#demo-batch-with"), 50);;
 }
 ```
 
@@ -234,7 +250,7 @@ untrack<T>(fn: () => T): T
 
   const App = () => div(out, button({ onclick: () => a(a() + 1) }, "a +1"), button({ onclick: () => b(b() + 1) }, "b +1 (no effect re-run)"));
 
-  setTimeout(() => mount(App, "#demo-untrack"), 50);
+  mount(App, "#demo-untrack"), 50);;
 }
 ```
 
@@ -297,7 +313,7 @@ Typical composition inside a component:
     return div(out, button({ onclick: addAndSearch }, "Add + Search"));
   };
 
-  setTimeout(() => mount(App, "#demo-combined"), 50);
+  mount(App, "#demo-combined"), 50);;
 }
 ```
 
@@ -313,4 +329,4 @@ Both effects are owned by the component's internal scope and disposed when the c
 - `batch` coalesces multiple writes into a single flush. Synchronous.
 - `untrack` reads a signal without subscribing. Use it deliberately, not defensively.
 - Effects created inside a component are disposed automatically on unmount. Effects created outside are your responsibility.
-- `effectScope` is internal — do not use it directly, even if you find it in the source.
+- `effectScope` is exported but effectively internal — components manage their own scopes; leave it alone unless you are building scope machinery yourself.

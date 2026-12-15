@@ -12,6 +12,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import hljs from 'highlight.js';
+import xml from 'highlight.js/lib/languages/xml';
+
+// highlight.js 1.12 ships no vue/svelte grammars; SFCs are XML-ish, so alias the
+// xml grammar for them (embedded <script> blocks still highlight as JavaScript).
+hljs.registerLanguage('vue', xml);
+hljs.registerLanguage('svelte', xml);
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const docsDir = path.join(root, 'docs');

@@ -49,10 +49,8 @@ Valid values are `'hash'` (default) and `'history'`. Passing anything else is a 
 
 ```javascript
 import { mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+import 'sigpro/tags';
 import { router } from 'sigpro/router';
-
-exposeTags();
 
 const Home = () => h1('Home Page');
 const About = () => h1('About Page');
@@ -75,10 +73,8 @@ You can call the router inside another component to keep a persistent layout:
 
 ```javascript
 import { mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+import 'sigpro/tags';
 import { router } from 'sigpro/router';
-
-exposeTags();
 
 const Router = router([
   { path: '/',      component: () => h1('Home') },
@@ -287,10 +283,8 @@ Or make it layout-neutral:
 
 ```javascript
 import { mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+import 'sigpro/tags';
 import { router, currentPath, routerParams } from 'sigpro/router';
-
-exposeTags();
 
 const Home = () => div(
   h1('Home'),

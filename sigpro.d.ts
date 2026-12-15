@@ -81,7 +81,7 @@ export function reportError(err: unknown, where?: unknown): void;
 export type PropValue<T = any> = T | (() => T);
 
 /**
- * Props accepted by `h()` and the tag helpers installed by `exposeTags()`.
+ * Props accepted by `h()` and the tag helpers installed by importing 'sigpro/tags'.
  *
  * Special keys:
  * - `ref`: function or `{ current }` object, receives the element once.

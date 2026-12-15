@@ -53,8 +53,6 @@ input({ oninput: debounce(save, 300) });                    // fires 300ms after
 window.addEventListener('scroll', throttle(onScroll, 100));   // works outside SigPro props too
 ```
 
-> **Migration note:** dot-notation modifiers (`'onclick.prevent'`, `'oninput.debounce(300)'`) were removed in 2.1.13. Any dotted suffix on an `on*` prop is now ignored — the event fires with your handler as-is. Replace them with the helpers above.
-
 ---
 
 ## 2. Form Binding (`bind`)
@@ -82,7 +80,7 @@ select({ bind: country }, [
 
 `bind` applies to `input`, `checkbox`, `radio`, `select`, and `textarea`.
 
-**Radio groups.** The signal holds the selected value, not a boolean. Put `type` before `bind` so `el.type` is set when `bind` runs:
+**Radio groups.** The signal holds the selected value, not a boolean:
 
 ```javascript
 input({ type: "radio", bind: color });

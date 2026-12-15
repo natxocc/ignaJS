@@ -1,23 +1,39 @@
 # Global Tag Helpers
 
-In SigPro you don't need to type `h('div', ...)` for every element. To keep your code declarative and readable, the engine ships a **tag helper factory** for all standard HTML5 tags.
+In SigPro you don't need to type `h('div', ...)` for every element. To keep your code declarative and readable, the engine ships a **tag helper factory** for all standard HTML5 and SVG tags.
 
 ## 1. How It Works
 
-SigPro creates a wrapper function for each standard HTML tag, all pointing to `h`.
+SigPro creates a wrapper function for each standard HTML and SVG tag, all pointing to `h`.
 
 - **Under the hood:** `h('button', { onclick: ... }, 'Click')`
 - **SigPro style:** `button({ onclick: ... }, 'Click')`
 
-> **Note:** Tag helpers are **not** registered automatically — call `exposeTags()` once at startup to install them as globals on `window`.
+Tag helpers are installed on `window` as soon as you import the module — one line, no setup call:
+
+```javascript
+import 'sigpro/tags'; // now div(), button(), span(), etc. exist as globals
+
+// Use them like HTML tags — each call returns a real DOM node:
+const el = div({ class: 'card' }, [
+  h1('Hello SigPro'),
+  p('Pure JavaScript, no compiler.')
+]);
+button({ onclick: () => console.log('clicked') }, 'Click me');
+```
+
+After that, you can write `div(...)`, `button(...)`, `span(...)` directly in any script that runs in the same global context.
+
+Need the helpers on an object other than `window` (an isolated test scope, SSR)? Call `exposeTags(target)` explicitly — for normal apps the import alone is all you need:
 
 ```javascript
 import { exposeTags } from 'sigpro/tags';
 
-exposeTags(); // now window.div, window.button, window.span, etc. exist
-```
+const myScope = {};                // any object you own
+exposeTags(myScope);              // optional: custom target instead of window
 
-After `exposeTags()`, you can write `div(...)`, `button(...)`, `span(...)` directly in any script that runs in the same global context.
+myScope.div({ class: 'card' }, 'Hello'); // helpers live on myScope, not window
+```
 
 If you prefer to avoid globals, use `h('div', ...)` — it's the underlying primitive and works identically:
 
@@ -33,7 +49,7 @@ h('div', { class: 'box' }, 'Hello');
 
 ## 2. The Complete List of Tag Helpers
 
-All helpers are **lowercase** and follow HTML5 tag names.
+HTML helpers are **lowercase** and follow HTML5 tag names; SVG helpers follow the SVG element names (camelCase where SVG does, e.g. `linearGradient`).
 
 | Category | Available functions |
 | :--- | :--- |
@@ -43,10 +59,12 @@ All helpers are **lowercase** and follow HTML5 tag names.
 | **Forms** | `form`, `input`, `select`, `option`, `textarea`, `fieldset`, `legend` |
 | **Tables** | `table`, `thead`, `tbody`, `tr`, `th`, `td`, `tfoot`, `caption` |
 | **Media** | `img`, `canvas`, `video`, `audio`, `iframe`, `picture`, `source` |
+| **SVG shapes** | `svg`, `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`, `g`, `defs`, `text`, `tspan`, `textPath`, `use`, `symbol`, `image`, `marker` |
+| **SVG paint & effects** | `linearGradient`, `radialGradient`, `stop`, `pattern`, `filter`, `clipPath`, `mask`, `foreignObject`, `animate`, `animateMotion`, `animateTransform`, `feGaussianBlur`, … (full filter-primitive set) |
 
 Full list: `a`, `abbr`, `article`, `aside`, `audio`, `b`, `blockquote`, `br`, `button`, `canvas`, `caption`, `cite`, `code`, `col`, `colgroup`, `datalist`, `dd`, `del`, `details`, `dfn`, `dialog`, `div`, `dl`, `dt`, `em`, `embed`, `fieldset`, `figcaption`, `figure`, `footer`, `form`, `h1`…`h6`, `header`, `hr`, `i`, `iframe`, `img`, `input`, `ins`, `kbd`, `label`, `legend`, `li`, `main`, `mark`, `meter`, `nav`, `object`, `ol`, `optgroup`, `option`, `output`, `p`, `picture`, `pre`, `progress`, `section`, `select`, `slot`, `small`, `source`, `span`, `strong`, `sub`, `summary`, `sup`, `table`, `tbody`, `td`, `template`, `textarea`, `tfoot`, `th`, `thead`, `time`, `tr`, `u`, `ul`, `video`.
 
-> **SVG is not in the global list.** SVG tags (`svg`, `path`, `circle`, `g`, `defs`, `linearGradient`, ...) are **detected by name inside `h()`** and use the correct namespace automatically. They are **not** installed as globals by `exposeTags()`. Use `h('path', {...})` or `h('svg', {...}, [h('path', {...})])`. The auto-detection works without `exposeTags()`.
+> **The SVG `<title>` is `svgTitle()`:** there is no global `title()` because `window.title` is the page title (`document.title`). The SVG `<title>` element gives an accessible name (screen readers) and a hover tooltip — e.g. `svg({ viewBox: '0 0 24 24' }, [svgTitle('Close'), path({ d: '...' })])`. It is unambiguous: `h()` always namespaces `title` as SVG, never the HTML `<head>` one.
 
 ---
 
@@ -209,7 +227,7 @@ Listeners are stored on the element (`el._cln`) and removed automatically when t
 
 | Goal | Code |
 | :--- | :--- |
-| Register tag helpers as globals | `exposeTags()` |
+| Register tag helpers as globals | `import 'sigpro/tags';` |
 | Use a specific tag | `div(props, ...children)` |
 | Use only children | `div('Hello')` or `div([a, b])` |
 | Reactive attribute | `class: () => active() ? 'on' : 'off'` |
@@ -219,4 +237,4 @@ Listeners are stored on the element (`el._cln`) and removed automatically when t
 | Event handler | `onclick: fn`, `oninput: fn` (lowercase) |
 | Custom component | `const Card = (props, children) => div(props, children)` |
 | External cleanup | `effect(() => { ...; return () => cleanup() })` |
-| SVG element | `h('path', { d: '...' })` (auto-namespaced) |
+| SVG element | `path({ d: '...' })` or `h('path', { d: '...' })` (auto-namespaced) |

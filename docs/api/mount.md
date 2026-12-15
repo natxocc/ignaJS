@@ -26,9 +26,7 @@ mount(
 
 ```javascript
 import { mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags();
+import 'sigpro/tags';
 
 const App = () =>
   div({ class: 'app' }, [
@@ -45,9 +43,7 @@ Mount small reactive components into static HTML pages.
 
 ```javascript
 import { signal, mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags();
+import 'sigpro/tags';
 
 const Counter = () => {
   const count = signal(0);
@@ -179,9 +175,7 @@ Ten lines. No hidden registry in the core.
 
 ```javascript
 import { signal, effect, mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags();
+import 'sigpro/tags';
 
 const App = () => {
   const count = signal(0);

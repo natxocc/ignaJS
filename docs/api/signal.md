@@ -40,7 +40,7 @@ Creates a writable signal. Returns a function that is both **getter** and **sett
     p(() => `Count: ${count()}`),
     button({ onclick: () => count(count() + 1) }, "+1")
   ]);
-  setTimeout(() => mount(App, '#demo-signal-simple'), 50);
+  mount(App, '#demo-signal-simple'), 50);;
 }
 ```
 
@@ -59,7 +59,7 @@ Creates a signal that syncs with `localStorage`. The value is JSON-serialized. O
       onclick: () => theme(theme() === "light" ? "dark" : "light")
     }, "Toggle theme")
   ]);
-  setTimeout(() => mount(App, '#demo-signal-persist'), 50);
+  mount(App, '#demo-signal-persist'), 50);;
 }
 ```
 
@@ -84,7 +84,7 @@ Creates a **lazy** read-only value. It recomputes on read and only when its depe
     button({ onclick: () => price(price() + 10) }, "+€10"),
     button({ onclick: () => price(price() - 10) }, "-€10")
   ]);
-  setTimeout(() => mount(App, '#demo-signal-computed'), 50);
+  mount(App, '#demo-signal-computed'), 50);;
 }
 ```
 
@@ -105,7 +105,7 @@ Signals do not accept updater callbacks. To update based on the current value, *
     ul(() => list().map(item => li(item))),
     button({ onclick: () => list([...list(), "C"]) }, "Add C")
   ]);
-  setTimeout(() => mount(App, '#demo-signal-updater'), 50);
+  mount(App, '#demo-signal-updater'), 50);;
 }
 ```
 
@@ -138,7 +138,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
       onclick: () => name(name() === "Juan" ? "Ana" : "Juan")
     }, "Toggle name")
   ]);
-  setTimeout(() => mount(App, '#demo-compose-simple'), 50);
+  mount(App, '#demo-compose-simple'), 50);;
 }
 ```
 
@@ -162,7 +162,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
     p(() => `Full address: ${fullAddress()}`),
     button({ onclick: () => profileCity("Barcelona") }, "Change to Barcelona")
   ]);
-  setTimeout(() => mount(App, '#demo-compose-deep'), 50);
+  mount(App, '#demo-compose-deep'), 50);;
 }
 ```
 
@@ -193,7 +193,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
       }
     }, "Toggle first todo")
   ]);
-  setTimeout(() => mount(App, '#demo-compose-array'), 50);
+  mount(App, '#demo-compose-array'), 50);;
 }
 ```
 
@@ -224,7 +224,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
     }),
     p(() => `Form valid: ${isValid() ? "Yes" : "No"}`)
   ]);
-  setTimeout(() => mount(App, '#demo-compose-form'), 50);
+  mount(App, '#demo-compose-form'), 50);;
 }
 ```
 
@@ -439,7 +439,7 @@ effect(() => {
     () => isLoggedIn() ? UserProfile() : LoginForm()
   ]);
 
-  setTimeout(() => mount(App, '#demo-complete-final'), 50);
+  mount(App, '#demo-complete-final'), 50);;
 }
 ```
 

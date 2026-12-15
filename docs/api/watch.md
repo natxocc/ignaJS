@@ -53,7 +53,7 @@ watch<T>(
     } }, "stop / resume")
   );
 
-  setTimeout(() => mount(App, "#demo-watch-basic"), 50);
+  mount(App, "#demo-watch-basic"), 50);;
 }
 ```
 
@@ -88,7 +88,7 @@ If your value is derived from multiple signals, pass a getter:
     button({ onclick: () => last(lastNames[++li % lastNames.length]) }, "change last name")
   );
 
-  setTimeout(() => mount(App, "#demo-watch-getter"), 50);
+  mount(App, "#demo-watch-getter"), 50);;
 }
 ```
 
@@ -128,7 +128,7 @@ By default `watch` skips the initial read. Use `immediate` to fire once at setup
     button({ onclick: () => theme(theme() === "dark" ? "light" : "dark") }, "toggle theme")
   );
 
-  setTimeout(() => mount(App, "#demo-watch-immediate"), 50);
+  mount(App, "#demo-watch-immediate"), 50);;
 }
 ```
 
@@ -180,7 +180,7 @@ The callback is invoked inside `untrack`, so any signal read **inside the callba
     button({ onclick: () => b(b() + 1) }, "b +1 (watcher stays silent)")
   );
 
-  setTimeout(() => mount(App, "#demo-watch-untrack"), 50);
+  mount(App, "#demo-watch-untrack"), 50);;
 }
 ```
 

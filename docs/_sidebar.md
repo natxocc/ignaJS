@@ -26,3 +26,7 @@
   * [Global Store](api/global.md)
   * [HTML Converter](convert.md)
   * [Live Preview](live.md)
+
+* **Compare**
+  * [Simple Examples](compare/simple.md)
+  * [Advanced Examples](compare/advanced.md)

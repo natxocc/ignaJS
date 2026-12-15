@@ -39,7 +39,7 @@ bun add sigpro
 
 ## 2. Quick Start Examples
 
-SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax close to raw HTML, while still being pure JavaScript functions. They are installed as globals on `window` when you call `exposeTags()` once at startup — details and the complete list: [Tag Helpers](api/tags.md). If you prefer to avoid globals, use the `h()` primitive directly: `h('div', { ... }, ...)`.
+SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax close to raw HTML, while still being pure JavaScript functions. They become globals on `window` as soon as you write `import 'sigpro/tags';` — one line, no setup call. Details and the complete list: [Tag Helpers](api/tags.md). If you prefer to avoid globals, use the `h()` primitive directly: `h('div', { ... }, ...)`.
 
 <div class="tabs">
 <input type="radio" id="quick-esm" name="quick-tabs" checked />
@@ -51,9 +51,7 @@ SigPro uses **lowercase** Tag Helpers (e.g., `div`, `button`) to keep the syntax
 ```javascript
 // App.js
 import { signal, mount } from "sigpro";
-import { exposeTags } from "sigpro/tags";
-
-exposeTags();   // installs div, h1, button, ... as globals
+import 'sigpro/tags';
 
 const App = () => {
   const count = signal(0);
@@ -80,9 +78,7 @@ mount(App, "#app");
 
     <script type="module">
       import { signal, mount } from "https://esm.sh/sigpro";
-      import { exposeTags } from "https://esm.sh/sigpro/tags";
-
-      exposeTags();
+      import "https://esm.sh/sigpro/tags";
 
       const name = signal("Developer");
 
@@ -125,7 +121,7 @@ Because SigPro uses **native ES Modules** and standard JavaScript functions to g
 - **Lazy Computed**: `computed()` recomputes on read and only when dependencies actually changed. No wasted work.
 - **Native Web Standards**: Everything is a standard JS function. No custom template syntax to learn.
 - **Zero Magic**: No hidden compilers, no overloaded operators. What you write is what runs in the browser.
-- **Globals Optional**: Tag helpers become globals when you call `exposeTags()`. If you prefer no globals, use `h('div', ...)` directly. You choose.
+- **Globals Optional**: Tag helpers become globals with a single `import 'sigpro/tags';`. If you prefer no globals, use `h('div', ...)` directly. You choose.
 
 ---
 

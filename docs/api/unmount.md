@@ -111,7 +111,7 @@ unmount(el);
 
 ## Integration with External Libraries
 
-A chart library returns a canvas element you need to insert and later remove. Assuming `exposeTags()` has been called:
+A chart library returns a canvas element you need to insert and later remove. Assuming the tag helpers are imported (`import 'sigpro/tags';`):
 
 ```javascript
 import { unmount, effect, signal } from 'sigpro';
@@ -193,7 +193,7 @@ If a component was mounted into a detached container, its scope is still alive e
 ```javascript noeval
 import { unmount } from 'sigpro';
 
-const container = div({}, ...);   // after exposeTags(), or use h('div', ...)
+const container = div({}, ...);   // with 'sigpro/tags' imported, or use h('div', ...)
 document.body.appendChild(container);
 
 // Later:
@@ -210,7 +210,7 @@ import { unmount, signal } from 'sigpro';
 const toast = signal(null);
 
 const show = () => {
-  const el = div({ class: 'toast' }, 'Hello');   // after exposeTags()
+  const el = div({ class: 'toast' }, 'Hello');   // with 'sigpro/tags' imported
   document.body.appendChild(el);
   toast(el);
 

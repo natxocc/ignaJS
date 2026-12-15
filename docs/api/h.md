@@ -55,9 +55,7 @@ Pass a **function** as a child. It re-evaluates whenever any signal inside chang
 
 ```javascript
 import { signal } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags(); // installs div, p, button, ... as globals
+import 'sigpro/tags';
 
 const count = signal(0);
 
@@ -203,7 +201,7 @@ div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 | :--- | :--- | :--- |
 | **Dynamic tag names** | ✅ `h(tagName, ...)` | ❌ Must know tag name at write time |
 | **Explicit style** | More verbose | Cleaner, DSL-like |
-| **Availability** | Import from `sigpro` | Global on `window` after `exposeTags()` (**not** a named export) |
+| **Availability** | Import from `sigpro` | Global on `window` after `import 'sigpro/tags';` (not a named export) |
 | **Performance** | Identical | Identical (helpers call `h` internally) |
 
 > **Recommendation:** Use tag helpers (`div()`, `button()`, etc.) for most cases — they are shorter and more readable. Use `h` directly only when the tag name is dynamic. Full details of the helpers (activation, complete list): [Tags](tags.md).
@@ -214,9 +212,7 @@ div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 
 ```javascript
 import { signal, mount, h } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags();
+import 'sigpro/tags';
 
 const dynamicTag = signal('h1');
 

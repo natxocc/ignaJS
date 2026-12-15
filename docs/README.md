@@ -30,27 +30,14 @@ SigPro replaces slow template parsing with high-efficiency function calls. While
   <div class="feature-card"><h3>Compiler-free</h3><p>Standard vanilla JS. What you write is what the browser executes. Period.</p></div>
 </div>
 
-### Less code, more power
+<div class="strike-grid">
+  <div class="strike-card"><s>Vue</s></div>
+  <div class="strike-card"><s>React</s></div>
+  <div class="strike-card"><s>Svelte</s></div>
+  <div class="strike-card"><s>Others…</s></div>
+</div>
 
-By sharing a minuscule runtime, your final application bundle is **a fraction of the size** of a typical framework build.
-
-- **React/Vue:** You ship a heavy orchestrator (~30–90KB) just to say "Hello World".
-- **Solid/Svelte:** You still require a compilation step and its associated tooling.
-- **SigPro:** You ship pure vanilla JS with a runtime small enough to disappear in your bundle.
-
-### Precision engineering
-
-#### 1. Functional efficiency
-
-`div()`, `button()`, `span()`… These aren't just wrappers; they are the same `h()` primitive without the tag name. When you call `div({ class: 'btn' }, "Click")`, SigPro creates the element and wires its event listeners in one call — with automatic cleanup tracking.
-
-#### 2. The "no-bundle" bundle
-
-Because SigPro is so small, your bundle grows only with your code — not with a framework runtime. Unlike compiled fine-grained frameworks, SigPro needs no build step to get atomic updates. The efficiency gap widens the more you build.
-
-#### 3. Shared runtime
-
-All components share the same atomic engine. One signal can update a single character in a paragraph across 100 components without ever re-evaluating the component functions themselves.
+<p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · Under 4 KB</p>
 
 ## VS Code Extension
 

@@ -55,7 +55,7 @@
   "scripts": {
     "test": "bun test",
     "docs:build": "node scripts/build-docs.mjs",
-    "docs": "bun run docs:build && bun x serve docs"
+    "docs": "bun run docs:build && bun x serve docs -l 4174"
   },
   "keywords": [
     "signals",

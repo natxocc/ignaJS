@@ -514,7 +514,7 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
 
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
   margin: 1.6em 0;
 }
@@ -528,6 +528,40 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
 
 .feature-card h3 { margin: 0 0 6px; font-size: 1rem; }
 .feature-card p { margin: 0; color: var(--text-soft); font-size: 0.9rem; }
+
+/* Landing — crossed-out frameworks + virtue row */
+.strike-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 1.6em 0 1em;
+}
+
+.strike-card {
+  padding: 26px 18px;
+  text-align: center;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.strike-card s {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--accent);
+}
+
+.virtue-row {
+  margin: 0.2em 0 1.8em;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
 
 /* ----------------------------------------------------------------------------
  * Responsive — collapse sidebar & toc on narrow screens

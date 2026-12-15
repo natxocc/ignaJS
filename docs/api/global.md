@@ -30,7 +30,7 @@ Once exported, these signals act as a **single source of truth**. SigPro ensures
 
 ```javascript
 // Profile.js
-import { exposeTags } from 'sigpro/tags';
+import 'sigpro/tags';
 import { user } from "./auth.js";
 
 const Profile = () => div({}, [
@@ -51,7 +51,7 @@ const Navbar = () => nav({ class: () => theme() }, [
 ]);
 ```
 
-> The `div`, `h2`, `button`, `nav`, and `span` helpers are available as globals after calling `exposeTags()` once at startup.
+> The `div`, `h2`, `button`, `nav`, and `span` helpers are available as globals after `import 'sigpro/tags';`.
 
 ---
 
@@ -123,10 +123,8 @@ export const filteredTodos = computed(() => {
 ```javascript
 // components/TodoApp.js
 import { mount, signal } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+import 'sigpro/tags';
 import { filteredTodos, addTodo, toggleTodo, filter } from "../store/todos.js";
-
-exposeTags();
 
 // Signal local al componente para el texto del input.
 // Definida FUERA del cuerpo de render para no recrearla en cada cambio.

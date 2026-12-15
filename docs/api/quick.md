@@ -32,7 +32,7 @@ The whole SigPro API at a glance. Each section links to its detail page, where t
 | API | What it does |
 | :--- | :--- |
 | `h(tag, props, ...children)` | The core builder: reactive attributes and children, `on*` events, `ref`, boolean props, SVG auto-namespacing, security defaults. |
-| `exposeTags(target?)` | Installs the tag helpers (`div()`, `button()`, …) as globals — named export of `sigpro/tags`. Complete tag list: [Tags](tags.md). |
+| `import 'sigpro/tags';` | Installs the tag helpers (`div()`, `button()`, …) as globals on import. Optional `exposeTags(target)` named export for custom targets. Complete tag list: [Tags](tags.md). |
 
 ## Mounting
 
@@ -64,6 +64,7 @@ For large reordering lists with DOM state (inputs, focus, scroll), keyed reconci
 | :--- | :--- |
 | `router(routes)` | Hash-based router: `:param` segments, `*` fallback, static beats dynamic. Route components receive `params`. |
 | `currentPath` / `routerParams` | Reactive signals with the current path / decoded params. |
+| `setRouterMode(mode)` | Switches between `'hash'` (default) and `'history'` (clean URLs — needs server rewrite rules). |
 
 ## Events & forms
 
@@ -77,9 +78,7 @@ For large reordering lists with DOM state (inputs, focus, scroll), keyed reconci
 
 ```javascript
 import { local, computed, mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
-
-exposeTags();
+import 'sigpro/tags';
 
 const App = () => {
   const count = local('counter', 0);
