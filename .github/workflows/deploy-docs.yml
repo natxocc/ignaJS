@@ -11,13 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:20-bullseye
+      options: >-
+        --dns 192.168.1.1
+        --add-host git.natxocc.com:host-gateway
+        --add-host gitea:host-gateway
       volumes:
-        - /volume1/docker/nginx/data/sigpro:/volume1/docker/nginx/data/sigpro 
+        - /volume1/docker/nginx/data/sigpro:/volume1/docker/nginx/data/sigpro
+
     steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
+      - name: Clonar repositorio desde Gitea
+        run: |
+          git clone --depth 1 --branch main https://git.natxocc.com/natxocc/sigpro.git source
 
       - name: Copiar carpeta docs a sigpro
         run: |
-          rm -rf /volume1/docker/nginx/data/sigpro*
-          cp -r docs/. /volume1/docker/nginx/data/sigpro
+          rm -rf /volume1/docker/nginx/data/sigpro/*
+          cp -r source/docs/. /volume1/docker/nginx/data/sigpro/
