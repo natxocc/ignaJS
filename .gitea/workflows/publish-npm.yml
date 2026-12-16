@@ -7,6 +7,10 @@ on:
         description: 'Versión a publicar (ej: 2.1.0)'
         required: true
 
+# No step uses the default job token (repo is cloned anonymously over HTTPS;
+# npm auth comes from the NPM_TOKEN secret), so grant none — least privilege.
+permissions: {}
+
 jobs:
   publish:
     runs-on: ubuntu-latest

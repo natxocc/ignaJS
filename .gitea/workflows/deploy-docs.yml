@@ -6,6 +6,10 @@ on:
       - 'docs/**'
   workflow_dispatch:
 
+# No step uses the default job token (repo is cloned anonymously over HTTPS),
+# so grant none — least privilege.
+permissions: {}
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
