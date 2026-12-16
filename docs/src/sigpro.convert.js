@@ -2,7 +2,9 @@
 
 function html2sigpro(h, mode = "tags") {
     const B = new Set(["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected", "truespeed"]);
-    const esc = v => v.replace(/"/g, '\\"');
+    // Escape backslashes first, then quotes: escaping only quotes lets a value
+    // ending in "\" swallow the closing quote of the generated string literal.
+    const esc = v => String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
     const bP = el => {
         let a = [...el.attributes].map(({ name: n, value: v }) =>

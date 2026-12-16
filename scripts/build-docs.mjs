@@ -33,8 +33,24 @@ const esc = s => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-const slugify = s => String(s).toLowerCase().trim()
-  .replace(/<[^>]+>/g, '')          // strip inline html
+// Strip HTML tags iteratively until stable: a single-pass tag regex can leave
+// reassembled fragments (e.g. "<scr" + "<script>" → "<script>") when input is
+// malformed or nested. Looping until no change guarantees full removal.
+const stripTags = (html, repl = '') => {
+  let prev, out = String(html);
+  do { prev = out; out = out.replace(/<[^>]*>/g, repl); } while (out !== prev);
+  return out;
+};
+
+// Remove <tag>…</tag> blocks iteratively until stable (same rationale as stripTags).
+const stripBlock = (html, tag, repl = '') => {
+  const re = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}[^>]*>`, 'gi');
+  let prev, out = String(html);
+  do { prev = out; out = out.replace(re, repl); } while (out !== prev);
+  return out;
+};
+
+const slugify = s => stripTags(String(s)).toLowerCase().trim()
   .replace(/&[a-z#0-9]+;/g, '')     // strip entities
   .replace(/[^\p{L}\p{N}]+/gu, '-') // non-alphanumeric → dash
   .replace(/^-+|-+$/g, '') || 'section';
@@ -141,11 +157,10 @@ for (const file of mdFiles) {
 
   // Title: first h1 in the rendered html, fallback to route.
   const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  const title = m ? m[1].replace(/<[^>]+>/g, '').trim() : route;
+  const title = m ? stripTags(m[1]).trim() : route;
 
-  // Search index entry: plain text with tags stripped.
-  const text = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ').trim();
+  // Search index entry: plain text with tags stripped (tags → space keeps words apart).
+  const text = stripTags(stripBlock(html, 'pre', ' '), ' ').replace(/\s+/g, ' ').trim();
   searchIndex.push({ path: route, title, headings: toc.map(t => t.text), text });
 
   // Page module consumed by the client shell via dynamic import(). Named by

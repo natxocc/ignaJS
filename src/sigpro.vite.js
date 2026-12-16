@@ -29,6 +29,25 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
       .map((file) => path.resolve(dir, file));
   };
 
+  // Replace [content] groups in a route path using linear scans instead of the
+  // regexes /\[\.\.\.([^\]]+)\]/g and /\[([^\]]+)\]/g: those backtrack
+  // quadratically on paths with many unclosed "[" (CodeQL js/polynomial-redos).
+  // Semantics mirror the old regexes exactly: a group only matches when it has
+  // at least one non-"]" character between the brackets.
+  const replaceGroups = (s, open, to) => {
+    let out = "", i = 0, from = 0; // i = consumed prefix; from = next search pos
+    while (from < s.length) {
+      const at = s.indexOf(open, from);
+      if (at === -1) break;
+      const end = s.indexOf("]", at + open.length);
+      if (end > at + open.length) {        // one or more chars inside → group
+        out += s.slice(i, at) + to(s.slice(at + open.length, end));
+        i = from = end + 1;
+      } else from = at + 1;                 // empty/unclosed: retry, consume nothing
+    }
+    return out + s.slice(i);
+  };
+
   const pathToUrl = (dir, filePath) => {
     const relative = path
       .relative(dir, filePath)
@@ -36,13 +55,10 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
       .replace(/\.(js|jsx|ts|tsx)$/, "")
       .replace(/\/index$/, "")
       .replace(/^index$/, "");
-    return (
-      ("/" + relative)
-        .replace(/\/+/g, "/")
-        .replace(/\[\.\.\.([^\]]+)\]/g, "*")
-        .replace(/\[([^\]]+)\]/g, ":$1")
-        .replace(/\/$/, "") || "/"
-    );
+    let url = ("/" + relative).replace(/\/+/g, "/");
+    url = replaceGroups(url, "[...", () => "*"); // [...rest] → *
+    url = replaceGroups(url, "[", c => ":" + c); // [param]  → :param
+    return url.replace(/\/$/, "") || "/";
   };
 
   const sortRoutes = (dir, files) =>
