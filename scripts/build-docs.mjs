@@ -129,6 +129,16 @@ for (const f of fs.readdirSync(outPages, { recursive: true })) {
   if (fs.statSync(p).isFile()) fs.rmSync(p);
 }
 
+function stripHtmlTagsStable(input) {
+  let prev;
+  let out = input;
+  do {
+    prev = out;
+    out = out.replace(/<[^>]+>/g, '');
+  } while (out !== prev);
+  return out;
+}
+
 for (const file of mdFiles) {
   const rel = path.relative(docsDir, file).replace(/\\/g, '/');
   const route = routeOf(rel);
@@ -141,7 +151,7 @@ for (const file of mdFiles) {
 
   // Title: first h1 in the rendered html, fallback to route.
   const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  const title = m ? m[1].replace(/<[^>]+>/g, '').trim() : route;
+  const title = m ? stripHtmlTagsStable(m[1]).trim() : route;
 
   // Search index entry: plain text with tags stripped.
   const text = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ')
