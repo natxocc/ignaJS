@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versión a publicar (ej: 1.2.20)'
+        description: 'Versión a publicar (ej: 2.1.0)'
         required: true
 
 jobs:
