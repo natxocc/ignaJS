@@ -39,6 +39,17 @@ SigPro replaces slow template parsing with high-efficiency function calls. While
 
 <p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · Under 4 KB</p>
 
+## SigProUI
+
+Need ready-made components? **SigProUI** is a self-styling component library built on SigPro: buttons, forms, dialogs, tables, charts and more, with zero CSS frameworks.
+
+```bash
+npm install sigproui
+```
+
+- [Documentation & demos](https://sigproui.natxocc.com/#/)
+- [Source code](https://github.com/natxocc/sigproui)
+
 ## VS Code Extension
 
 Syntax highlighting and snippets for `div()`, `span()`, `input()`, `h()` and the rest of the render functions, right inside JavaScript and TypeScript. No build step, no server — just a TextMate grammar injected into the JS/TS grammar. Published on **Open VSX**, the open registry for VS Code extensions.
