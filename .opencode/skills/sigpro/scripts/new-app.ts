@@ -2,8 +2,8 @@
 // new-app — scaffolds a SigPro + Bun SPA with a happy-dom test harness.
 //
 // Usage:
-//   bun new-app.mjs <name>                      → sigpro from npm (latest)
-//   bun new-app.mjs <name> --local /path/sigpro → sigpro linked to local source
+//   bun new-app.ts <name>                      → sigpro from npm (latest)
+//   bun new-app.ts <name> --local /path/sigpro → sigpro linked to local source
 //
 // Generates: package.json, index.html (importmap, zero-build dev), server.js
 // (Bun.serve static), src/app.js (reactive demo), test/ harness, README.

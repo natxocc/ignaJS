@@ -1,5 +1,5 @@
 /* ============================================================================
- * app.js — SigPro docs site client shell.
+ * app.ts — SigPro docs site client shell.
  * Dogfood: the entire UI (layout, sidebar, search, theme) is rendered by
  * SigPro itself — signals + h()/tag helpers + sigpro/router hash navigation.
  * Page content modules (./pages/**.js) are generated at build time by

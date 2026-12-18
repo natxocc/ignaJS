@@ -1,5 +1,5 @@
 // Reactivity core: signal / computed / effect / batch / watch / untrack / local / scope.
-import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
+import './helpers/dom.ts'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
   signal, computed, effect, batch, watch, untrack, local, effectScope, onError,

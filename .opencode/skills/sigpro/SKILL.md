@@ -113,7 +113,7 @@ mount(() => div({}, input({ bind: name }), p({}, () => `hello ${name()}`)), '#ap
 
 ## Scaffold & tests
 
-- New app: `bun .opencode/skills/sigpro/scripts/new-app.mjs <name> [--local /path/to/sigpro]` generates a verified SPA skeleton (zero-build dev server via importmap, `bun build` for prod, happy-dom harness) and runs install+test — exits non-zero if not green. Default dep is npm `latest`; use `--local` to develop against source.
+- New app: `bun .opencode/skills/sigpro/scripts/new-app.ts <name> [--local /path/to/sigpro]` generates a verified SPA skeleton (zero-build dev server via importmap, `bun build` for prod, happy-dom harness) and runs install+test — exits non-zero if not green. Default dep is npm `latest`; use `--local` to develop against source.
 - Test pattern (repo suite lives in `test/`, run with `bun test`): set up happy-dom globals **before** importing sigpro — the core captures `document` at module evaluation time (`test/helpers/dom.js` singleton). Use `exposeTags(globalThis)` in app code so tag helpers resolve as bare identifiers in tests too.
 - Characterized behaviors worth knowing: writes to a watched signal from inside `watch`'s cb apply but don't cascade synchronously (no loops); `<select bind>` initial value is lost unless a `value` prop is also passed; route components re-create on every navigation.
 

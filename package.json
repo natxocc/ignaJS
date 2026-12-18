@@ -54,7 +54,7 @@
     "build": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
-    "docs:build": "bun run build && node scripts/build-docs.mjs",
+    "docs:build": "bun run build && bun scripts/build-docs.ts",
     "docs": "bun run docs:build && bun x serve docs -l 4174",
     "tunnel": "bunx localtunnel --port 4174"
   },

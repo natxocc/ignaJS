@@ -1,6 +1,6 @@
 // DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
 // exposeTags.
-import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
+import './helpers/dom.ts'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
   signal, effect, h, mount, unmount, onError,

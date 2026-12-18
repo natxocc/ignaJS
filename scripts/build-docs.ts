@@ -1,9 +1,9 @@
 /* ============================================================================
- * build-docs.mjs — static documentation site generator (dev-only pipeline)
+ * build-docs.ts — static documentation site generator (dev-only pipeline)
  * Reads markdown from docs/, renders it with marked + highlight.js at build
  * time, and writes the final static SPA into docs/ itself:
  *   index.html · app.js · style.css · manifest.js · search-index.js · pages/**
- * The client shell (site/app.js, site/style.css) is written in SigPro — the
+ * The client shell (site/app.ts, site/style.css) is written in SigPro — the
  * docs site dogfoods the library it documents. Run: bun run docs:build
  * ========================================================================== */
 
@@ -230,8 +230,11 @@ for (const f of fs.readdirSync(distDir)) {
   if (f.endsWith('.js')) fs.copyFileSync(path.join(distDir, f), path.join(libOut, f));
 }
 
-// Client shell assets.
-fs.copyFileSync(path.join(siteDir, 'app.js'), path.join(docsDir, 'app.js'));
+// Client shell assets (site/app.ts is transpiled; imports stay untouched so
+// the browser importmap resolves sigpro and generated docs modules).
+const transpiler = new Bun.Transpiler({ loader: 'ts' });
+const appSource = fs.readFileSync(path.join(siteDir, 'app.ts'), 'utf8');
+fs.writeFileSync(path.join(docsDir, 'app.js'), transpiler.transformSync(appSource));
 fs.copyFileSync(path.join(siteDir, 'style.css'), path.join(docsDir, 'style.css'));
 fs.copyFileSync(path.join(siteDir, 'demo.css'), path.join(docsDir, 'demo.css'));
 
