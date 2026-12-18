@@ -4,8 +4,8 @@ import './helpers/dom.js'; // must precede sigpro import (DOC captured at evalua
 import { describe, test, expect } from 'bun:test';
 import {
   signal, effect, h, mount, unmount, onError,
-} from '../src/sigpro.js';
-import { exposeTags } from '../src/sigpro.tags.js';
+} from '../src/sigpro.ts';
+import { exposeTags } from '../src/sigpro.tags.ts';
 
 const win = globalThis.window;
 const doc = globalThis.document;

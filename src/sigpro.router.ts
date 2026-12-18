@@ -1,0 +1,178 @@
+/* ============================================================================
+ * sigpro.router.ts — hash/history router (entry 'sigpro/router')
+ * Exports: router(), currentPath, routerParams, setRouterMode.
+ * ========================================================================== */
+
+import { signal, effect } from './sigpro.js';
+import type { Signal } from './sigpro.js';
+
+/** A route entry: path pattern and the component/node rendered for it. */
+export interface RouteDefinition {
+  /**
+   * Path pattern: `/`, `/user/:id`, or `*` (fallback). Matching is by segment
+   * count; `:name` segments capture (URI-decoded) into route params. Query and
+   * hash are stripped before matching — read them from `currentPath()` in
+   * history mode.
+   */
+  path: string;
+  /** Component receiving the params object, or a ready-made node. */
+  component: ((params: Record<string, string>) => Node | Node[] | null) | Node;
+}
+
+/**
+ * The router factory. Calling it returns the hook element to mount into the
+ * DOM (e.g. `mount(router(routes), '#app')` or as an `h()` tag). Navigation
+ * helpers live on the factory itself: `router.to()`, `router.back()`,
+ * `router.path()`.
+ */
+export interface RouterStatic {
+  (routes: RouteDefinition[]): HTMLElement;
+  /** Navigate to a path. History mode uses pushState + manual signal update; hash mode sets location.hash. */
+  to(path: string): void;
+  /** Go back in browser history. */
+  back(): void;
+  /** Current path as a plain read of the `currentPath` signal. */
+  path(): string;
+}
+
+type AugNode = Node & {
+  _stopScope?: (() => void) | null;
+  _cln?: Array<() => void> | null;
+};
+
+// ============================================================================
+// Navigation mode — hash by default; history uses pushState (no '#').
+// Only one nav listener is active at a time; setRouterMode swaps modes without
+// accumulating listeners and re-syncs currentPath.
+// ============================================================================
+
+let mode: 'hash' | 'history' = 'hash';
+let navListener: { type: string; fn: EventListener } | undefined;
+
+function readPath(): string {
+  if (typeof window === 'undefined') return '/';
+  return mode === 'hash' ? (location.hash.slice(1) || '/') : location.pathname + location.search;
+}
+
+function onNavigate(): void { currentPath(readPath()); }
+
+function attachNav(): void {
+  const type = mode === 'hash' ? 'hashchange' : 'popstate';
+  navListener = { type, fn: onNavigate };
+  addEventListener(type, navListener.fn);
+}
+
+/** Switches between `'hash'` (default, `#/...`) and `'history'` (clean URLs). Anything else is a no-op. Only one navigation listener is ever active. */
+export function setRouterMode(next: 'hash' | 'history'): void {
+  if ((next !== 'history' && next !== 'hash') || next === mode) return;
+  mode = next;
+  if (navListener) removeEventListener(navListener.type, navListener.fn);
+  attachNav();
+  currentPath(readPath());
+}
+
+/** Current path signal. Hash mode: without leading `#`. History mode: pathname + search. */
+export const currentPath: Signal<string> = signal(readPath());
+/** Params of the matched route (`:name` segments), replaced on every navigation. */
+export const routerParams: Signal<Record<string, string>> = signal({});
+
+if (typeof window !== 'undefined') attachNav();
+
+// ============================================================================
+// HMR support — the Vite plugin re-registers page components here on edit.
+// ============================================================================
+
+const hot = (import.meta as any).hot;
+let hmrTick: Signal<number> | undefined, hmrRegistry: Map<string, any> | undefined;
+
+if (hot) {
+  hmrTick = signal(0);
+  hmrRegistry = new Map();
+
+  (window as any).__sigpro_hmr_page__ = (url: string, component: any) => {
+    hmrRegistry!.set(url, component);
+    hmrTick!(hmrTick!() + 1);
+  };
+}
+
+// ============================================================================
+// Route matching — routes are sorted so '*' always lands last and acts as the
+// fallback for unmatched paths. Unknown paths render nothing unless an explicit
+// catch-all exists. ':name' segments become URL-decoded params.
+// ============================================================================
+
+export const router = ((routes: RouteDefinition[]) => {
+  const rank = (r: RouteDefinition) => r.path === '*' ? Infinity : r.path.split('/').filter(p => p[0] === ':').length;
+  const sorted = [...routes].sort((a, b) => (rank(a) - rank(b)) || 0);
+
+  const hook = document.createElement('div') as HTMLElement & AugNode;
+  hook.classList.add('router-hook');
+  let scopeStop: (() => void) | undefined, lastPath: string | undefined, lastComponent: any;
+
+  const clearHook = () => {
+    const stack: any[] = [...hook.childNodes];
+    while (stack.length) {
+      const n = stack.pop();
+      if (n._stopScope) { n._stopScope(); n._stopScope = null; }
+      if (n._cln) { for (const f of n._cln) f(); n._cln = null; }
+      stack.push(...n.childNodes);
+    }
+    hook.replaceChildren();
+  };
+
+  const effectStop = effect(() => {
+    if (hot) hmrTick!();
+
+    const hash = currentPath().split(/[?#]/)[0];
+    const p2 = hash.split('/').filter(Boolean);
+
+    let route = sorted.find(r =>
+      r.path.split('/').filter(Boolean).length === p2.length &&
+      r.path.split('/').filter(Boolean).every((p, i) => p[0] === ':' || p === p2[i])
+    );
+    if (!route && sorted[sorted.length - 1]?.path === '*') route = sorted[sorted.length - 1];
+
+    const params: Record<string, string> = {};
+    if (route) {
+      route.path.split('/').filter(Boolean).forEach((p, i) => {
+        if (p[0] === ':') {
+          try { params[p.slice(1)] = decodeURIComponent(p2[i]); }
+          catch { params[p.slice(1)] = p2[i]; }
+        }
+      });
+    }
+
+    const component: any = route ? ((hot && hmrRegistry!.get(route.path)) || route.component) : null;
+
+    if (hash === lastPath && component === lastComponent) return;
+    lastPath = hash; lastComponent = component;
+
+    if (scopeStop) { scopeStop(); scopeStop = undefined; }
+    clearHook();
+    routerParams(params);
+
+    scopeStop = effect(() => {
+      const node: any = typeof component === 'function' ? component(params) : component;
+      hook.replaceChildren(...(node == null ? [] : Array.isArray(node) ? node : [node]));
+    });
+  });
+
+  hook._stopScope = () => {
+    if (scopeStop) { scopeStop(); scopeStop = undefined; }
+    effectStop();
+  };
+  return hook;
+}) as unknown as RouterStatic;
+
+// ============================================================================
+// Navigation API — router.to/back/path. In history mode pushState fires no
+// event, so currentPath is updated manually; hash mode relies on hashchange.
+// ============================================================================
+
+router.to = (path: string) => {
+  const p = '/' + path.replace(/^\//, '');
+  if (mode === 'history') { history.pushState({}, '', p); currentPath(readPath()); }
+  else location.hash = '#' + p;
+};
+router.back = () => history.back();
+router.path = () => currentPath();

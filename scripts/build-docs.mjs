@@ -21,7 +21,7 @@ hljs.registerLanguage('svelte', xml);
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const docsDir = path.join(root, 'docs');
-const srcDir = path.join(root, 'src');
+const distDir = path.join(root, 'dist');
 const siteDir = path.join(root, 'site');
 const outPages = path.join(docsDir, 'pages');
 
@@ -222,12 +222,12 @@ write('search-index.js', [
   '',
 ].join('\n'));
 
-// Library sources for the importmap → docs/lib/ (generated; docs/src/ keeps
+// Compiled library for the importmap → docs/lib/ (generated; docs/src/ keeps
 // only the hand-written legacy converters, which stay tracked in git).
 const libOut = path.join(docsDir, 'lib');
 fs.mkdirSync(libOut, { recursive: true });
-for (const f of fs.readdirSync(srcDir)) {
-  if (f.endsWith('.js')) fs.copyFileSync(path.join(srcDir, f), path.join(libOut, f));
+for (const f of fs.readdirSync(distDir)) {
+  if (f.endsWith('.js')) fs.copyFileSync(path.join(distDir, f), path.join(libOut, f));
 }
 
 // Client shell assets.

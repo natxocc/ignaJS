@@ -8,36 +8,33 @@
     "email": "sigpro@natxocc.com",
     "url": "https://sigpro.natxocc.com"
   },
-  "main": "./src/sigpro.js",
-  "module": "./src/sigpro.js",
-  "types": "./sigpro.d.ts",
+  "main": "./dist/sigpro.js",
+  "module": "./dist/sigpro.js",
+  "types": "./dist/sigpro.d.ts",
   "exports": {
     ".": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.js",
-      "default": "./src/sigpro.js"
+      "types": "./dist/sigpro.d.ts",
+      "import": "./dist/sigpro.js",
+      "default": "./dist/sigpro.js"
     },
     "./router": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.router.js",
-      "default": "./src/sigpro.router.js"
+      "types": "./dist/sigpro.router.d.ts",
+      "import": "./dist/sigpro.router.js",
+      "default": "./dist/sigpro.router.js"
     },
     "./tags": {
-      "types": "./sigpro.tags.d.ts",
-      "import": "./src/sigpro.tags.js",
-      "default": "./src/sigpro.tags.js"
+      "types": "./dist/sigpro.tags.d.ts",
+      "import": "./dist/sigpro.tags.js",
+      "default": "./dist/sigpro.tags.js"
     },
     "./vite": {
-      "types": "./sigpro.d.ts",
-      "import": "./src/sigpro.vite.js",
-      "default": "./src/sigpro.vite.js"
+      "types": "./dist/sigpro.vite.d.ts",
+      "import": "./dist/sigpro.vite.js",
+      "default": "./dist/sigpro.vite.js"
     }
   },
   "files": [
-    "src/",
-    "sigpro.d.ts",
-    "sigpro.tags.d.ts",
-    "sigpro.virtual.d.ts"
+    "dist/"
   ],
   "homepage": "https://sigpro.natxocc.com/#/",
   "sideEffects": false,
@@ -54,7 +51,10 @@
   },
   "scripts": {
     "test": "bun test",
-    "docs:build": "node scripts/build-docs.mjs",
+    "build": "bun run scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run build",
+    "docs:build": "bun run build && node scripts/build-docs.mjs",
     "docs": "bun run docs:build && bun x serve docs -l 4174",
     "tunnel": "bunx localtunnel --port 4174"
   },
@@ -74,8 +74,10 @@
     "sigpro"
   ],
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
     "highlight.js": "^11.12.0",
-    "marked": "^18.4.1"
+    "marked": "^18.4.1",
+    "typescript": "^5.9.3"
   }
 }

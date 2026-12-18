@@ -1,5 +1,5 @@
 /* ============================================================================
- * sigpro.vite.js — file-based routing Vite plugin (entry 'sigpro/vite')
+ * sigpro.vite.ts — file-based routing Vite plugin (entry 'sigpro/vite')
  * Exports: sigproRouter(). Generates the virtual module 'virtual:sigpro-routes'
  * from a pages directory ([param].js → :param, [...rest].js → *, files starting
  * with '_' and *.store.* excluded) and wires HMR for page edits.
@@ -8,7 +8,16 @@
 import fs from "fs";
 import path from "path";
 
-export function sigproRouter({ pagesDir = "src/pages" } = {}) {
+/**
+ * File-based routes Vite plugin (returns a Vite plugin object). Scans
+ * `pagesDir` (default `src/pages`) for .js/.jsx/.ts/.tsx files, skipping names
+ * starting with `_` and any file containing `.store.`. Generates the virtual
+ * module `virtual:sigpro-routes` exporting `routes`; `[param].js` becomes
+ * `:param`, `[...rest].js` becomes `*`, and a catch-all 404 route is appended.
+ * Page files also get HMR wiring (full-reload on add/unlink, hot-swap of the
+ * active page in dev).
+ */
+export function sigproRouter({ pagesDir = "src/pages" }: { pagesDir?: string } = {}): any {
   const virtualModuleId = "virtual:sigpro-routes";
   const resolvedVirtualModuleId = "\0" + virtualModuleId;
 
@@ -16,15 +25,15 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
   const pagesRoot = path.resolve(root, pagesDir);
   const pagesRootPosix = pagesRoot.split(path.sep).join("/");
 
-  const isPage = (f) =>
-    /\.(js|jsx|ts|tsx)$/.test(f) && 
+  const isPage = (f: string) =>
+    /\.(js|jsx|ts|tsx)$/.test(f) &&
     !path.basename(f).startsWith("_") &&
     !f.includes(".store.");
 
-  const getFiles = (dir) => {
+  const getFiles = (dir: string): string[] => {
     if (!fs.existsSync(dir)) return [];
-    return fs
-      .readdirSync(dir, { recursive: true })
+    return (fs
+      .readdirSync(dir, { recursive: true }) as string[])
       .filter(isPage)
       .map((file) => path.resolve(dir, file));
   };
@@ -34,7 +43,7 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
   // quadratically on paths with many unclosed "[" (CodeQL js/polynomial-redos).
   // Semantics mirror the old regexes exactly: a group only matches when it has
   // at least one non-"]" character between the brackets.
-  const replaceGroups = (s, open, to) => {
+  const replaceGroups = (s: string, open: string, to: (inner: string) => string) => {
     let out = "", i = 0, from = 0; // i = consumed prefix; from = next search pos
     while (from < s.length) {
       const at = s.indexOf(open, from);
@@ -48,7 +57,7 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
     return out + s.slice(i);
   };
 
-  const pathToUrl = (dir, filePath) => {
+  const pathToUrl = (dir: string, filePath: string): string => {
     const relative = path
       .relative(dir, filePath)
       .replace(/\\/g, "/")
@@ -61,7 +70,7 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
     return url.replace(/\/$/, "") || "/";
   };
 
-  const sortRoutes = (dir, files) =>
+  const sortRoutes = (dir: string, files: string[]) =>
     files.slice().sort((a, b) => {
       const ua = pathToUrl(dir, a), ub = pathToUrl(dir, b);
       const wa = ua.includes(":") || ua.includes("*");
@@ -92,14 +101,14 @@ export function sigproRouter({ pagesDir = "src/pages" } = {}) {
 
   return {
     name: "sigpro-router",
-    resolveId(id) {
+    resolveId(id: string) {
       if (id === virtualModuleId) return resolvedVirtualModuleId;
     },
-    load(id) {
+    load(id: string) {
       if (id !== resolvedVirtualModuleId) return;
       return generateModule();
     },
-    transform(code, id) {
+    transform(code: string, id: string) {
       const clean = id.split("?")[0];
       const cleanPosix = clean.split(path.sep).join("/");
 
@@ -122,8 +131,8 @@ if (import.meta.hot) {
 `;
       return { code: code + hmr, map: null };
     },
-    configureServer(server) {
-      const onChange = (file) => {
+    configureServer(server: any) {
+      const onChange = (file: string) => {
         const posix = file.split(path.sep).join("/");
         if (!posix.startsWith(pagesRootPosix + "/")) return;
         if (!isPage(posix)) return;

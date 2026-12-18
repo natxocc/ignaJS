@@ -1,7 +1,7 @@
 // Submodule: sigpro/router (hash + history modes).
 import './helpers/dom.js'; // must precede sigpro import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
-import { router, currentPath, routerParams, setRouterMode } from '../src/sigpro.router.js';
+import { router, currentPath, routerParams, setRouterMode } from '../src/sigpro.router.ts';
 
 const doc = globalThis.document;
 

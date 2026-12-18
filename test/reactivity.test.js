@@ -3,7 +3,7 @@ import './helpers/dom.js'; // must precede sigpro import (DOC captured at evalua
 import { describe, test, expect } from 'bun:test';
 import {
   signal, computed, effect, batch, watch, untrack, local, effectScope, onError,
-} from '../src/sigpro.js';
+} from '../src/sigpro.ts';
 
 describe('signal', () => {
   test('reads and writes; effects re-run synchronously on change', () => {

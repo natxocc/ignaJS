@@ -36,6 +36,8 @@ jobs:
         run: |
           cd source
           bun install
+          bun run typecheck
+          bun test
           echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
           npm publish --access public
         env:
