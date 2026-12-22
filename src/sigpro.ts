@@ -335,6 +335,11 @@ export function effectScope(fn: () => void): () => void {
   activeSub = e;
   if (prevSub !== undefined) { link(e, prevSub, 0); prevSub.flags |= HasChildEffect; }
   try { fn(); }
+  catch (err) {
+    activeSub = prevSub;
+    effectScopeOper.call(e);
+    throw err;
+  }
   finally { activeSub = prevSub; }
   return effectScopeOper.bind(e) as unknown as () => void;
 }

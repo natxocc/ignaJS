@@ -221,4 +221,16 @@ describe('effectScope', () => {
     s(2);
     expect(runs).toBe(2); // stopped
   });
+
+  test('throwing inside disposes child effects and rethrows', () => {
+    const s = signal(0);
+    let runs = 0;
+    expect(() => effectScope(() => {
+      effect(() => { s(); runs++; });
+      throw new Error('scope-boom');
+    })).toThrow('scope-boom');
+    expect(runs).toBe(1);
+    s(1);
+    expect(runs).toBe(1); // child effect disposed despite the throw
+  });
 });
