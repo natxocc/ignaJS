@@ -214,7 +214,7 @@ npm install sigpro
 
 ## What SigPro Is Not
 
-SigPro is **not** a framework with a custom compiler, virtual DOM, or JSX transform. It is:
+SigPro has **not** a custom compiler, no virtual DOM and no JSX transform — but its h() is shaped exactly like a JSX createElement, so JSX works if you bring your own transform. It is:
 
 - **Vanilla JS** with a reactive core.
 - **Explicit**: `signal()`, `computed()`, `effect()` — no overloaded operators, no magic argument-type dispatch.
