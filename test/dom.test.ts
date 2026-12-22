@@ -51,6 +51,34 @@ describe('h() basics', () => {
     expect(el.style.getPropertyValue('--x')).toBe('1');
   });
 
+  test('reactive style switches cleanly between string and object', () => {
+    const mode = signal(true);
+    const el = h('div', {
+      style: () => mode() ? 'color: red; background: green' : { color: 'blue' },
+    });
+    expect(el.style.color).toBe('red');
+    expect(el.style.backgroundColor).toBe('green');
+
+    mode(false);
+    expect(el.style.color).toBe('blue');
+    expect(el.style.backgroundColor).toBe('');
+    expect(el.getAttribute('style')).not.toContain('background');
+
+    mode(true);
+    expect(el.style.color).toBe('red');
+    expect(el.style.backgroundColor).toBe('green');
+  });
+
+  test('style object diff handles removed keys even with a reused object', () => {
+    const styles = { color: 'red', backgroundColor: 'green' } as Record<string, string>;
+    const tick = signal(0);
+    const el = h('div', { style: () => { tick(); return styles; } });
+    delete styles.backgroundColor;
+    tick(1);
+    expect(el.style.color).toBe('red');
+    expect(el.style.backgroundColor).toBe('');
+  });
+
   test('SVG tags get the SVG namespace', () => {
     const el = h('circle', { cx: 1 });
     expect(el.tagName.toLowerCase()).toBe('circle');
@@ -191,6 +219,32 @@ describe('mount / unmount lifecycle', () => {
     expect(el.parentNode).toBe(null);
   });
 
+  test('unmount stops effects from reactive props, bind and select value', () => {
+    const s = signal('a');
+    let runs = 0;
+    const el = h('div', { title: () => { s(); runs++; return s(); } });
+    expect(runs).toBe(1);
+    unmount(el);
+    s('b');
+    expect(runs).toBe(1); // reactive prop effect cleaned up
+
+    const bound = signal('x');
+    const input = h('input', { bind: bound });
+    unmount(input);
+    bound('y');
+    expect(input.value).toBe('x'); // bind effect cleaned up
+
+    const choice = signal('a');
+    const select = h('select', { value: () => choice() }, [
+      h('option', { value: 'a' }, 'A'),
+      h('option', { value: 'b' }, 'B'),
+    ]);
+    expect(select.value).toBe('a');
+    unmount(select);
+    choice('b');
+    expect(select.value).toBe('a'); // deferred select value effect cleaned up
+  });
+
   test('component errors are reported and render an error comment', () => {
     const seen = [];
     onError((err, where) => seen.push(err.message));
@@ -198,6 +252,27 @@ describe('mount / unmount lifecycle', () => {
     expect(seen).toEqual(['render-boom']);
     expect(el.nodeType).toBe(8); // comment placeholder
     onError(undefined); // restore default console.error behaviour
+  });
+
+  test('component errors dispose effects created before throwing', () => {
+    const seen = [];
+    onError((err, where) => seen.push(err.message));
+    const s = signal(0);
+    let runs = 0, cleanups = 0;
+    const Broken = () => {
+      effect(() => { s(); runs++; return () => { cleanups++; }; });
+      throw new Error('broken-component');
+    };
+    const el = h(Broken);
+    expect(seen).toEqual(['broken-component']);
+    expect(el.nodeType).toBe(8);
+    expect(runs).toBe(1);
+    expect(cleanups).toBe(1); // scope disposed on failure
+
+    s(1);
+    expect(runs).toBe(1); // effect no longer subscribed
+    expect(cleanups).toBe(1);
+    onError(undefined);
   });
 });
 

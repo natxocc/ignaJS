@@ -187,6 +187,24 @@ describe('local', () => {
     s(7);
     expect(last).toBe(7);
   });
+
+  test('writing inside an effect does not track the local signal or clobber values', () => {
+    const key = `test-local-effect-${Date.now()}`;
+    const s = local(key, 0);
+    const source = signal(1);
+    let runs = 0;
+    effect(() => { runs++; s(source()); });
+    expect(s()).toBe(1);
+    expect(runs).toBe(1);
+
+    s(99);
+    expect(s()).toBe(99);
+    expect(runs).toBe(1); // writing local does not re-run the effect
+
+    source(2);
+    expect(s()).toBe(2);
+    expect(runs).toBe(2);
+  });
 });
 
 describe('effectScope', () => {

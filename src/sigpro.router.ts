@@ -102,13 +102,19 @@ if (hot) {
 // ============================================================================
 
 export const router = ((routes: RouteDefinition[]) => {
-  // Precompute segments/params/rank once per route so navigation only compares arrays.
+  // Precompute segments/params/wildcard once per route so navigation only compares arrays.
   const compiled = [...routes].map(route => {
     const segments = route.path.split('/').filter(Boolean);
     const params: Array<{ index: number; name: string }> = [];
     segments.forEach((p, i) => { if (p[0] === ':') params.push({ index: i, name: p.slice(1) }); });
-    return { route, segments, params, rank: route.path === '*' ? Infinity : params.length };
-  }).sort((a, b) => (a.rank - b.rank) || 0);
+    const star = segments[segments.length - 1] === '*' ? segments.length - 1 : -1;
+    return { route, segments, params, star };
+  }).sort((a, b) => {
+    const aw = a.star !== -1, bw = b.star !== -1;
+    if (aw !== bw) return aw ? 1 : -1;
+    if (aw && a.star !== b.star) return b.star - a.star;
+    return a.params.length - b.params.length;
+  });
 
   const hook = document.createElement('div') as HTMLElement & AugNode;
   hook.classList.add('router-hook');
@@ -131,11 +137,15 @@ export const router = ((routes: RouteDefinition[]) => {
     const hash = currentPath().split(/[?#]/)[0];
     const p2 = hash.split('/').filter(Boolean);
 
-    let matched = compiled.find(r =>
-      r.segments.length === p2.length &&
-      r.segments.every((p, i) => p[0] === ':' || p === p2[i])
-    );
-    if (!matched && compiled[compiled.length - 1]?.route.path === '*') matched = compiled[compiled.length - 1];
+    let matched = compiled.find(r => {
+      const prefix = r.star === -1 ? r.segments.length : r.star;
+      if (r.star === -1 ? p2.length !== prefix : p2.length < prefix) return false;
+      for (let i = 0; i < prefix; i++) {
+        const p = r.segments[i];
+        if (p[0] !== ':' && p !== p2[i]) return false;
+      }
+      return true;
+    });
 
     const params: Record<string, string> = {};
     if (matched) {

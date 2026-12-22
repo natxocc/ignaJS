@@ -568,9 +568,9 @@ export function local<T>(key: string, initial: T): Signal<T> {
   return ((...args: any[]) => {
     if (!args.length) return s();
     const next = args[0];
-    if (!Object.is(s(), next)) s(next);
+    if (!Object.is(untrack(s), next)) s(next);
     try {
-      const json = JSON.stringify(s());
+      const json = JSON.stringify(untrack(s));
       if (json !== last && store) { store.setItem(key, json as string); last = json; }
     } catch {}
   }) as Signal<T>;
@@ -652,17 +652,19 @@ function setAttr(el: AugElement, key: string, res: any, isSVG: boolean): void {
   if (key === 'style') {
     const prev = el._lastStyle;
     if (typeof res === 'string') {
-      if (prev !== undefined) {
-        el.removeAttribute('style');
-        el._lastStyle = undefined;
-      }
+      if (prev !== undefined) el.removeAttribute('style');
       el.setAttribute('style', res);
+      el._lastStyle = res;
       return;
     }
     if (typeof res === 'object') {
-      if (prev) for (const p in prev) if (!(p in res)) {
-        if (p.startsWith('--')) el.style.removeProperty(p);
-        else (el.style as any)[p] = '';
+      if (prev !== undefined && typeof prev !== 'object') {
+        el.removeAttribute('style');
+      } else if (prev) {
+        for (const p in prev) if (!(p in res)) {
+          if (p.startsWith('--')) el.style.removeProperty(p);
+          else (el.style as any)[p] = '';
+        }
       }
       for (const p in res) {
         const v = res[p];
@@ -673,7 +675,7 @@ function setAttr(el: AugElement, key: string, res: any, isSVG: boolean): void {
           (el.style as any)[p] = v == null || v === false ? '' : String(v);
         }
       }
-      el._lastStyle = res;
+      el._lastStyle = { ...res };
       return;
     }
   }
@@ -713,15 +715,20 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
   if (typeof Node !== 'undefined' && tag instanceof Node) return tag;
 
   if (typeof tag === 'function') {
-    let element: any;
+    let element: any, failed = false;
     const stop = effectScope(() => {
       try {
         element = tag(props, children);
       } catch (err) {
+        failed = true;
         reportError(err, tag);
         element = DOC.createComment('error');
       }
     });
+    if (failed) {
+      stop();
+      return element;
+    }
     const mark = (n: any): void => {
       if (n instanceof Node) (n as AugNode)._stopScope = stop;
       else if (Array.isArray(n)) n.forEach(mark);
@@ -748,6 +755,9 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
   const el: AugElement = isSVG ? DOC.createElementNS(SVG_NS, tag) : DOC.createElement(tag) as AugElement;
 
   let deferredSelectValue: any;
+  const keepCleanup = (stop: () => void): void => {
+    (el._cln || (el._cln = [])).push(stop);
+  };
 
   for (const key of Object.keys(props || {})) {
     const val = props[key];
@@ -767,10 +777,10 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
       const eventType = (isCheck || isRadio || isSelect) ? 'change' : 'input';
       const handler = (e: any) => s(e.target[isCheck ? 'checked' : 'value']);
       if (isRadio) {
-        effect(() => setAttr(el, 'checked', s() === el.value, isSVG));
+        keepCleanup(effect(() => setAttr(el, 'checked', s() === el.value, isSVG)));
       } else {
         const attr = isCheck ? 'checked' : 'value';
-        effect(() => setAttr(el, attr, s(), isSVG));
+        keepCleanup(effect(() => setAttr(el, attr, s(), isSVG)));
       }
       el.addEventListener(eventType, handler);
       (el._cln || (el._cln = [])).push(() => el.removeEventListener(eventType, handler));
@@ -787,7 +797,7 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
       el.addEventListener(ev, val);
       (el._cln || (el._cln = [])).push(() => el.removeEventListener(ev, val));
     } else if (typeof val === 'function') {
-      effect(() => setAttr(el, key, val(), isSVG));
+      keepCleanup(effect(() => setAttr(el, key, val(), isSVG)));
     } else {
       setAttr(el, key, val, isSVG);
     }
@@ -830,7 +840,7 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
 
   if (deferredSelectValue !== undefined) {
     if (typeof deferredSelectValue === 'function') {
-      effect(() => setAttr(el, 'value', deferredSelectValue(), isSVG));
+      keepCleanup(effect(() => setAttr(el, 'value', deferredSelectValue(), isSVG)));
     } else {
       setAttr(el, 'value', deferredSelectValue, isSVG);
     }
