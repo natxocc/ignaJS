@@ -10,6 +10,10 @@ Blazing fast, zero-overhead, vanilla JS renderer with atomic reactivity.
 
 ---
 
+![sigpro](./sigpro.png)
+
+---
+
 ## Why SigPro?
 
 After years of building within closed ecosystems like **React, Vue, or Svelte**—spending countless hours mastering their internal rules and extra development time on abstractions—we must face an inevitable truth: all those complex "wrappers" must ultimately be translated back into Pure JavaScript for the browser to understand.
