@@ -54,6 +54,16 @@ describe('router (hash mode default)', () => {
     expect(creations).toBe(3); // fresh instance every navigation — hoist shared state
   });
 
+  test('duplicate patterns: first registration wins (stable rank order)', () => {
+    const hook = router([
+      { path: '/dup/:id', component: p => 'first:' + p.id },
+      { path: '/dup/:id', component: p => 'second:' + p.id },
+    ]);
+    doc.body.appendChild(hook);
+    currentPath('/dup/7');
+    expect(hook.textContent).toBe('first:7');
+  });
+
   test('history mode: router.to uses pushState and updates currentPath', () => {
     setRouterMode('history');
     const hook = router([{ path: '/about', component: () => 'about' }]);

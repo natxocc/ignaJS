@@ -102,8 +102,13 @@ if (hot) {
 // ============================================================================
 
 export const router = ((routes: RouteDefinition[]) => {
-  const rank = (r: RouteDefinition) => r.path === '*' ? Infinity : r.path.split('/').filter(p => p[0] === ':').length;
-  const sorted = [...routes].sort((a, b) => (rank(a) - rank(b)) || 0);
+  // Precompute segments/params/rank once per route so navigation only compares arrays.
+  const compiled = [...routes].map(route => {
+    const segments = route.path.split('/').filter(Boolean);
+    const params: Array<{ index: number; name: string }> = [];
+    segments.forEach((p, i) => { if (p[0] === ':') params.push({ index: i, name: p.slice(1) }); });
+    return { route, segments, params, rank: route.path === '*' ? Infinity : params.length };
+  }).sort((a, b) => (a.rank - b.rank) || 0);
 
   const hook = document.createElement('div') as HTMLElement & AugNode;
   hook.classList.add('router-hook');
@@ -126,23 +131,21 @@ export const router = ((routes: RouteDefinition[]) => {
     const hash = currentPath().split(/[?#]/)[0];
     const p2 = hash.split('/').filter(Boolean);
 
-    let route = sorted.find(r =>
-      r.path.split('/').filter(Boolean).length === p2.length &&
-      r.path.split('/').filter(Boolean).every((p, i) => p[0] === ':' || p === p2[i])
+    let matched = compiled.find(r =>
+      r.segments.length === p2.length &&
+      r.segments.every((p, i) => p[0] === ':' || p === p2[i])
     );
-    if (!route && sorted[sorted.length - 1]?.path === '*') route = sorted[sorted.length - 1];
+    if (!matched && compiled[compiled.length - 1]?.route.path === '*') matched = compiled[compiled.length - 1];
 
     const params: Record<string, string> = {};
-    if (route) {
-      route.path.split('/').filter(Boolean).forEach((p, i) => {
-        if (p[0] === ':') {
-          try { params[p.slice(1)] = decodeURIComponent(p2[i]); }
-          catch { params[p.slice(1)] = p2[i]; }
-        }
-      });
+    if (matched) {
+      for (const q of matched.params) {
+        try { params[q.name] = decodeURIComponent(p2[q.index]); }
+        catch { params[q.name] = p2[q.index]; }
+      }
     }
 
-    const component: any = route ? ((hot && hmrRegistry!.get(route.path)) || route.component) : null;
+    const component: any = matched ? ((hot && hmrRegistry!.get(matched.route.path)) || matched.route.component) : null;
 
     if (hash === lastPath && component === lastComponent) return;
     lastPath = hash; lastComponent = component;
