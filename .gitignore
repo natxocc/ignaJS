@@ -45,12 +45,5 @@ Thumbs.db
 .stylelintcache
 .dyad/
 
-# Generated docs site artifacts (bun run docs:build) — source .md files are tracked
-docs/index.html
-docs/app.js
-docs/style.css
-docs/demo.css
-docs/manifest.js
-docs/search-index.js
-docs/pages/
-docs/lib/
+# Generated docs site (bun run build:docs) — docs/ keeps only tracked sources
+docs-site/

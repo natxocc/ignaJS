@@ -1,10 +1,11 @@
 /* ============================================================================
  * build-docs.ts — static documentation site generator (dev-only pipeline)
  * Reads markdown from docs/, renders it with marked + highlight.js at build
- * time, and writes the final static SPA into docs/ itself:
- *   index.html · app.js · style.css · manifest.js · search-index.js · pages/**
+ * time, and writes the final static SPA into docs-site/ — a self-contained,
+ * gitignored folder ready to copy into any nginx location:
+ *   index.html · app.js · style.css · demo.css · manifest.js · search-index.js · pages/** · lib/**
  * The client shell (site/app.ts, site/style.css) is written in SigPro — the
- * docs site dogfoods the library it documents. Run: bun run docs:build
+ * docs site dogfoods the library it documents. Run: bun run build:docs
  * ========================================================================== */
 
 import fs from 'node:fs';
@@ -23,7 +24,13 @@ const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const docsDir = path.join(root, 'docs');
 const distDir = path.join(root, 'dist');
 const siteDir = path.join(root, 'site');
-const outPages = path.join(docsDir, 'pages');
+const outDir = path.join(root, 'docs-site');
+const outPages = path.join(outDir, 'pages');
+
+// Fresh output folder on every build: generated artifacts never mix with the
+// tracked markdown sources in docs/ (same pattern as sigproui).
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(outDir, { recursive: true });
 
 // ============================================================================
 // Helpers — escaping, slugs, plain-text extraction from marked tokens
@@ -201,7 +208,7 @@ for (const line of sidebar.split(/\r?\n/)) {
 // ============================================================================
 
 const write = (rel, content) => {
-  const p = path.join(docsDir, rel);
+  const p = path.join(outDir, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, content);
 };
@@ -222,21 +229,29 @@ write('search-index.js', [
   '',
 ].join('\n'));
 
-// Compiled library for the importmap → docs/lib/ (generated; docs/src/ keeps
-// only the hand-written legacy converters, which stay tracked in git).
-const libOut = path.join(docsDir, 'lib');
+// Compiled library for the importmap → docs-site/lib/.
+const libOut = path.join(outDir, 'lib');
 fs.mkdirSync(libOut, { recursive: true });
 for (const f of fs.readdirSync(distDir)) {
   if (f.endsWith('.js')) fs.copyFileSync(path.join(distDir, f), path.join(libOut, f));
+}
+
+// Hand-written assets the shell needs at runtime: favicon/brand logo and the
+// legacy converter tools imported by app.js as ./src/*.js (tracked in docs/).
+fs.copyFileSync(path.join(docsDir, 'logo.svg'), path.join(outDir, 'logo.svg'));
+const srcOut = path.join(outDir, 'src');
+fs.mkdirSync(srcOut, { recursive: true });
+for (const f of fs.readdirSync(path.join(docsDir, 'src'))) {
+  fs.copyFileSync(path.join(docsDir, 'src', f), path.join(srcOut, f));
 }
 
 // Client shell assets (site/app.ts is transpiled; imports stay untouched so
 // the browser importmap resolves sigpro and generated docs modules).
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 const appSource = fs.readFileSync(path.join(siteDir, 'app.ts'), 'utf8');
-fs.writeFileSync(path.join(docsDir, 'app.js'), transpiler.transformSync(appSource));
-fs.copyFileSync(path.join(siteDir, 'style.css'), path.join(docsDir, 'style.css'));
-fs.copyFileSync(path.join(siteDir, 'demo.css'), path.join(docsDir, 'demo.css'));
+fs.writeFileSync(path.join(outDir, 'app.js'), transpiler.transformSync(appSource));
+fs.copyFileSync(path.join(siteDir, 'style.css'), path.join(outDir, 'style.css'));
+fs.copyFileSync(path.join(siteDir, 'demo.css'), path.join(outDir, 'demo.css'));
 
 // index.html — the SPA shell (no CDN, no framework runtime: just SigPro).
 write('index.html', `<!doctype html>
@@ -267,4 +282,4 @@ write('index.html', `<!doctype html>
 </html>
 `);
 
-console.log(`docs built: ${pages.length} pages → docs/ (index.html, app.js, style.css, manifest.js, search-index.js, pages/**)`);
+console.log(`docs-site ready → docs-site/ (${pages.length} pages; copy to nginx; works from root or any subpath)`);

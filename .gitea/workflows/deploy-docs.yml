@@ -36,11 +36,11 @@ jobs:
         run: |
           cd source
           bun install
-          bun run docs:build
+          bun run build:docs
 
       - name: Copiar web generada a Nginx
         run: |
           mkdir -p /volume1/docker/nginx/data/sigpro
           rm -rf /volume1/docker/nginx/data/sigpro/*
-          cp -r source/docs/. /volume1/docker/nginx/data/sigpro/
+          cp -r source/docs-site/. /volume1/docker/nginx/data/sigpro/
           chmod -R a+rX /volume1/docker/nginx/data/sigpro

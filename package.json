@@ -54,9 +54,8 @@
     "build": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
-    "docs:build": "bun run build && bun scripts/build-docs.ts",
-    "docs": "bun run docs:build && bun x serve docs -l 4174",
-    "tunnel": "bun run scripts/tunnel.ts"
+    "build:docs": "bun run build && bun scripts/build-docs.ts",
+    "docs": "bun run build:docs && bun x serve docs-site -l 4174"
   },
   "keywords": [
     "signals",
