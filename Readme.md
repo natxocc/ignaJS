@@ -190,6 +190,10 @@ router.path(); // current path
 
 ```bash
 npm install sigpro
+
+or
+
+bun install sigpro
 ```
 
 **With Vite:**
