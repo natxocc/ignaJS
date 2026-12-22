@@ -220,7 +220,7 @@ SigPro is **not** a framework with a custom compiler, virtual DOM, or JSX transf
 - **Explicit**: `signal()`, `computed()`, `effect()` — no overloaded operators, no magic argument-type dispatch.
 - **Minimal**: only the primitives needed to build UIs, not a kitchen sink.
 
-If you want JSX, file-based routing with auto-generation, or a component lifecycle DSL, SigPro is not that. If you want **the rawest, smallest reactive renderer that stays out of your way**, it is.
+If you want to compile, force bundled builds, or assemble elaborate application structures, SigPro is not that. If you want the rawest, smallest reactive renderer that stays out of your way, it is.
 
 -----
 
