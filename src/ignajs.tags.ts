@@ -1,26 +1,26 @@
 /* ============================================================================
- * sigpro.tags.ts — global tag helpers (entry 'sigpro/tags')
+ * ignajs.tags.ts — global tag helpers (entry 'ignajs/tags')
  * Importing this module installs a wrapper function per standard HTML and SVG
  * tag (div(), button(), svg(), path(), …) on window, so apps can write
  * declarative syntax instead of h('div', ...). Opt-in sugar over h(): the
- * helpers are plain functions, every node keeps sigpro's cleanup semantics.
+ * helpers are plain functions, every node keeps ignajs's cleanup semantics.
  * SVG tags are namespaced automatically by h() (same detection list as core).
  *
- *   import 'sigpro/tags';        // that's it — div(), button(), svg(), … exist
+ *   import 'ignajs/tags';        // that's it — div(), button(), svg(), … exist
  *
  * exposeTags() is also exported for custom targets (isolated test scopes,
  * SSR); calling it again with a different target is safe and idempotent.
  * ========================================================================== */
 
-import { h } from './sigpro.js';
-import type { Props, Child } from './sigpro.js';
+import { h } from './ignajs.js';
+import type { Props, Child } from './ignajs.js';
 
-/** Tag helper installed on `target` (default `window`) by importing 'sigpro/tags'. */
+/** Tag helper installed on `target` (default `window`) by importing 'ignajs/tags'. */
 export type TagHelper = (props?: Props | Child | null, ...children: Child[]) => Element;
 
 const htmlTags = "a abbr article aside audio b blockquote br button canvas caption cite code col colgroup datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr i iframe img input ins kbd label legend li main mark meter nav object ol optgroup option output p picture pre progress section select slot small source span strong sub summary sup table tbody td template textarea tfoot th thead time tr u ul video";
 
-// Mirrors the SVG_TAGS detection list in sigpro.ts, minus `title` — window.title
+// Mirrors the SVG_TAGS detection list in ignajs.ts, minus `title` — window.title
 // is the page title (document.title); overwriting it would break that contract.
 // The SVG <title> element gets a dedicated helper instead: svgTitle().
 const svgTags = "svg path circle rect line polyline polygon g defs text textPath tspan use symbol image marker ellipse foreignObject clipPath mask linearGradient radialGradient pattern filter stop animate animateMotion animateTransform view desc metadata switch feGaussianBlur feOffset feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feFlood feFuncA feFuncB feFuncG feFuncR feImage feMerge feMergeNode feMorphology fePointLight feSpecularLighting feSpotLight feTile feTurbulence";
@@ -37,11 +37,11 @@ export const exposeTags = (target: any = typeof window !== 'undefined' ? window 
   target.svgTitle = (props?: Props | Child | null, ...children: Child[]) => h('title', props, ...children);
 };
 
-// Auto-register on import: `import 'sigpro/tags';` is all an app needs.
+// Auto-register on import: `import 'ignajs/tags';` is all an app needs.
 exposeTags();
 
 // ============================================================================
-// Global augmentation — tag helpers exist on window after importing 'sigpro/tags'
+// Global augmentation — tag helpers exist on window after importing 'ignajs/tags'
 // ============================================================================
 
 declare global {

@@ -1,6 +1,6 @@
 # Signals, Computed & Persistent State
 
-SigPro's reactivity is built on **three explicit primitives**: `signal()`, `computed()`, and `local()`. Together they cover writable state, derived state, and persisted state. For complex nested objects you **compose signals** — no proxies, no `$$()`, no magic.
+ignaJS's reactivity is built on **three explicit primitives**: `signal()`, `computed()`, and `local()`. Together they cover writable state, derived state, and persisted state. For complex nested objects you **compose signals** — no proxies, no `$$()`, no magic.
 
 ## Function Signatures
 
@@ -173,7 +173,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
 ```javascript
 {
   const todos = signal([
-    { id: 1, text: "Learn SigPro", done: false },
+    { id: 1, text: "Learn ignaJS", done: false },
     { id: 2, text: "Build an app",  done: false }
   ]);
 
@@ -228,7 +228,7 @@ For nested objects, **compose signals** instead of using magic proxies. This giv
 }
 ```
 
-Note the **explicit two-way wiring**: `value: () => email()` for the forward direction, `oninput: e => email(e.target.value)` for the reverse. SigPro does not auto-bind. This is deliberate.
+Note the **explicit two-way wiring**: `value: () => email()` for the forward direction, `oninput: e => email(e.target.value)` for the reverse. ignaJS does not auto-bind. This is deliberate.
 
 ---
 

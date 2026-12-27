@@ -1,9 +1,9 @@
-# SigPro to Live Preview
+# ignaJS to Live Preview
 
-Write SigPro code on the left and see the result rendered live on the right.
+Write ignaJS code on the left and see the result rendered live on the right.
 
-<div id="sigpro-live"></div>
+<div id="ignajs-live"></div>
 
 ```js
-mount(window.converter2, '#sigpro-live');
+mount(window.converter2, '#ignajs-live');
 ```

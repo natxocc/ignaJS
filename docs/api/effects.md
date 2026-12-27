@@ -1,6 +1,6 @@
 # Effects
 
-Effects are the bridge between reactive state and side effects. SigPro has five primitives that together cover everything you'd want from a reactive runtime:
+Effects are the bridge between reactive state and side effects. ignaJS has five primitives that together cover everything you'd want from a reactive runtime:
 
 - **`effect`** — runs a function reactively and tracks what it reads.
 - **`onMount`** — runs a function once when the effect is created (no tracking).
@@ -98,7 +98,7 @@ onMount(fn: () => void | (() => void)): () => void
 Use it to initialize external libraries (charts, maps, editors) whose lifecycle is tied to the component:
 
 ```js noeval
-import { onMount } from 'sigpro';
+import { onMount } from 'ignajs';
 
 onMount(() => {
   const chart = new Chart(el, config);
@@ -112,7 +112,7 @@ Inside a component, `onMount` is automatically tied to the component's scope. Ou
 
 ## `onError(handler)`
 
-Sets a global handler called when an `effect`, an `h()` component, or a router component throws. Without a handler, errors go to `console.error('[sigpro] error in', where, err)`.
+Sets a global handler called when an `effect`, an `h()` component, or a router component throws. Without a handler, errors go to `console.error('[ignajs] error in', where, err)`.
 
 ```typescript
 onError(handler: (err: unknown, where: unknown) => void): void
@@ -120,10 +120,10 @@ onError(handler: (err: unknown, where: unknown) => void): void
 
 `where` is the throwing function (the effect's `fn`, the component function, or the router component). It is `undefined` if not available.
 
-`onError` is entirely native — no dependencies. Without it, SigPro already reports errors via `console.error`; you only need a handler when you want your own behavior:
+`onError` is entirely native — no dependencies. Without it, ignaJS already reports errors via `console.error`; you only need a handler when you want your own behavior:
 
 ```js noeval
-import { onError } from 'sigpro';
+import { onError } from 'ignajs';
 
 onError((err, where) => {
   // Your call: custom logging, a toast in the UI, metrics…
@@ -134,7 +134,7 @@ onError((err, where) => {
 If you do use an error-monitoring service, forward to it from the handler — e.g. Sentry:
 
 ```js noeval
-import { onError } from 'sigpro';
+import { onError } from 'ignajs';
 import * as Sentry from '@sentry/browser'; // npm i @sentry/browser
 
 onError((err, where) => {
@@ -144,7 +144,7 @@ onError((err, where) => {
 
 Only **one** handler exists at a time — calling `onError` again replaces the previous one. Pass `null` or `undefined` to reset to the default `console.error` behavior.
 
-`reportError(err, where)` is also exported: it is the dispatcher that invokes your handler (or falls back to `console.error`). Effects, components and router components call it internally — you only need it directly when building tooling on top of SigPro.
+`reportError(err, where)` is also exported: it is the dispatcher that invokes your handler (or falls back to `console.error`). Effects, components and router components call it internally — you only need it directly when building tooling on top of ignaJS.
 
 ---
 

@@ -1,6 +1,6 @@
 # Routing: `router( )`
 
-SigPro includes a lightweight router for single-page applications with two history strategies: **hash** (`#/...`) and **history** (clean URLs via `pushState`). It matches the current path against a list of route patterns, renders the matching component, and disposes the previous view automatically.
+ignaJS includes a lightweight router for single-page applications with two history strategies: **hash** (`#/...`) and **history** (clean URLs via `pushState`). It matches the current path against a list of route patterns, renders the matching component, and disposes the previous view automatically.
 
 ## Function Signature
 
@@ -26,7 +26,7 @@ The route component receives the route parameters as its first argument.
 By default the router uses **hash** history (`#/...`). This works on any static host without server config. Switch to **history** mode (clean URLs via `pushState`, no `#`) with `setRouterMode`:
 
 ```javascript noeval
-import { setRouterMode } from 'sigpro/router';
+import { setRouterMode } from 'ignajs/router';
 
 setRouterMode('history'); // clean URLs: /about instead of #/about
 ```
@@ -48,9 +48,9 @@ Valid values are `'hash'` (default) and `'history'`. Passing anything else is a 
 ### 1. Basic Setup
 
 ```javascript
-import { mount } from 'sigpro';
-import 'sigpro/tags';
-import { router } from 'sigpro/router';
+import { mount } from 'ignajs';
+import 'ignajs/tags';
+import { router } from 'ignajs/router';
 
 const Home = () => h1('Home Page');
 const About = () => h1('About Page');
@@ -72,9 +72,9 @@ The router returns the outlet element. `mount` inserts it into `#app` and manage
 You can call the router inside another component to keep a persistent layout:
 
 ```javascript
-import { mount } from 'sigpro';
-import 'sigpro/tags';
-import { router } from 'sigpro/router';
+import { mount } from 'ignajs';
+import 'ignajs/tags';
+import { router } from 'ignajs/router';
 
 const Router = router([
   { path: '/',      component: () => h1('Home') },
@@ -159,7 +159,7 @@ router([
 Sets `window.location.hash`. Accepts a plain path or a full hash.
 
 ```javascript noeval
-import { router } from 'sigpro/router';
+import { router } from 'ignajs/router';
 
 button({ onclick: () => router.to('/about') }, 'Go to About');
 router.to('/user/42');   // → '#/user/42'
@@ -173,7 +173,7 @@ router.to('#/user/42');  // same
 Calls `window.history.back()`.
 
 ```javascript
-import { router } from 'sigpro/router';
+import { router } from 'ignajs/router';
 
 button({ onclick: () => router.back() }, '← Back');
 ```
@@ -183,7 +183,7 @@ button({ onclick: () => router.back() }, '← Back');
 Returns the current path as a string, without the leading `#`. **Includes the query string** if present.
 
 ```javascript
-import { router } from 'sigpro/router';
+import { router } from 'ignajs/router';
 
 console.log(router.path()); // "/user/42"  or  "/users?page=2"
 ```
@@ -211,7 +211,7 @@ Two signals are exported for reading the current route anywhere in your app:
 ### `currentPath`
 
 ```javascript
-import { currentPath } from 'sigpro/router';
+import { currentPath } from 'ignajs/router';
 
 h1(() => `Path: ${currentPath()}`);
 ```
@@ -221,7 +221,7 @@ Use it in reactive child positions to update the DOM when the route changes.
 ### `routerParams`
 
 ```javascript
-import { routerParams } from 'sigpro/router';
+import { routerParams } from 'ignajs/router';
 
 h2(() => `Slug: ${routerParams().slug}`);
 ```
@@ -233,8 +233,8 @@ h2(() => `Slug: ${routerParams().slug}`);
 ### Watching Route Changes
 
 ```javascript
-import { watch } from 'sigpro';
-import { routerParams } from 'sigpro/router';
+import { watch } from 'ignajs';
+import { routerParams } from 'ignajs/router';
 
 watch(routerParams, (nuevo, viejo) => {
   console.log('params changed:', nuevo, viejo);
@@ -282,9 +282,9 @@ Or make it layout-neutral:
 ## Complete Example
 
 ```javascript
-import { mount } from 'sigpro';
-import 'sigpro/tags';
-import { router, currentPath, routerParams } from 'sigpro/router';
+import { mount } from 'ignajs';
+import 'ignajs/tags';
+import { router, currentPath, routerParams } from 'ignajs/router';
 
 const Home = () => div(
   h1('Home'),
@@ -293,7 +293,7 @@ const Home = () => div(
 
 const About = () => div(
   h1('About'),
-  p('SigPro hash router demo.')
+  p('ignaJS hash router demo.')
 );
 
 const UserProfile = (params) => div(
@@ -329,24 +329,24 @@ Note that `route` is created **once**, outside the component, and embedded as a 
 
 ---
 
-## ⚠️ Using `sigpro/router` and `sigpro/vite` Together
+## ⚠️ Using `ignajs/router` and `ignajs/vite` Together
 
-`sigpro/vite` auto-generates routes from `src/pages/`. If you also use `sigpro/router` with a **manual** route list that lives in the same `src/pages/` folder, you will get conflicts: the two routers will try to claim the same routes, and the generated virtual module can shadow or collide with your manual entries.
+`ignajs/vite` auto-generates routes from `src/pages/`. If you also use `ignajs/router` with a **manual** route list that lives in the same `src/pages/` folder, you will get conflicts: the two routers will try to claim the same routes, and the generated virtual module can shadow or collide with your manual entries.
 
 **Do not mix both in the same folder.** Pick one approach per folder:
 
-- **Automatic routing** — put your pages under `src/pages/` and let `sigpro/vite` generate the routes.
-- **Manual routing** — put your route components under a different folder (e.g. `src/routes/`) and build the list yourself with `sigpro/router`.
+- **Automatic routing** — put your pages under `src/pages/` and let `ignajs/vite` generate the routes.
+- **Manual routing** — put your route components under a different folder (e.g. `src/routes/`) and build the list yourself with `ignajs/router`.
 
 You can use both, as long as they point at different directories:
 
 ```js
-import { sigproRouter } from "sigpro/vite";
+import { ignajsRouter } from "ignajs/vite";
 
 export default defineConfig({
   plugins: [
     // automatic routes from src/pages/
-    sigproRouter({ pagesDir: "src/pages" }),
+    ignajsRouter({ pagesDir: "src/pages" }),
     // manual routes from src/routes/ (built by hand, not auto-generated)
   ],
 });
@@ -356,7 +356,7 @@ export default defineConfig({
 
 ## Hot Module Replacement (HMR)
 
-The router has built-in HMR support that only activates in dev. When a bundler plugin (such as `sigpro/vite`) updates a page component, it calls `window.__sigpro_hmr_page__(routePath, newComponent)`. The router stores that replacement in an internal `hmrRegistry` keyed by route path and bumps an `hmrTick` signal, which forces the router's effect to re-render the current route with the new component — no page reload, so state in other routes, scroll position, and open modals stay intact.
+The router has built-in HMR support that only activates in dev. When a bundler plugin (such as `ignajs/vite`) updates a page component, it calls `window.__ignajs_hmr_page__(routePath, newComponent)`. The router stores that replacement in an internal `hmrRegistry` keyed by route path and bumps an `hmrTick` signal, which forces the router's effect to re-render the current route with the new component — no page reload, so state in other routes, scroll position, and open modals stay intact.
 
 The replacement is looked up on every render:
 

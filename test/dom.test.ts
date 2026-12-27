@@ -1,11 +1,11 @@
 // DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
 // exposeTags.
-import './helpers/dom.ts'; // must precede sigpro import (DOC captured at evaluation)
+import './helpers/dom.ts'; // must precede ignajs import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
   signal, effect, h, mount, unmount, onError,
-} from '../src/sigpro.ts';
-import { exposeTags } from '../src/sigpro.tags.ts';
+} from '../src/ignajs.ts';
+import { exposeTags } from '../src/ignajs.tags.ts';
 
 const win = globalThis.window;
 const doc = globalThis.document;

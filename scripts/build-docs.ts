@@ -4,7 +4,7 @@
  * time, and writes the final static SPA into docs-site/ — a self-contained,
  * gitignored folder ready to copy into any nginx location:
  *   index.html · app.js · style.css · demo.css · manifest.js · search-index.js · pages/** · lib/**
- * The client shell (site/app.ts, site/style.css) is written in SigPro — the
+ * The client shell (site/app.ts, site/style.css) is written in ignaJS — the
  * docs site dogfoods the library it documents. Run: bun run build:docs
  * ========================================================================== */
 
@@ -28,7 +28,7 @@ const outDir = path.join(root, 'docs-site');
 const outPages = path.join(outDir, 'pages');
 
 // Fresh output folder on every build: generated artifacts never mix with the
-// tracked markdown sources in docs/ (same pattern as sigproui).
+// tracked markdown sources in docs/ (same pattern as ignaui).
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -246,37 +246,37 @@ for (const f of fs.readdirSync(path.join(docsDir, 'src'))) {
 }
 
 // Client shell assets (site/app.ts is transpiled; imports stay untouched so
-// the browser importmap resolves sigpro and generated docs modules).
+// the browser importmap resolves ignajs and generated docs modules).
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 const appSource = fs.readFileSync(path.join(siteDir, 'app.ts'), 'utf8');
 fs.writeFileSync(path.join(outDir, 'app.js'), transpiler.transformSync(appSource));
 fs.copyFileSync(path.join(siteDir, 'style.css'), path.join(outDir, 'style.css'));
 fs.copyFileSync(path.join(siteDir, 'demo.css'), path.join(outDir, 'demo.css'));
 
-// index.html — the SPA shell (no CDN, no framework runtime: just SigPro).
+// index.html — the SPA shell (no CDN, no framework runtime: just ignaJS).
 write('index.html', `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SigPro Docs</title>
-  <meta name="description" content="SigPro — the atomic unified reactive engine. Dependency-free vanilla JS reactivity: signals, h(), mount()." />
+  <title>ignaJS Docs</title>
+  <meta name="description" content="ignaJS — the atomic unified reactive engine. Dependency-free vanilla JS reactivity: signals, h(), mount()." />
   <link rel="icon" href="./logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./demo.css" />
   <script type="importmap">
   {
     "imports": {
-      "sigpro": "./lib/sigpro.js",
-      "sigpro/router": "./lib/sigpro.router.js",
-      "sigpro/tags": "./lib/sigpro.tags.js"
+      "ignajs": "./lib/ignajs.js",
+      "ignajs/router": "./lib/ignajs.router.js",
+      "ignajs/tags": "./lib/ignajs.tags.js"
     }
   }
   </script>
 </head>
 <body>
   <div id="app"></div>
-  <noscript>SigPro Docs requires JavaScript — the entire site is rendered by SigPro itself.</noscript>
+  <noscript>ignaJS Docs requires JavaScript — the entire site is rendered by ignaJS itself.</noscript>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

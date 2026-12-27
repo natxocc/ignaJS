@@ -1,5 +1,5 @@
 // Single happy-dom environment shared by every test file.
-// Import this BEFORE importing sigpro: the core captures `document` at module
+// Import this BEFORE importing ignajs: the core captures `document` at module
 // evaluation time (const DOC), so globals must exist first.
 import { Window } from 'happy-dom';
 

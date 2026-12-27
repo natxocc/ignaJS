@@ -1,6 +1,6 @@
-# Vite Router Plugin: `sigpro/vite`
+# Vite Router Plugin: `ignajs/vite`
 
-`sigpro/vite` exports `sigproRouter()`, a Vite plugin that does two things:
+`ignajs/vite` exports `ignajsRouter()`, a Vite plugin that does two things:
 
 1. **Auto-generates routes** from a `src/pages/` directory structure.
 2. **Wires HMR** into each page so component changes reload in place.
@@ -10,13 +10,13 @@
 ```js
 // vite.config.js
 import { defineConfig } from "vite";
-import { sigproRouter } from "sigpro/vite";
+import { ignajsRouter } from "ignajs/vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const dev = process.env.NODE_ENV === "development";
 
 export default defineConfig({
-  plugins: [sigproRouter({ pagesDir: "src/pages" }), tailwindcss()],
+  plugins: [ignajsRouter({ pagesDir: "src/pages" }), tailwindcss()],
   base: dev ? "/absproxy/5173/" : "/",
   server: { host: "0.0.0.0", allowedHosts: true, port: 5173 },
   build: { chunkSizeWarningLimit: 1500 },
@@ -29,7 +29,7 @@ export default defineConfig({
 
 ### What It Generates
 
-It builds a virtual `virtual:sigpro-routes` module exporting a `routes` array. All routes are sorted by priority: static > dynamic > catch-all. Pages under `src/pages/` are automatically converted to route entries.
+It builds a virtual `virtual:ignajs-routes` module exporting a `routes` array. All routes are sorted by priority: static > dynamic > catch-all. Pages under `src/pages/` are automatically converted to route entries.
 
 ### File → Route Convention
 
@@ -55,8 +55,8 @@ It builds a virtual `virtual:sigpro-routes` module exporting a `routes` array. A
 ### Consuming the Generated Routes
 
 ```js
-import { router } from 'sigpro/router';
-import { routes } from 'virtual:sigpro-routes';
+import { router } from 'ignajs/router';
+import { routes } from 'virtual:ignajs-routes';
 
 const App = router(routes);
 mount(App, '#root');
@@ -79,21 +79,21 @@ src/
 │   └── blog/
 │       ├── [slug].js         →  /blog/:slug
 │       └── comments.js       →  /blog/comments
-├── main.js                   → imports 'virtual:sigpro-routes'
+├── main.js                   → imports 'virtual:ignajs-routes'
 └── App.js
 ```
 
 ```js
 // src/main.js
-import { mount } from 'sigpro';
-import { router } from 'sigpro/router';
-import { routes } from 'virtual:sigpro-routes';
+import { mount } from 'ignajs';
+import { router } from 'ignajs/router';
+import { routes } from 'virtual:ignajs-routes';
 
 const App = router(routes);
 mount(App, '#root');
 ```
 
-The plugin walks `src/pages/` recursively, converts each file to a route entry, sorts them by priority, and emits the `virtual:sigpro-routes` module. You only write the page components — the route list is generated for you.
+The plugin walks `src/pages/` recursively, converts each file to a route entry, sorts them by priority, and emits the `virtual:ignajs-routes` module. You only write the page components — the route list is generated for you.
 
 ## HMR
 
@@ -106,16 +106,16 @@ Each page file gets an `import.meta.hot.accept(...)` block appended at transform
 ```js
 if (import.meta.hot) {
   import.meta.hot.accept((newMod) => {
-    if (newMod && typeof window !== 'undefined' && window.__sigpro_hmr_page__) {
+    if (newMod && typeof window !== 'undefined' && window.__ignajs_hmr_page__) {
       Promise.resolve().then(() => {
-        window.__sigpro_hmr_page__(url, newMod.default ?? newMod);
+        window.__ignajs_hmr_page__(url, newMod.default ?? newMod);
       });
     }
   });
 }
 ```
 
-When a page changes, the plugin calls `window.__sigpro_hmr_page__(url, newModule.default ?? newModule)` inside a `Promise.resolve().then(...)` so the router picks up the replacement on the next tick. This swaps the component for that route **without reloading the page** — state in other routes, scroll position, and open modals stay intact.
+When a page changes, the plugin calls `window.__ignajs_hmr_page__(url, newModule.default ?? newModule)` inside a `Promise.resolve().then(...)` so the router picks up the replacement on the next tick. This swaps the component for that route **without reloading the page** — state in other routes, scroll position, and open modals stay intact.
 
 ### Demo Structure
 
@@ -135,13 +135,13 @@ project/
 ```js
 // vite.config.js
 import { defineConfig } from "vite";
-import { sigproRouter } from "sigpro/vite";
+import { ignajsRouter } from "ignajs/vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const dev = process.env.NODE_ENV === "development";
 
 export default defineConfig({
-  plugins: [sigproRouter({ pagesDir: "src/pages" }), tailwindcss()],
+  plugins: [ignajsRouter({ pagesDir: "src/pages" }), tailwindcss()],
   base: dev ? "/absproxy/5173/" : "/",
   server: { host: "0.0.0.0", allowedHosts: true, port: 5173 },
   build: { chunkSizeWarningLimit: 1500 },
@@ -162,7 +162,7 @@ export default defineConfig({
 
 ```js
 // src/main.js
-import { mount } from 'sigpro';
+import { mount } from 'ignajs';
 import App from './pages/App.js';
 
 let dispose = mount(App, '#root');
@@ -177,8 +177,8 @@ if (import.meta.hot) {
 
 ```js
 // src/App.js
-import { router } from 'sigpro/router';
-import { routes } from 'virtual:sigpro-routes';
+import { router } from 'ignajs/router';
+import { routes } from 'virtual:ignajs-routes';
 
 export default router(routes);
 ```
@@ -195,9 +195,9 @@ Edit `src/pages/index.js` and the component updates in place. Edit `src/App.js` 
 The plugin also hooks the dev server's file watcher. When a page is added or removed, it invalidates the virtual module and sends a full-reload:
 
 ```js
-// vite.config.js — part of the SigPro Vite plugin object
+// vite.config.js — part of the ignaJS Vite plugin object
 export default {
-  name: 'sigpro-pages',
+  name: 'ignajs-pages',
   configureServer(server) {
     const onChange = (file) => {
       const posix = file.split(path.sep).join("/");
@@ -223,17 +223,17 @@ The router exposes an internal contract that the plugin relies on:
 const component = (import.meta.hot && hmrRegistry.get(route.path)) || route.component;
 ```
 
-- `window.__sigpro_hmr_page__(url, component)` — stores the replacement in an internal `hmrRegistry` Map keyed by route path.
+- `window.__ignajs_hmr_page__(url, component)` — stores the replacement in an internal `hmrRegistry` Map keyed by route path.
 - `hmrTick` — a signal the router reads on every render; bumping it forces a re-evaluation.
 
-The plugin calls `window.__sigpro_hmr_page__`, which updates the registry and increments `hmrTick`. The router's effect then re-renders the current route with the new component.
+The plugin calls `window.__ignajs_hmr_page__`, which updates the registry and increments `hmrTick`. The router's effect then re-renders the current route with the new component.
 
 ### Production Behavior
 
 The HMR block is guarded by `import.meta.hot`, so it is stripped entirely in production builds. `import.meta.hot` is `undefined` in production, so:
 
 - The `import.meta.hot.accept(...)` block never runs.
-- `window.__sigpro_hmr_page__`, `hmrTick`, and `hmrRegistry` are never defined.
+- `window.__ignajs_hmr_page__`, `hmrTick`, and `hmrRegistry` are never defined.
 - The router falls back to `route.component` from your config.
 
 Result: zero runtime overhead in production.
@@ -242,9 +242,9 @@ Result: zero runtime overhead in production.
 
 | Goal | Code |
 | :--- | :--- |
-| Auto-generate routes from `src/pages/` | `sigproRouter({ pagesDir: "src/pages" })` |
-| Import generated routes | `import { routes } from 'virtual:sigpro-routes'` |
+| Auto-generate routes from `src/pages/` | `ignajsRouter({ pagesDir: "src/pages" })` |
+| Import generated routes | `import { routes } from 'virtual:ignajs-routes'` |
 | Watched extensions | `.js`, `.jsx`, `.ts`, `.tsx` |
 | Ignored files | leading `_`, `.store.` |
 | Page-level HMR | `import.meta.hot.accept(...)` appended per page |
-| Route swap without reload | `window.__sigpro_hmr_page__(url, component)` |
+| Route swap without reload | `window.__ignajs_hmr_page__(url, component)` |

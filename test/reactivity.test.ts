@@ -1,9 +1,9 @@
 // Reactivity core: signal / computed / effect / batch / watch / untrack / local / scope.
-import './helpers/dom.ts'; // must precede sigpro import (DOC captured at evaluation)
+import './helpers/dom.ts'; // must precede ignajs import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
   signal, computed, effect, batch, watch, untrack, local, effectScope, onError,
-} from '../src/sigpro.ts';
+} from '../src/ignajs.ts';
 
 describe('signal', () => {
   test('reads and writes; effects re-run synchronously on change', () => {

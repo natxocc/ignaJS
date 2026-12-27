@@ -1,31 +1,31 @@
 /* ============================================================================
- * app.ts — SigPro docs site client shell.
+ * app.ts — ignaJS docs site client shell.
  * Dogfood: the entire UI (layout, sidebar, search, theme) is rendered by
- * SigPro itself — signals + h()/tag helpers + sigpro/router hash navigation.
+ * ignaJS itself — signals + h()/tag helpers + ignajs/router hash navigation.
  * Page content modules (./pages/**.js) are generated at build time by
  * scripts/build-docs.mjs and loaded lazily on navigation.
  * ========================================================================== */
 
-import { signal, computed, effect, local, h, mount } from 'sigpro';
-import * as Tags from 'sigpro/tags'; // importing auto-registers div(), button(), … on window
-import * as SigPro from 'sigpro';
-import * as Router from 'sigpro/router';
-import { router, currentPath } from 'sigpro/router';
+import { signal, computed, effect, local, h, mount } from 'ignajs';
+import * as Tags from 'ignajs/tags'; // importing auto-registers div(), button(), … on window
+import * as ignaJS from 'ignajs';
+import * as Router from 'ignajs/router';
+import { router, currentPath } from 'ignajs/router';
 import { pages, nav } from './manifest.js';
 // Legacy converter tools assign window.converter / window.converter2 at import
 // time. Static imports guarantee they exist before runDemos executes the
 // mount(...) demo blocks (dynamic imports raced against the microtask).
-import './src/sigpro.convert.js';
-import './src/sigpro.convert2.js';
+import './src/ignajs.convert.js';
+import './src/ignajs.convert2.js';
 
 // ============================================================================
 // Bootstrap — expose the library as globals so live demos in the docs behave
 // exactly like they did on the old Docsify site (bare div()/mount() calls).
-// Legacy converter tools (convert.md / live.md) rely on window.SigPro.
+// Legacy converter tools (convert.md / live.md) rely on window.ignaJS.
 // ============================================================================
 
-Object.assign(window, SigPro);
-window.SigPro = SigPro;
+Object.assign(window, ignaJS);
+window.ignaJS = ignaJS;
 Object.assign(window, Router);      // router, currentPath — for docs demos
 Object.assign(window, Tags);        // exposeTags — for docs demos that use a custom target
 
@@ -66,7 +66,7 @@ window.mount = (component, target) => {
 // ============================================================================
 
 const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
-const theme = local('sigpro-theme', prefersDark ? 'dark' : 'light');
+const theme = local('ignajs-theme', prefersDark ? 'dark' : 'light');
 const menuOpen = signal(false);     // mobile sidebar drawer
 const searchOpen = signal(false);
 const query = signal('');
@@ -105,13 +105,13 @@ effect(() => {
 
 effect(() => {
   const d = pageData();
-  document.title = d && d.title ? `${d.title} · SigPro Docs` : 'SigPro Docs';
+  document.title = d && d.title ? `${d.title} · ignaJS Docs` : 'ignaJS Docs';
 });
 
 // ============================================================================
 // Live demos — code blocks tagged data-lang="js|javascript" are executed
 // against the window globals (same spirit as the old Docsify plugin). Imports
-// from sigpro/sigpro/router are stripped (those names live on
+// from ignajs/ignajs/router are stripped (those names live on
 // window); any other module syntax skips the block. Blocks on one page share a
 // REPL-like scope: after each block runs, its top-level const/let names are
 // mirrored onto a per-page scope object exposed via with(), so sequential
@@ -144,10 +144,10 @@ const mirrorDecls = src => {
   return src + mirrors;
 };
 
-// Blocks that import from the library itself are runnable too: every sigpro
+// Blocks that import from the library itself are runnable too: every ignajs
 // export lives on window (bootstrap above), so those import lines are simply
 // stripped and the rest executes. Any other module syntax (foreign imports,
-// bare side-effect imports of non-sigpro modules, export, import.meta) still
+// bare side-effect imports of non-ignajs modules, export, import.meta) still
 // skips the block — it is illustrative or bundler-specific. Returns null when
 // the block must be skipped.
 const stripLibImports = src => {
@@ -157,7 +157,7 @@ const stripLibImports = src => {
     const m = /^\s*import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+['"]([^'"]+)['"];?\s*$/.exec(line)
       || /^\s*import\s+['"]([^'"]+)['"];?\s*$/.exec(line); // bare side-effect import
     if (m) {
-      if (!/^sigpro(\/router|\/tags)?$/.test(m[1])) return null; // foreign import → skip
+      if (!/^ignajs(\/router|\/tags)?$/.test(m[1])) return null; // foreign import → skip
       continue; // drop the line; names resolve via window globals
     }
     if (/^\s*(import|export)\b/.test(line)) return null;
@@ -183,9 +183,9 @@ const runDemos = scopeEl => {
         ? `(function() { ${src}\n}).call(window);`
         : `with(scope) { ${mirrorDecls(src)}\n}`;
       // Async wrapper so top-level await in examples works; errors funnel here.
-      new Function('scope', `return (async () => { ${body} })().catch(err => console.error('[sigpro docs] demo error:', err));`)(scope);
+      new Function('scope', `return (async () => { ${body} })().catch(err => console.error('[ignajs docs] demo error:', err));`)(scope);
     } catch (err) {
-      console.error('[sigpro docs] demo error:', err);
+      console.error('[ignajs docs] demo error:', err);
     }
   }
 };
@@ -193,7 +193,7 @@ const runDemos = scopeEl => {
 // ============================================================================
 // Page view — the reactive content host. h() ignores innerHTML by design, so
 // markdown HTML is parsed through a <template> and returned as function-child
-// nodes; SigPro's cleanup disposes the previous page on every navigation.
+// nodes; ignaJS's cleanup disposes the previous page on every navigation.
 // ============================================================================
 
 const PageView = () => div({ class: 'doc-page' },
@@ -342,13 +342,13 @@ const Topbar = () => header({ class: 'topbar' },
   button({ class: 'icon-btn menu-btn', onclick: () => menuOpen(!menuOpen()), title: 'Menu' }, '☰'),
   a({ href: '#/', class: 'brand' },
     img({ src: './logo.svg', alt: '', class: 'brand-logo' }),
-    span({ class: 'brand-name' }, 'SigPro'),
+    span({ class: 'brand-name' }, 'ignaJS'),
   ),
   div({ class: 'topbar-spacer' }),
   button({ class: 'search-btn', onclick: openSearch, title: 'Search (press /)' }, 'Search', kbd({}, '/')),
   button({ class: 'icon-btn', onclick: () => theme(theme() === 'dark' ? 'light' : 'dark'), title: 'Toggle theme' },
     () => theme() === 'dark' ? '☾' : '☀'),
-  a({ href: 'https://github.com/natxocc/sigpro', target: '_blank', class: 'icon-btn text-link' }, 'GitHub'),
+  a({ href: 'https://github.com/natxocc/ignajs', target: '_blank', class: 'icon-btn text-link' }, 'GitHub'),
 );
 
 const App = router([

@@ -1,11 +1,11 @@
 # Building Components
 
-A SigPro component is a plain function that returns `Node | Node[] | null`. No classes, no registration, no compiler — composition is just JavaScript. If a function can return nodes, it is a component.
+A ignaJS component is a plain function that returns `Node | Node[] | null`. No classes, no registration, no compiler — composition is just JavaScript. If a function can return nodes, it is a component.
 
 ## 1. The Basics
 
 ```javascript
-import { h } from 'sigpro';
+import { h } from 'ignajs';
 
 const Badge = text => h('span', { class: 'badge' }, text);
 
@@ -19,7 +19,7 @@ Use a component wherever you would use `h()`:
 const node = Badge('new');
 
 // As an h() tag — the component runs inside an effect scope tied to its output,
-// so unmount() cleans it up like any other SigPro node
+// so unmount() cleans it up like any other ignaJS node
 h(Badge, {}, 'new');
 ```
 
@@ -33,7 +33,7 @@ const Card = ({ title }) => section({ class: 'card' }, [h2({}, title)]);
 Card({ title: 'Hello' }); // → <section class="card"><h2>Hello</h2></section>
 ```
 
-Prop values can be functions. Used inside the component as children or attribute values, they are reactive like any other SigPro child:
+Prop values can be functions. Used inside the component as children or attribute values, they are reactive like any other ignaJS child:
 
 ```javascript
 const Label = ({ text }) => span({}, [text]);
@@ -77,7 +77,7 @@ Optional content is simply an absent key — guard with `?.()` as above.
 - **Per-instance state**: signals created inside the component body. Used as an `h()` tag, the body runs once per mount, so each instance gets its own state:
 
 ```javascript
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const Counter = () => {
   const count = signal(0); // this instance's state
@@ -96,4 +96,4 @@ const Counter = () => {
 - Keep components pure functions of their inputs; put state in signals, not in closures that outlive the mount.
 - Conditionals are reactive child functions: `() => user.loggedIn() ? Welcome() : Login()`.
 - Lists are `.map()` to arrays. For large reordering lists with DOM state (inputs, focus), keyed reconciliation is not in the core — use a userland helper (see [h → Reactive Children](api/h.md)).
-- Never call plain `.remove()` on SigPro-rendered nodes — use `unmount()` so effects and listeners are cleaned up (see [unmount](api/unmount.md)).
+- Never call plain `.remove()` on ignaJS-rendered nodes — use `unmount()` so effects and listeners are cleaned up (see [unmount](api/unmount.md)).

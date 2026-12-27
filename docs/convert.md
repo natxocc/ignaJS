@@ -1,11 +1,11 @@
-# HTML to SigPro Converter
+# HTML to ignaJS Converter
 
-Convert your existing HTML markup directly into SigPro tag-helper syntax. Paste your HTML on the left and get clean, ready-to-use SigPro code on the right.
+Convert your existing HTML markup directly into ignaJS tag-helper syntax. Paste your HTML on the left and get clean, ready-to-use ignaJS code on the right.
 
 ## Usage
 
-<div id="sigpro-converter"></div>
+<div id="ignajs-converter"></div>
 
 ```js
-mount(window.converter, '#sigpro-converter');
+mount(window.converter, '#ignajs-converter');
 ```

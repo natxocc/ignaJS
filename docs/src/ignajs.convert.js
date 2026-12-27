@@ -1,6 +1,6 @@
-// sigpro.convert.js
+// ignajs.convert.js
 
-function html2sigpro(h, mode = "tags") {
+function html2ignajs(h, mode = "tags") {
     const B = new Set(["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "ismap", "itemscope", "loop", "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected", "truespeed"]);
     // Escape backslashes first, then quotes: escaping only quotes lets a value
     // ending in "\" swallow the closing quote of the generated string literal.
@@ -52,7 +52,7 @@ function html2sigpro(h, mode = "tags") {
 }
 
 const converter = () => {
-    const { signal, effect } = window.SigPro;
+    const { signal, effect } = window.ignaJS;
 
     const inH = signal("");
     const outS = signal("");
@@ -61,7 +61,7 @@ const converter = () => {
 
     const cnv = () => {
         try {
-            outS(html2sigpro(inH(), mode()));
+            outS(html2ignajs(inH(), mode()));
         } catch (e) {
             outS("Error: " + e.message);
         }
@@ -79,7 +79,7 @@ const converter = () => {
     const btS = "padding:8px 16px;border:none;border-radius:4px;cursor:pointer;margin-right:8px;font-size:14px";
 
     return div({ style: "margin:20px auto;font-family:sans-serif" },
-        h1("HTML → SigPro"),
+        h1("HTML → ignaJS"),
         div({ style: "margin-bottom:10px" },
             div({ style: "display:flex;gap:20px;flex-wrap:wrap;margin-top:5px" },
                 label({ style: "display:flex;align-items:center;gap:6px" },
@@ -110,7 +110,7 @@ const converter = () => {
             ),
             div({ style: "border:1px solid #ccc;border-radius:8px;padding:10px;display:flex;flex-direction:column" },
                 div({ style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px" },
-                    span({ style: "font-weight:bold" }, "SigPro Output"),
+                    span({ style: "font-weight:bold" }, "ignaJS Output"),
                     button({
                         style: "padding:4px 8px;background:#10b981;color:white;border:none;border-radius:4px;cursor:pointer;font-size:12px",
                         onclick: () => { navigator.clipboard.writeText(outS()); alert("Copied!"); }
@@ -147,5 +147,5 @@ const converter = () => {
     );
 };
 
-window.html2sigpro = html2sigpro;
+window.html2ignajs = html2ignajs;
 window.converter = converter;

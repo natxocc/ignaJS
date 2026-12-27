@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
-// new-app — scaffolds a SigPro + Bun SPA with a happy-dom test harness.
+// new-app — scaffolds a ignaJS + Bun SPA with a happy-dom test harness.
 //
 // Usage:
-//   bun new-app.ts <name>                      → sigpro from npm (latest)
-//   bun new-app.ts <name> --local /path/sigpro → sigpro linked to local source
+//   bun new-app.ts <name>                      → ignajs from npm (latest)
+//   bun new-app.ts <name> --local /path/ignajs → ignajs linked to local source
 //
 // Generates: package.json, index.html (importmap, zero-build dev), server.js
 // (Bun.serve static), src/app.js (reactive demo), test/ harness, README.
@@ -15,19 +15,19 @@ import { join, resolve } from 'node:path';
 const args = process.argv.slice(2);
 const name = args.find(a => !a.startsWith('--'));
 if (!name) {
-  console.error('usage: bun new-app.mjs <name> [--local /path/to/sigpro]');
+  console.error('usage: bun new-app.mjs <name> [--local /path/to/ignajs]');
   process.exit(1);
 }
 
-let sigproSpec = 'latest'; // published npm version; use --local to develop against source
+let ignajsSpec = 'latest'; // published npm version; use --local to develop against source
 const localIdx = args.indexOf('--local');
 if (localIdx !== -1) {
   const localDir = resolve(args[localIdx + 1] ?? '');
   if (!existsSync(join(localDir, 'src'))) {
-    console.error(`error: ${localDir} does not look like the sigpro repo`);
+    console.error(`error: ${localDir} does not look like the ignajs repo`);
     process.exit(1);
   }
-  sigproSpec = `link:${localDir}`;
+  ignajsSpec = `link:${localDir}`;
 }
 
 const dir = resolve(name);
@@ -51,7 +51,7 @@ write('package.json', JSON.stringify({
     build: 'bun build src/app.js --outdir=dist --minify',
     test: 'bun test',
   },
-  dependencies: { sigpro: sigproSpec },
+  dependencies: { ignajs: ignajsSpec },
   devDependencies: { 'happy-dom': '^21.0.4' },
 }, null, 2) + '\n');
 
@@ -64,9 +64,9 @@ write('index.html', `<!doctype html>
   <title>${name}</title>
   <script type="importmap">
   { "imports": {
-      "sigpro": "/node_modules/sigpro/dist/sigpro.js",
-      "sigpro/router": "/node_modules/sigpro/dist/sigpro.router.js",
-      "sigpro/tags": "/node_modules/sigpro/dist/sigpro.tags.js"
+      "ignajs": "/node_modules/ignajs/dist/ignajs.js",
+      "ignajs/router": "/node_modules/ignajs/dist/ignajs.router.js",
+      "ignajs/tags": "/node_modules/ignajs/dist/ignajs.tags.js"
   } }
   </script>
   <script type="module" src="/src/app.js"></script>
@@ -98,8 +98,8 @@ console.log(\`dev → http://localhost:\${server.port}\`);
 `);
 
 // ---------------------------------------------------------------- src/app.js (reactive demo)
-write('src/app.js', `import { signal, mount } from 'sigpro';
-import { exposeTags } from 'sigpro/tags';
+write('src/app.js', `import { signal, mount } from 'ignajs';
+import { exposeTags } from 'ignajs/tags';
 
 // globalThis (=== window in browsers) so the tag helpers also resolve as bare
 // identifiers inside happy-dom test runs.
@@ -116,8 +116,8 @@ mount(() => main({ class: 'app' },
 ), '#app');
 `);
 
-// ---------------------------------------------------------------- test harness (same pattern as the sigpro repo)
-write('test/helpers/dom.js', `// Single happy-dom environment. Import BEFORE anything that touches sigpro:
+// ---------------------------------------------------------------- test harness (same pattern as the ignajs repo)
+write('test/helpers/dom.js', `// Single happy-dom environment. Import BEFORE anything that touches ignajs:
 // the core captures \`document\` at module evaluation time.
 import { Window } from 'happy-dom';
 
@@ -143,7 +143,7 @@ export default win;
 
 write('test/app.test.js', `// Verification harness: proves the whole stack works (reactivity + events +
 // DOM) through real package resolution. Add one test per feature you build.
-import './helpers/dom.js'; // must precede any sigpro import
+import './helpers/dom.js'; // must precede any ignajs import
 import { describe, test, expect } from 'bun:test';
 
 const doc = globalThis.document;
@@ -173,7 +173,7 @@ describe('app', () => {
 // ---------------------------------------------------------------- README + .gitignore
 write('README.md', `# ${name}
 
-SigPro SPA + Bun. Load the \`sigpro\` skill in OpenCode for API reference, pitfalls and recipes.
+ignaJS SPA + Bun. Load the \`ignajs\` skill in OpenCode for API reference, pitfalls and recipes.
 
 \`\`\`sh
 bun run dev    # zero-build dev server → http://localhost:3000

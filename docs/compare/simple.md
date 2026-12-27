@@ -1,11 +1,11 @@
 # Simple Examples
 
-The same four classic examples, written idiomatically in each framework: Vue 3 (`<script setup>`), React (hooks), Svelte 5 (runes), and SigPro. No straw men — every snippet is the shortest idiomatic form we could write for its framework.
+The same four classic examples, written idiomatically in each framework: Vue 3 (`<script setup>`), React (hooks), Svelte 5 (runes), and ignaJS. No straw men — every snippet is the shortest idiomatic form we could write for its framework.
 
 **Equal conditions.** Every block shows the complete code needed to run that version: imports, component, and entry point (`main.js`). Two framework-specific notes:
 
 - Svelte 5 runes (`$state`, `$derived`) are compiler globals — Svelte blocks legitimately need zero imports.
-- SigPro blocks **run live on this page**. They mount into a demo container (in your app that line would be `mount(App, '#app')`) and use the global tag helpers installed by `import 'sigpro/tags';`.
+- ignaJS blocks **run live on this page**. They mount into a demo container (in your app that line would be `mount(App, '#app')`) and use the global tag helpers installed by `import 'ignajs/tags';`.
 
 ## Counter
 
@@ -61,7 +61,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const count = signal(0);
 const App = () => button({ onclick: () => count(count() + 1) }, () => String(count()));
@@ -71,7 +71,7 @@ mount(App, '#demo-cmp-counter');
 
 ## Conditional Rendering
 
-Show and hide a paragraph on click. Vue uses `v-if`, React re-renders conditionally, Svelte uses `{#if}` blocks — SigPro is just a JavaScript ternary inside a reactive child.
+Show and hide a paragraph on click. Vue uses `v-if`, React re-renders conditionally, Svelte uses `{#if}` blocks — ignaJS is just a JavaScript ternary inside a reactive child.
 
 ```vue
 <!-- main.js -->
@@ -132,7 +132,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const open = signal(false);
 const App = () => div(
@@ -145,7 +145,7 @@ mount(App, '#demo-cmp-toggle');
 
 ## List Rendering
 
-Render an array as a list. Every framework has a loop construct for this (`v-for`, `.map()` + `key`, `{#each}`); SigPro is a plain `.map()` — no key syntax, the runtime tracks the nodes for you. All four versions render the same static array; none of them needs state imports here.
+Render an array as a list. Every framework has a loop construct for this (`v-for`, `.map()` + `key`, `{#each}`); ignaJS is a plain `.map()` — no key syntax, the runtime tracks the nodes for you. All four versions render the same static array; none of them needs state imports here.
 
 ```vue
 <!-- main.js -->
@@ -211,7 +211,7 @@ mount(App, '#demo-cmp-list');
 
 ## Two-Way Binding
 
-Bind a text input to state. Vue has `v-model`, Svelte has `bind:value`, React needs the controlled-input ritual (`value` + `onChange`). SigPro's `bind` prop auto-detects the control type — one prop, both directions. Here all four versions need real state, so each shows its state import (Svelte needs none).
+Bind a text input to state. Vue has `v-model`, Svelte has `bind:value`, React needs the controlled-input ritual (`value` + `onChange`). ignaJS's `bind` prop auto-detects the control type — one prop, both directions. Here all four versions need real state, so each shows its state import (Svelte needs none).
 
 ```vue
 <!-- main.js -->
@@ -272,7 +272,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const name = signal('');
 const App = () => div(
@@ -287,13 +287,13 @@ mount(App, '#demo-cmp-bind');
 
 Non-blank lines you write, per example — every column counts the same categories (imports + component + entry point; file-separator comments excluded):
 
-| Example | Vue | React | Svelte | SigPro |
+| Example | Vue | React | Svelte | ignaJS |
 | :--- | ---: | ---: | ---: | ---: |
 | Counter | 10 | 8 | 6 | 4 |
 | Conditional rendering | 11 | 13 | 7 | 7 |
 | List rendering | 8 | 11 | 10 | 3 |
 | Two-way binding | 11 | 13 | 7 | 7 |
 
-Line counts are only part of the story. The SigPro column is plain JavaScript you can run in a bare `<script type="module">` tag — no compiler, no JSX transform, no single-file-component conventions, no framework CLI. The core library is **3.9 KB brotli** (measured in this repo), and every block on this page executes right here in your browser.
+Line counts are only part of the story. The ignaJS column is plain JavaScript you can run in a bare `<script type="module">` tag — no compiler, no JSX transform, no single-file-component conventions, no framework CLI. The core library is **3.9 KB brotli** (measured in this repo), and every block on this page executes right here in your browser.
 
 Ready for harder problems? → [Advanced Examples](advanced.md)

@@ -1,6 +1,6 @@
 # Event Helpers
 
-SigPro passes the native event object straight to your handlers: `onclick: fn` is literally `el.addEventListener('click', fn)`. There are **no built-in modifiers** — when you need `preventDefault`, key filtering, or debouncing, write a small helper function yourself. They are plain JS one-liners that compose with any SigPro prop (and anywhere else in your app).
+ignaJS passes the native event object straight to your handlers: `onclick: fn` is literally `el.addEventListener('click', fn)`. There are **no built-in modifiers** — when you need `preventDefault`, key filtering, or debouncing, write a small helper function yourself. They are plain JS one-liners that compose with any ignaJS prop (and anywhere else in your app).
 
 ---
 
@@ -24,7 +24,7 @@ div({ class: 'modal-overlay', onclick: self(closeModal) }); // close only when t
 form({ onsubmit: prevent(saveForm) }, [ button({ type: 'submit' }, 'Save') ]);
 ```
 
-Helpers compose left to right, exactly like function composition anywhere in JS. There is no registry, no string parsing, and nothing SigPro-specific about them — `prevent(save)` works with plain `addEventListener` too.
+Helpers compose left to right, exactly like function composition anywhere in JS. There is no registry, no string parsing, and nothing ignaJS-specific about them — `prevent(save)` works with plain `addEventListener` too.
 
 ### Key filtering
 
@@ -50,7 +50,7 @@ const throttle = (fn, ms) => { let last = 0; return (...args) => { const now = D
 
 ```javascript noeval
 input({ oninput: debounce(save, 300) });                    // fires 300ms after typing stops
-window.addEventListener('scroll', throttle(onScroll, 100));   // works outside SigPro props too
+window.addEventListener('scroll', throttle(onScroll, 100));   // works outside ignaJS props too
 ```
 
 ---
@@ -60,7 +60,7 @@ window.addEventListener('scroll', throttle(onScroll, 100));   // works outside S
 `bind` is a special prop on `h()`. It auto-detects the input type: text, radio, and textarea use `value`/`input`; checkbox uses `checked`/`change`; `select` uses `value`/`change`. The value may be a signal or a getter function.
 
 ```javascript
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const name = signal("");
 const agree = signal(false);

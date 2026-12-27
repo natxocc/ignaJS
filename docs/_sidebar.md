@@ -19,7 +19,7 @@
     * [Vite Plugin](api/vite.md)
 
  * **Tooling**
-    * [VS Code Extension](https://open-vsx.org/extension/natxocc/sigpro-vscode)
+    * [VS Code Extension](https://open-vsx.org/extension/natxocc/ignajs-vscode)
 
 * **Guides**
   * [Building Components](components.md)

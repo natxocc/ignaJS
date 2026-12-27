@@ -1,22 +1,22 @@
 # Global Tag Helpers
 
-In SigPro you don't need to type `h('div', ...)` for every element. To keep your code declarative and readable, the engine ships a **tag helper factory** for all standard HTML5 and SVG tags.
+In ignaJS you don't need to type `h('div', ...)` for every element. To keep your code declarative and readable, the engine ships a **tag helper factory** for all standard HTML5 and SVG tags.
 
 ## 1. How It Works
 
-SigPro creates a wrapper function for each standard HTML and SVG tag, all pointing to `h`.
+ignaJS creates a wrapper function for each standard HTML and SVG tag, all pointing to `h`.
 
 - **Under the hood:** `h('button', { onclick: ... }, 'Click')`
-- **SigPro style:** `button({ onclick: ... }, 'Click')`
+- **ignaJS style:** `button({ onclick: ... }, 'Click')`
 
 Tag helpers are installed on `window` as soon as you import the module — one line, no setup call:
 
 ```javascript
-import 'sigpro/tags'; // now div(), button(), span(), etc. exist as globals
+import 'ignajs/tags'; // now div(), button(), span(), etc. exist as globals
 
 // Use them like HTML tags — each call returns a real DOM node:
 const el = div({ class: 'card' }, [
-  h1('Hello SigPro'),
+  h1('Hello ignaJS'),
   p('Pure JavaScript, no compiler.')
 ]);
 button({ onclick: () => console.log('clicked') }, 'Click me');
@@ -27,7 +27,7 @@ After that, you can write `div(...)`, `button(...)`, `span(...)` directly in any
 Need the helpers on an object other than `window` (an isolated test scope, SSR)? Call `exposeTags(target)` explicitly — for normal apps the import alone is all you need:
 
 ```javascript
-import { exposeTags } from 'sigpro/tags';
+import { exposeTags } from 'ignajs/tags';
 
 const myScope = {};                // any object you own
 exposeTags(myScope);              // optional: custom target instead of window
@@ -38,7 +38,7 @@ myScope.div({ class: 'card' }, 'Hello'); // helpers live on myScope, not window
 If you prefer to avoid globals, use `h('div', ...)` — it's the underlying primitive and works identically:
 
 ```javascript
-import { h } from 'sigpro';
+import { h } from 'ignajs';
 
 h('div', { class: 'box' }, 'Hello');
 ```
@@ -74,7 +74,7 @@ Full list: `a`, `abbr`, `article`, `aside`, `audio`, `b`, `blockquote`, `br`, `b
 
 ```javascript
 div({ class: 'container', id: 'main' }, [
-  h1('Welcome to SigPro'),
+  h1('Welcome to ignaJS'),
   p('The zero-VDOM library.')
 ]);
 ```
@@ -162,7 +162,7 @@ UserCard({ id: 123 }, [h3('John Doe'), p('john@example.com')]);
 ### Reactive Component
 
 ```javascript
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const Counter = () => {
   const count = signal(0);
@@ -181,7 +181,7 @@ Note that the component function itself does **not** re-execute when `count` cha
 For intervals, sockets, third-party libraries, register a cleanup by returning a function from an `effect()`:
 
 ```javascript
-import { signal, effect } from 'sigpro';
+import { signal, effect } from 'ignajs';
 
 const Timer = () => {
   const time = signal(new Date().toLocaleTimeString());
@@ -227,7 +227,7 @@ Listeners are stored on the element (`el._cln`) and removed automatically when t
 
 | Goal | Code |
 | :--- | :--- |
-| Register tag helpers as globals | `import 'sigpro/tags';` |
+| Register tag helpers as globals | `import 'ignajs/tags';` |
 | Use a specific tag | `div(props, ...children)` |
 | Use only children | `div('Hello')` or `div([a, b])` |
 | Reactive attribute | `class: () => active() ? 'on' : 'off'` |

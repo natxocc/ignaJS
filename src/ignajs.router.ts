@@ -1,10 +1,10 @@
 /* ============================================================================
- * sigpro.router.ts — hash/history router (entry 'sigpro/router')
+ * ignajs.router.ts — hash/history router (entry 'ignajs/router')
  * Exports: router(), currentPath, routerParams, setRouterMode.
  * ========================================================================== */
 
-import { signal, effect, computed, h, untrack } from './sigpro.js';
-import type { Signal } from './sigpro.js';
+import { signal, effect, computed, h, untrack } from './ignajs.js';
+import type { Signal } from './ignajs.js';
 
 /** A route entry: path pattern and the component/node rendered for it. */
 export interface RouteDefinition {
@@ -89,7 +89,7 @@ if (hot) {
   hmrTick = signal(0);
   hmrRegistry = new Map();
 
-  (window as any).__sigpro_hmr_page__ = (url: string, component: any) => {
+  (window as any).__ignajs_hmr_page__ = (url: string, component: any) => {
     hmrRegistry!.set(url, component);
     hmrTick!(hmrTick!() + 1);
   };

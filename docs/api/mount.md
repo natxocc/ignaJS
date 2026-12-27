@@ -1,6 +1,6 @@
 # Application Mounter: `mount( )`
 
-The `mount` function is the entry point of your reactive world. It bridges the gap between your SigPro logic and the browser's real DOM by rendering a component into a target element and managing its full reactive lifecycle.
+The `mount` function is the entry point of your reactive world. It bridges the gap between your ignaJS logic and the browser's real DOM by rendering a component into a target element and managing its full reactive lifecycle.
 
 ## Function Signature
 
@@ -25,12 +25,12 @@ mount(
 ### 1. Main Application Entry Point
 
 ```javascript
-import { mount } from 'sigpro';
-import 'sigpro/tags';
+import { mount } from 'ignajs';
+import 'ignajs/tags';
 
 const App = () =>
   div({ class: 'app' }, [
-    h1('Hello SigPro'),
+    h1('Hello ignaJS'),
     button('Click me')
   ]);
 
@@ -42,8 +42,8 @@ const stop = mount(App, '#app');
 Mount small reactive components into static HTML pages.
 
 ```javascript
-import { signal, mount } from 'sigpro';
-import 'sigpro/tags';
+import { signal, mount } from 'ignajs';
+import 'ignajs/tags';
 
 const Counter = () => {
   const count = signal(0);
@@ -71,7 +71,7 @@ Note: mounting a static node is possible but unusual — `h()` already lets you 
 
 ## How It Works (Lifecycle & Cleanup)
 
-When you call `mount`, SigPro performs these steps:
+When you call `mount`, ignaJS performs these steps:
 
 1. **Resolve target**
    If `target` is a string, `document.querySelector(target)` finds the element. If it does not exist, `mount` returns a no-op function and does nothing — no error is thrown.
@@ -114,7 +114,7 @@ When the stop function is called, everything created under the mount scope is pu
 - All reactive child nodes created by passing functions as children.
 - All nested component scopes.
 
-> **You must clean up manually** for external resources not managed by SigPro: `setInterval`, `setTimeout`, WebSocket connections, third-party library instances, `IntersectionObserver`, etc.
+> **You must clean up manually** for external resources not managed by ignaJS: `setInterval`, `setTimeout`, WebSocket connections, third-party library instances, `IntersectionObserver`, etc.
 
 **How to register cleanup:** return a function from an `effect()`, or use `onMount()` — see [Effects](effects.md).
 
@@ -132,7 +132,7 @@ const App = () => {
 
 ## No Auto-Replace on Same Target
 
-SigPro does **not** track mounted targets in a registry. If you call `mount` twice on the same target:
+ignaJS does **not** track mounted targets in a registry. If you call `mount` twice on the same target:
 
 ```javascript noeval
 mount(LoginScreen, '#app');
@@ -174,8 +174,8 @@ Ten lines. No hidden registry in the core.
 ## Complete Example
 
 ```javascript
-import { signal, effect, mount } from 'sigpro';
-import 'sigpro/tags';
+import { signal, effect, mount } from 'ignajs';
+import 'ignajs/tags';
 
 const App = () => {
   const count = signal(0);

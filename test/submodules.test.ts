@@ -1,7 +1,7 @@
-// Submodule: sigpro/router (hash + history modes).
-import './helpers/dom.ts'; // must precede sigpro import (DOC captured at evaluation)
+// Submodule: ignajs/router (hash + history modes).
+import './helpers/dom.ts'; // must precede ignajs import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
-import { router, currentPath, routerParams, setRouterMode } from '../src/sigpro.router.ts';
+import { router, currentPath, routerParams, setRouterMode } from '../src/ignajs.router.ts';
 
 const doc = globalThis.document;
 

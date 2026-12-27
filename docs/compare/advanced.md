@@ -1,6 +1,6 @@
 # Advanced Examples
 
-Three harder examples, same rules as the [Simple Examples](simple.md) page: each framework is shown in its current idiomatic form — Vue 3 (`<script setup>`), React (hooks), Svelte 5 (runes). Every block shows the complete code needed to run that version (imports + component + entry point); SigPro blocks are plain JavaScript and **run live on this page**.
+Three harder examples, same rules as the [Simple Examples](simple.md) page: each framework is shown in its current idiomatic form — Vue 3 (`<script setup>`), React (hooks), Svelte 5 (runes). Every block shows the complete code needed to run that version (imports + component + entry point); ignaJS blocks are plain JavaScript and **run live on this page**.
 
 ## Todo App
 
@@ -165,7 +165,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal, computed } from 'sigpro';
+import { signal, computed } from 'ignajs';
 
 const text = signal('');
 const todos = signal([]);
@@ -298,7 +298,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const user = signal(null);
 const error = signal('');
@@ -319,7 +319,7 @@ mount(App, '#demo-cmp-fetch');
 
 ## Reusable Component
 
-A `Stepper` component used twice, each instance with its own state. React and Svelte pass callbacks as props; Vue uses props + emitted events; SigPro components are plain functions — you call them like functions, because that's all they are. No JSX, no `.svelte`/`.vue` files, no compiler step between your code and the DOM.
+A `Stepper` component used twice, each instance with its own state. React and Svelte pass callbacks as props; Vue uses props + emitted events; ignaJS components are plain functions — you call them like functions, because that's all they are. No JSX, no `.svelte`/`.vue` files, no compiler step between your code and the DOM.
 
 ```jsx
 // main.jsx
@@ -421,7 +421,7 @@ new App({ target: document.querySelector('#app') });
 
 ```javascript
 // main.js
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const Stepper = ({ value, onStep }) => div({ class: 'stepper' },
   button({ onclick: () => onStep(-1) }, '−'),
@@ -444,12 +444,12 @@ mount(App, '#demo-cmp-stepper');
 
 Non-blank lines you write, per example — every column counts the same categories (imports + component + entry point; file-separator comments excluded):
 
-| Example | Vue | React | Svelte | SigPro |
+| Example | Vue | React | Svelte | ignaJS |
 | :--- | ---: | ---: | ---: | ---: |
 | Todo app | 39 | 42 | 38 | 30 |
 | Fetching data | 25 | 17 | 17 | 13 |
 | Reusable component | 24 | 23 | 17 | 13 |
 
-The line counts are close — that's the point. The difference is what surrounds them: SigPro needs no compiler, no build step, no file conventions, and its core is **3.9 KB brotli**. Every SigPro block on this page is executing in your browser right now.
+The line counts are close — that's the point. The difference is what surrounds them: ignaJS needs no compiler, no build step, no file conventions, and its core is **3.9 KB brotli**. Every ignaJS block on this page is executing in your browser right now.
 
 Back to the basics → [Simple Examples](simple.md)

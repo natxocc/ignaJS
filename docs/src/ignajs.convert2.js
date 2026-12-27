@@ -1,8 +1,8 @@
-// sigpro.convert2.js
+// ignajs.convert2.js
 
 const names = ['div', 'button', 'span', 'p', 'a', 'input', 'ul', 'li', 'ol', 'img', 'script', 'style', 'h', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
-function sigpro2html(code) {
+function ignajs2html(code) {
     const BOOL = new Set(["allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer", "disabled", "formnovalidate", "hidden", "ismap", "itemscope", "loop", "multiple", "muted", "novalidate", "open", "playsinline", "readonly", "required", "reversed", "selected", "truespeed"]);
 
     const build = (tag, args) => {
@@ -52,10 +52,10 @@ function sigpro2html(code) {
 }
 
 const converter = () => {
-    const { signal } = window.SigPro;
+    const { signal } = window.ignaJS;
 
     const inS = signal(`div({ class: 'app' },
-  h1({ class: 'title' }, 'Hello SigPro'),
+  h1({ class: 'title' }, 'Hello ignaJS'),
   button({ onclick: () => alert('clicked') }, 'Click me')
 )`);
 
@@ -65,7 +65,7 @@ const converter = () => {
         if (!frame) return;
         let html;
         try {
-            html = sigpro2html(inS());
+            html = ignajs2html(inS());
         } catch (e) {
             html = "Error: " + e.message;
         }
@@ -89,9 +89,9 @@ const converter = () => {
     const btS = "padding:8px 16px;border:none;border-radius:4px;cursor:pointer;margin-right:8px;font-size:14px";
 
     return div({ style: "margin:20px auto;font-family:sans-serif" },
-        h1("SigPro → Live Preview"),
+        h1("ignaJS → Live Preview"),
         div({ style: "margin-bottom:10px" },
-            span({ style: "opacity:0.7;font-size:13px" }, "Escribe código SigPro a la izquierda y mira el resultado en vivo.")
+            span({ style: "opacity:0.7;font-size:13px" }, "Escribe código ignaJS a la izquierda y mira el resultado en vivo.")
         ),
         div({ style: "display:flex;gap:10px" },
             button({ style: btS + ";background:#3b82f6;color:#fff", onclick: render }, "Render"),
@@ -99,7 +99,7 @@ const converter = () => {
         ),
         div({ style: "display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;width:100%" },
             div({ style: "border:1px solid #ccc;border-radius:8px;padding:10px;display:flex;flex-direction:column" },
-                label({ style: "font-weight:bold;margin-bottom:8px" }, "SigPro"),
+                label({ style: "font-weight:bold;margin-bottom:8px" }, "ignaJS"),
                 textarea({
                     style: txS,
                     placeholder: "div({ class: 'app' }, h1('Hello'))",
@@ -119,5 +119,5 @@ const converter = () => {
     );
 };
 
-window.sigpro2html = sigpro2html;
+window.ignajs2html = ignajs2html;
 window.converter2 = converter;

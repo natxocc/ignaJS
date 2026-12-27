@@ -1,6 +1,6 @@
 # Manual Unmount: `unmount( )`
 
-The `unmount` function detaches a DOM node from the document and recursively cleans up every scope, effect, and event listener that SigPro attached to it or its descendants.
+The `unmount` function detaches a DOM node from the document and recursively cleans up every scope, effect, and event listener that ignaJS attached to it or its descendants.
 
 ## Signature
 
@@ -18,9 +18,9 @@ unmount(node: Node): void
 
 ## When You Need It
 
-SigPro manages cleanup automatically for anything created through `h()`, `mount()`, or the router. **You rarely call `unmount` directly.** The cases where you actually need it:
+ignaJS manages cleanup automatically for anything created through `h()`, `mount()`, or the router. **You rarely call `unmount` directly.** The cases where you actually need it:
 
-1. **You created a node outside `h()`** — with `document.createElement`, `innerHTML`, or from a third-party library — and SigPro has no reference to it.
+1. **You created a node outside `h()`** — with `document.createElement`, `innerHTML`, or from a third-party library — and ignaJS has no reference to it.
 2. **You're integrating a library that hands you a node** — Chart.js, Google Maps, a WYSIWYG editor — and you need to remove it cleanly.
 3. **You want to remove a subtree imperatively** without going through the reactive system.
 
@@ -44,7 +44,7 @@ After the cleanup, the node is detached from its parent with `parentNode.removeC
 ## Basic Usage
 
 ```javascript
-import { unmount } from 'sigpro';
+import { unmount } from 'ignajs';
 
 unmount(document.querySelector('.widget'));
 ```
@@ -58,7 +58,7 @@ If the argument is not a `Node` (e.g. `null`), the call is a no-op and nothing t
 The core case where `unmount` matters:
 
 ```javascript
-import { unmount } from 'sigpro';
+import { unmount } from 'ignajs';
 
 const el = document.createElement('div');
 el.textContent = 'Hand-made node';
@@ -72,13 +72,13 @@ unmount(el);
 
 Without `unmount`, `el.remove()` would detach the node but leave the listener attached to a node that's now garbage. The GC usually collects it, but if anything holds a reference to `el`, the listener stays alive and the closure it captures stays alive with it.
 
-> **Note:** `addEventListener` called directly on an element is **not** tracked by SigPro — `unmount` only runs `_cln` cleanups, and direct `addEventListener` calls don't register there. If you add listeners by hand, you own their removal. Use the `on()` helper below if you want `unmount` to handle them.
+> **Note:** `addEventListener` called directly on an element is **not** tracked by ignaJS — `unmount` only runs `_cln` cleanups, and direct `addEventListener` calls don't register there. If you add listeners by hand, you own their removal. Use the `on()` helper below if you want `unmount` to handle them.
 
 ---
 
 ## The `on()` Helper (Userland)
 
-If you're creating nodes outside `h()` and want SigPro's cleanup to cover their listeners, define a small `on` helper that writes to the element's `_cln` array — the same mechanism `h()` uses internally:
+If you're creating nodes outside `h()` and want ignaJS's cleanup to cover their listeners, define a small `on` helper that writes to the element's `_cln` array — the same mechanism `h()` uses internally:
 
 ```javascript
 export const on = (el, ev, fn) => {
@@ -92,7 +92,7 @@ export const on = (el, ev, fn) => {
 Now `unmount` will remove those listeners automatically:
 
 ```javascript
-import { unmount } from 'sigpro';
+import { unmount } from 'ignajs';
 import { on } from './on.js';
 
 const el = document.createElement('div');
@@ -111,10 +111,10 @@ unmount(el);
 
 ## Integration with External Libraries
 
-A chart library returns a canvas element you need to insert and later remove. Assuming the tag helpers are imported (`import 'sigpro/tags';`):
+A chart library returns a canvas element you need to insert and later remove. Assuming the tag helpers are imported (`import 'ignajs/tags';`):
 
 ```javascript
-import { unmount, effect, signal } from 'sigpro';
+import { unmount, effect, signal } from 'ignajs';
 
 const Chart = () => {
   const chart = signal(null);
@@ -136,7 +136,7 @@ const Chart = () => {
 };
 ```
 
-The `effect` handles the library's internal teardown. The `unmount` handles the DOM removal plus any listeners SigPro tracked on the wrapper. If the chart is inside a component that gets unmounted, both run automatically — you wouldn't call `unmount` yourself.
+The `effect` handles the library's internal teardown. The `unmount` handles the DOM removal plus any listeners ignaJS tracked on the wrapper. If the chart is inside a component that gets unmounted, both run automatically — you wouldn't call `unmount` yourself.
 
 ---
 
@@ -170,7 +170,7 @@ Order doesn't strictly matter, but cleaning up the small thing before the big th
 ## What `unmount` Does Not Do
 
 - **Does not remove siblings.** It removes the node and cleans up its subtree. Siblings are untouched.
-- **Does not stop external resources.** If an effect inside the subtree created a `setInterval`, the effect's cleanup runs (which should call `clearInterval`). But if you created the interval **outside** an effect, SigPro doesn't know about it. Return a cleanup from an effect to make it tracked.
+- **Does not stop external resources.** If an effect inside the subtree created a `setInterval`, the effect's cleanup runs (which should call `clearInterval`). But if you created the interval **outside** an effect, ignaJS doesn't know about it. Return a cleanup from an effect to make it tracked.
 - **Does not clear `ref` values.** If you passed `ref: { current: null }`, the object still points to the (now detached) node. Clear it yourself if needed.
 - **Does not affect other references.** If you hold a reference to the node in a variable, the variable still points to it. The node is just detached from the DOM.
 - **Does not run on the root of a component you still want.** Once unmounted, the component is gone. If you want to re-show it, create it again.
@@ -191,9 +191,9 @@ unmount(el);
 If a component was mounted into a detached container, its scope is still alive even if the container is not in the DOM. `unmount` handles it:
 
 ```javascript noeval
-import { unmount } from 'sigpro';
+import { unmount } from 'ignajs';
 
-const container = div({}, ...);   // with 'sigpro/tags' imported, or use h('div', ...)
+const container = div({}, ...);   // with 'ignajs/tags' imported, or use h('div', ...)
 document.body.appendChild(container);
 
 // Later:
@@ -205,12 +205,12 @@ unmount(container); // scopes are stopped, listeners removed
 When the toast library doesn't own the node you insert, clean it up yourself:
 
 ```javascript
-import { unmount, signal } from 'sigpro';
+import { unmount, signal } from 'ignajs';
 
 const toast = signal(null);
 
 const show = () => {
-  const el = div({ class: 'toast' }, 'Hello');   // with 'sigpro/tags' imported
+  const el = div({ class: 'toast' }, 'Hello');   // with 'ignajs/tags' imported
   document.body.appendChild(el);
   toast(el);
 
@@ -232,4 +232,4 @@ const show = () => {
 | Remove a node created by `h()` | Just let the parent dispose — no need to call `unmount` |
 | Remove a hand-made node | `unmount(el)` |
 | Stop the whole app | `const stop = mount(...); stop()` |
-| Clean up after a library | library's own destroy, then let SigPro's scope handle the rest |
+| Clean up after a library | library's own destroy, then let ignaJS's scope handle the rest |

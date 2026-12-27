@@ -20,12 +20,12 @@ jobs:
         --add-host git.natxocc.com:host-gateway
         --add-host gitea:host-gateway
       volumes:
-        - /volume1/docker/nginx/data/sigpro:/volume1/docker/nginx/data/sigpro
+        - /volume1/docker/nginx/data/ignajs:/volume1/docker/nginx/data/ignajs
 
     steps:
       - name: Clonar repositorio desde Gitea
         run: |
-          git clone --depth 1 --branch main https://git.natxocc.com/natxocc/sigpro.git source
+          git clone --depth 1 --branch main https://git.natxocc.com/natxocc/ignajs.git source
 
       - name: Instalar Bun
         uses: oven-sh/setup-bun@v1
@@ -40,7 +40,7 @@ jobs:
 
       - name: Copiar web generada a Nginx
         run: |
-          mkdir -p /volume1/docker/nginx/data/sigpro
-          rm -rf /volume1/docker/nginx/data/sigpro/*
-          cp -r source/docs-site/. /volume1/docker/nginx/data/sigpro/
-          chmod -R a+rX /volume1/docker/nginx/data/sigpro
+          mkdir -p /volume1/docker/nginx/data/ignajs
+          rm -rf /volume1/docker/nginx/data/ignajs/*
+          cp -r source/docs-site/. /volume1/docker/nginx/data/ignajs/
+          chmod -R a+rX /volume1/docker/nginx/data/ignajs

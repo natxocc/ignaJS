@@ -1,6 +1,6 @@
-/// <reference path="./sigpro.virtual.d.ts" />
+/// <reference path="./ignajs.virtual.d.ts" />
 /* ============================================================================
- * sigpro.ts — SigPro core entry ('sigpro')
+ * ignajs.ts — ignaJS core entry ('ignajs')
  * Fine-grained reactivity (alien-signals class push-pull graph) plus the h()
  * DOM renderer.
  * ========================================================================== */
@@ -22,7 +22,7 @@ export type ReadonlySignal<T> = () => T;
 export type PropValue<T = any> = T | (() => T);
 
 /**
- * Props accepted by `h()` and the tag helpers installed by importing 'sigpro/tags'.
+ * Props accepted by `h()` and the tag helpers installed by importing 'ignajs/tags'.
  *
  * Special keys:
  * - `ref`: function or `{ current }` object, receives the element once.
@@ -73,7 +73,7 @@ export type Component<P extends object = any> = (
 ) => Node | Node[] | null;
 
 // Router types are also exported from this entry (legacy surface).
-export type { RouteDefinition, RouterStatic } from './sigpro.router.js';
+export type { RouteDefinition, RouterStatic } from './ignajs.router.js';
 
 // ============================================================================
 // Error handling
@@ -94,7 +94,7 @@ export function reportError(err: unknown, where?: unknown): void {
   if (errorHandler) {
     try { errorHandler(err, where); } catch { }
   } else {
-    console.error('[sigpro] error in', where, err);
+    console.error('[ignajs] error in', where, err);
   }
 }
 
@@ -294,7 +294,7 @@ export function computed<T>(getter: (oldValue?: T) => T): ReadonlySignal<T> {
  */
 export function effect(fn: () => void | (() => void)): () => void {
   if (typeof fn !== 'function') {
-    console.error('[sigpro] effect() expects a function, got', typeof fn);
+    console.error('[ignajs] effect() expects a function, got', typeof fn);
     return () => { };
   }
   const e: any = {
@@ -582,7 +582,7 @@ export function local<T>(key: string, initial: T): Signal<T> {
 }
 
 // ============================================================================
-// DOM rendering — h(), mount/unmount (tag helpers: sigpro/tags)
+// DOM rendering — h(), mount/unmount (tag helpers: ignajs/tags)
 // URL attributes are sanitised (http/https/mailto/tel/blob only), innerHTML /
 // outerHTML / srcdoc are ignored, event listeners are tracked and cleaned up
 // with their node.
@@ -713,7 +713,7 @@ export function h<P extends object>(tag: Component<P>, props?: P | Child | null,
 export function h(tag: Node): Node;
 export function h(tag: any, props: any = {}, ...children: any[]): any {
   if (tag == null) {
-    console.error('[sigpro] h() called with no tag');
+    console.error('[ignajs] h() called with no tag');
     return DOC.createComment('invalid tag');
   }
 
@@ -743,7 +743,7 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
   }
 
   if (typeof tag !== 'string') {
-    console.error('[sigpro] h() tag must be string or function, got', typeof tag);
+    console.error('[ignajs] h() tag must be string or function, got', typeof tag);
     return DOC.createComment('invalid tag');
   }
 

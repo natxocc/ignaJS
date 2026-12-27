@@ -200,7 +200,7 @@ If you *want* the callback to re-run when another signal changes, use `effect` d
 `watch` is **narrower** than `effect`. It only gives you `(nuevo, viejo)` values. If you need to do something on every read, or want cleanup semantics per run, use `effect`:
 
 ```javascript
-import { effect } from 'sigpro';
+import { effect } from 'ignajs';
 
 effect(() => {
   const id = setInterval(() => console.log('tick'), 1000);
@@ -212,10 +212,10 @@ effect(() => {
 
 ## Synchronous Flush
 
-SigPro flushes effects **synchronously** by default. A signal write triggers dependent effects (including `watch` callbacks) before the next line of code runs.
+ignaJS flushes effects **synchronously** by default. A signal write triggers dependent effects (including `watch` callbacks) before the next line of code runs.
 
 ```javascript
-import { signal, watch } from 'sigpro';
+import { signal, watch } from 'ignajs';
 
 const a = signal(0);
 
@@ -231,7 +231,7 @@ console.log('after');
 If you want to batch multiple writes into a single flush, use `batch`:
 
 ```javascript
-import { signal, batch, watch } from 'sigpro';
+import { signal, batch, watch } from 'ignajs';
 
 const a = signal(0);
 const b = signal(0);
@@ -272,7 +272,7 @@ batch(() => {
 ## Complete Example
 
 ```javascript
-import { signal, computed, watch, batch } from 'sigpro';
+import { signal, computed, watch, batch } from 'ignajs';
 
 const count = signal(0);
 const step  = signal(1);

@@ -1,10 +1,10 @@
 # Global State Management: Atomic & Modular
 
-SigPro leverages the native power and efficiency of **signals** to create robust global stores with **zero complexity**. While other frameworks force you into heavy libraries and rigid boilerplate (Redux, Pinia, or Svelte stores), SigPro treats "the store" as a simple architectural choice: **defining a signal outside of a component.**
+ignaJS leverages the native power and efficiency of **signals** to create robust global stores with **zero complexity**. While other frameworks force you into heavy libraries and rigid boilerplate (Redux, Pinia, or Svelte stores), ignaJS treats "the store" as a simple architectural choice: **defining a signal outside of a component.**
 
 ## Modular Organization (Zero Constraints)
 
-You are not restricted to a single `store.js`. You can organize your state by **feature**, **domain**, or **page**. Since a SigPro store is just a standard JavaScript module exporting signals, you can name your files whatever you like (`auth.js`, `cart.js`, `settings.js`) to keep your logic clean.
+You are not restricted to a single `store.js`. You can organize your state by **feature**, **domain**, or **page**. Since a ignaJS store is just a standard JavaScript module exporting signals, you can name your files whatever you like (`auth.js`, `cart.js`, `settings.js`) to keep your logic clean.
 
 ### 1. File-Based Stores (`<any-name>.js`)
 
@@ -12,7 +12,7 @@ Creating a dedicated file allows you to export only what you need. This modulari
 
 ```javascript
 // auth.js
-import { signal, computed, local } from 'sigpro';
+import { signal, computed, local } from 'ignajs';
 
 // A simple global signal
 export const user = signal({ name: "Guest", loggedIn: false });
@@ -26,11 +26,11 @@ export const welcomeMessage = computed(() => `Welcome back, ${user().name}!`);
 
 ### 2. Cross-Component Consumption
 
-Once exported, these signals act as a **single source of truth**. SigPro ensures that if a signal changes in one file, every component importing it across the entire app updates **atomically** without a full re-render.
+Once exported, these signals act as a **single source of truth**. ignaJS ensures that if a signal changes in one file, every component importing it across the entire app updates **atomically** without a full re-render.
 
 ```javascript
 // Profile.js
-import 'sigpro/tags';
+import 'ignajs/tags';
 import { user } from "./auth.js";
 
 const Profile = () => div({}, [
@@ -51,13 +51,13 @@ const Navbar = () => nav({ class: () => theme() }, [
 ]);
 ```
 
-> The `div`, `h2`, `button`, `nav`, and `span` helpers are available as globals after `import 'sigpro/tags';`.
+> The `div`, `h2`, `button`, `nav`, and `span` helpers are available as globals after `import 'ignajs/tags';`.
 
 ---
 
-## Why SigPro Stores Are Superior
+## Why ignaJS Stores Are Superior
 
-| Feature               | SigPro                          | Redux / Pinia / Svelte          |
+| Feature               | ignaJS                          | Redux / Pinia / Svelte          |
 | :-------------------- | :------------------------------ | :------------------------------ |
 | **Boilerplate**       | **0%** (just a variable)        | High (actions, reducers, stores)|
 | **Organization**      | **Unlimited** (any filename)    | Often strictly "store" files    |
@@ -70,10 +70,10 @@ const Navbar = () => nav({ class: () => theme() }, [
 
 ## The Persistence Advantage
 
-The magic of SigPro's `local(key, value)` is that it works identically for local and global states. By wrapping the signal with `local`, your modular store survives browser refreshes automatically. No manual `localStorage.getItem` or `JSON.parse` logic is ever required.
+The magic of ignaJS's `local(key, value)` is that it works identically for local and global states. By wrapping the signal with `local`, your modular store survives browser refreshes automatically. No manual `localStorage.getItem` or `JSON.parse` logic is ever required.
 
 ```javascript
-import { local } from 'sigpro';
+import { local } from 'ignajs';
 
 // This single line creates a global, reactive,
 // and persistent store for a shopping cart.
@@ -99,7 +99,7 @@ export const cart = local("session-cart", []);
 
 ```javascript
 // store/todos.js
-import { signal, computed, local } from 'sigpro';
+import { signal, computed, local } from 'ignajs';
 
 export const todos = local("todos", []);
 export const filter = signal("all");
@@ -122,8 +122,8 @@ export const filteredTodos = computed(() => {
 
 ```javascript
 // components/TodoApp.js
-import { mount, signal } from 'sigpro';
-import 'sigpro/tags';
+import { mount, signal } from 'ignajs';
+import 'ignajs/tags';
 import { filteredTodos, addTodo, toggleTodo, filter } from "../store/todos.js";
 
 // Signal local al componente para el texto del input.

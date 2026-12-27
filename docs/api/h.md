@@ -1,6 +1,6 @@
 # Hyperscript Function: `h( )`
 
-The `h` function is the **core DOM builder** of SigPro. It creates DOM elements from a tag name, props, and children. The global tag helpers (`div()`, `button()`, etc.) are thin wrappers around `h`, so anything you can do with them you can do with `h` directly — and vice versa.
+The `h` function is the **core DOM builder** of ignaJS. It creates DOM elements from a tag name, props, and children. The global tag helpers (`div()`, `button()`, etc.) are thin wrappers around `h`, so anything you can do with them you can do with `h` directly — and vice versa.
 
 ## Function Signature
 
@@ -41,7 +41,7 @@ h('button', { class: 'btn', onclick: () => alert('clicked') }, 'Click me');
 Children can be a single node, an array, or a mix. They are appended in order.
 
 ```javascript
-import { h } from 'sigpro';
+import { h } from 'ignajs';
 
 h('div', { class: 'container' }, [
   h('h1', {}, 'Title'),
@@ -54,8 +54,8 @@ h('div', { class: 'container' }, [
 Pass a **function** as a child. It re-evaluates whenever any signal inside changes. On each run, the previous nodes are cleaned up (via `cleanupNode`) and removed, then the new nodes are inserted before the anchor comment. No diffing, no virtual tree.
 
 ```javascript
-import { signal } from 'sigpro';
-import 'sigpro/tags';
+import { signal } from 'ignajs';
+import 'ignajs/tags';
 
 const count = signal(0);
 
@@ -70,7 +70,7 @@ div({}, [
 Pass a function as an attribute value to keep it dynamic. The effect re-runs on dependency change and updates the DOM directly.
 
 ```javascript
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const theme = signal('dark');
 
@@ -79,12 +79,12 @@ div({ class: () => `box ${theme()}` }, 'Themed box');
 
 ### 5. Form Inputs
 
-SigPro offers two ways to bind form inputs to signals: the explicit pattern (wire both directions yourself) and the `bind` prop (auto-detects the input type).
+ignaJS offers two ways to bind form inputs to signals: the explicit pattern (wire both directions yourself) and the `bind` prop (auto-detects the input type).
 
 **Explicit** — works identically for `input`, `textarea`, `select`, checkboxes, and radio groups. Deliberate and clear; breaks down the moment you need parse, format, or validation logic.
 
 ```javascript
-import { signal } from 'sigpro';
+import { signal } from 'ignajs';
 
 const name = signal('');
 
@@ -137,7 +137,7 @@ input({ onkeydown: e => { if (e.key === 'Enter') submit(e); } });
 form({ onsubmit: e => { e.preventDefault(); save(); } });
 ```
 
-Need `preventDefault`, key filtering, or debouncing? Write a tiny helper function and compose it — see the [Event Helpers](utils.md) guide for ready-made one-liners (`prevent`, `stop`, `self`, `once`, `onKey`, `debounce`, `throttle`). They live in **your** code, not in SigPro:
+Need `preventDefault`, key filtering, or debouncing? Write a tiny helper function and compose it — see the [Event Helpers](utils.md) guide for ready-made one-liners (`prevent`, `stop`, `self`, `once`, `onKey`, `debounce`, `throttle`). They live in **your** code, not in ignaJS:
 
 ```javascript noeval
 const prevent = fn => e => { e.preventDefault(); fn(e); };
@@ -201,7 +201,7 @@ div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 | :--- | :--- | :--- |
 | **Dynamic tag names** | ✅ `h(tagName, ...)` | ❌ Must know tag name at write time |
 | **Explicit style** | More verbose | Cleaner, DSL-like |
-| **Availability** | Import from `sigpro` | Global on `window` after `import 'sigpro/tags';` (not a named export) |
+| **Availability** | Import from `ignajs` | Global on `window` after `import 'ignajs/tags';` (not a named export) |
 | **Performance** | Identical | Identical (helpers call `h` internally) |
 
 > **Recommendation:** Use tag helpers (`div()`, `button()`, etc.) for most cases — they are shorter and more readable. Use `h` directly only when the tag name is dynamic. Full details of the helpers (activation, complete list): [Tags](tags.md).
@@ -211,8 +211,8 @@ div({ ref: el => { el.innerHTML = trustedHtmlString; } });
 ## Complete Example
 
 ```javascript
-import { signal, mount, h } from 'sigpro';
-import 'sigpro/tags';
+import { signal, mount, h } from 'ignajs';
+import 'ignajs/tags';
 
 const dynamicTag = signal('h1');
 

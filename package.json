@@ -1,53 +1,53 @@
 {
-  "name": "sigpro",
+  "name": "ignajs",
   "version": "1.0.2",
   "type": "module",
   "license": "MIT",
   "author": {
     "name": "NatxoCC",
-    "email": "sigpro@natxocc.com",
-    "url": "https://sigpro.natxocc.com"
+    "email": "ignajs@natxocc.com",
+    "url": "https://ignajs.natxocc.com"
   },
-  "main": "./dist/sigpro.js",
-  "module": "./dist/sigpro.js",
-  "types": "./dist/sigpro.d.ts",
+  "main": "./dist/ignajs.js",
+  "module": "./dist/ignajs.js",
+  "types": "./dist/ignajs.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/sigpro.d.ts",
-      "import": "./dist/sigpro.js",
-      "default": "./dist/sigpro.js"
+      "types": "./dist/ignajs.d.ts",
+      "import": "./dist/ignajs.js",
+      "default": "./dist/ignajs.js"
     },
     "./router": {
-      "types": "./dist/sigpro.router.d.ts",
-      "import": "./dist/sigpro.router.js",
-      "default": "./dist/sigpro.router.js"
+      "types": "./dist/ignajs.router.d.ts",
+      "import": "./dist/ignajs.router.js",
+      "default": "./dist/ignajs.router.js"
     },
     "./tags": {
-      "types": "./dist/sigpro.tags.d.ts",
-      "import": "./dist/sigpro.tags.js",
-      "default": "./dist/sigpro.tags.js"
+      "types": "./dist/ignajs.tags.d.ts",
+      "import": "./dist/ignajs.tags.js",
+      "default": "./dist/ignajs.tags.js"
     },
     "./vite": {
-      "types": "./dist/sigpro.vite.d.ts",
-      "import": "./dist/sigpro.vite.js",
-      "default": "./dist/sigpro.vite.js"
+      "types": "./dist/ignajs.vite.d.ts",
+      "import": "./dist/ignajs.vite.js",
+      "default": "./dist/ignajs.vite.js"
     }
   },
   "files": [
     "dist/"
   ],
-  "homepage": "https://sigpro.natxocc.com/#/",
+  "homepage": "https://ignajs.natxocc.com/#/",
   "sideEffects": false,
   "engines": {
     "node": ">=18"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/natxocc/sigpro"
+    "url": "https://github.com/natxocc/ignajs"
   },
   "bugs": {
-    "url": "https://github.com/natxocc/sigpro/issues",
-    "email": "sigpro@natxocc.com"
+    "url": "https://github.com/natxocc/ignajs/issues",
+    "email": "ignajs@natxocc.com"
   },
   "scripts": {
     "test": "bun test",
@@ -69,7 +69,7 @@
     "frontend",
     "spa",
     "lightweight",
-    "sigpro"
+    "ignajs"
   ],
   "devDependencies": {
     "@types/node": "^26.6.12",

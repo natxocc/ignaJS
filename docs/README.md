@@ -1,22 +1,22 @@
 <div class="hero">
-  <img src="./logo.svg" alt="SigPro logo" width="160" height="160" />
-  <h1><span class="gradient-text">SigPro</span></h1>
+  <img src="./logo.svg" alt="ignaJS logo" width="160" height="160" />
+  <h1><span class="gradient-text">ignaJS</span></h1>
   <p class="tagline"><strong>Atomic Unified Reactive Engine.</strong> The efficiency of direct DOM manipulation with the elegance of functional reactivity.</p>
   <div class="hero-actions">
     <a href="#/install" class="btn btn-primary">Get Started →</a>
-    <a href="https://github.com/natxocc/sigpro" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
+    <a href="https://github.com/natxocc/ignajs" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
   </div>
 </div>
 
 ## Kill the Bloat.
 
-Stop shipping 100KB of "Framework" for 2KB of business logic. SigPro gives you the tools to build ultra-fast, modern apps with **true vanilla performance**.
+Stop shipping 100KB of "Framework" for 2KB of business logic. ignaJS gives you the tools to build ultra-fast, modern apps with **true vanilla performance**.
 
 ## Functional DOM Construction
 
-SigPro replaces slow template parsing with high-efficiency function calls. While other frameworks force the browser to parse strings of HTML or execute complex JSX transformations, SigPro uses a direct functional approach.
+ignaJS replaces slow template parsing with high-efficiency function calls. While other frameworks force the browser to parse strings of HTML or execute complex JSX transformations, ignaJS uses a direct functional approach.
 
-| Feature | Standard HTML / JSX | SigPro Functional |
+| Feature | Standard HTML / JSX | ignaJS Functional |
 | --- | --- | --- |
 | Syntax | `<div>Hello</div>` | `div("Hello")` (or `h('div', "Hello")`) |
 | Processing | Parse → Diff → Patch | Direct API call |
@@ -39,23 +39,23 @@ SigPro replaces slow template parsing with high-efficiency function calls. While
 
 <p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · Under 4 KB</p>
 
-## SigProUI
+## ignaUI
 
-Need ready-made components? **SigProUI** is a self-styling component library built on SigPro: buttons, forms, dialogs, tables, charts and more, with zero CSS frameworks.
+Need ready-made components? **ignaUI** is a self-styling component library built on ignaJS: buttons, forms, dialogs, tables, charts and more, with zero CSS frameworks.
 
 ```bash
-npm install sigproui
+npm install ignaui
 ```
 
-- [Documentation & demos](https://sigproui.natxocc.com/#/)
-- [Source code](https://github.com/natxocc/sigproui)
+- [Documentation & demos](https://ignaui.natxocc.com/#/)
+- [Source code](https://github.com/natxocc/ignaui)
 
 ## VS Code Extension
 
 Syntax highlighting and snippets for `div()`, `span()`, `input()`, `h()` and the rest of the render functions, right inside JavaScript and TypeScript. No build step, no server — just a TextMate grammar injected into the JS/TS grammar. Published on **Open VSX**, the open registry for VS Code extensions.
 
-- [Install on Open VSX](https://open-vsx.org/extension/natxocc/sigpro-vscode)
-- [Source code](https://github.com/natxocc/sigpro-vscode)
+- [Install on Open VSX](https://open-vsx.org/extension/natxocc/ignajs-vscode)
+- [Source code](https://github.com/natxocc/ignajs-vscode)
 
 ---
 

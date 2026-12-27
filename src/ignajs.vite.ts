@@ -1,6 +1,6 @@
 /* ============================================================================
- * sigpro.vite.ts — file-based routing Vite plugin (entry 'sigpro/vite')
- * Exports: sigproRouter(). Generates the virtual module 'virtual:sigpro-routes'
+ * ignajs.vite.ts — file-based routing Vite plugin (entry 'ignajs/vite')
+ * Exports: ignajsRouter(). Generates the virtual module 'virtual:ignajs-routes'
  * from a pages directory ([param].js → :param, [...rest].js → *, files starting
  * with '_' and *.store.* excluded) and wires HMR for page edits.
  * ========================================================================== */
@@ -12,13 +12,13 @@ import path from "path";
  * File-based routes Vite plugin (returns a Vite plugin object). Scans
  * `pagesDir` (default `src/pages`) for .js/.jsx/.ts/.tsx files, skipping names
  * starting with `_` and any file containing `.store.`. Generates the virtual
- * module `virtual:sigpro-routes` exporting `routes`; `[param].js` becomes
+ * module `virtual:ignajs-routes` exporting `routes`; `[param].js` becomes
  * `:param`, `[...rest].js` becomes `*`, and a catch-all 404 route is appended.
  * Page files also get HMR wiring (full-reload on add/unlink, hot-swap of the
  * active page in dev).
  */
-export function sigproRouter({ pagesDir = "src/pages" }: { pagesDir?: string } = {}): any {
-  const virtualModuleId = "virtual:sigpro-routes";
+export function ignajsRouter({ pagesDir = "src/pages" }: { pagesDir?: string } = {}): any {
+  const virtualModuleId = "virtual:ignajs-routes";
   const resolvedVirtualModuleId = "\0" + virtualModuleId;
 
   const root = process.cwd();
@@ -100,7 +100,7 @@ export function sigproRouter({ pagesDir = "src/pages" }: { pagesDir?: string } =
   };
 
   return {
-    name: "sigpro-router",
+    name: "ignajs-router",
     resolveId(id: string) {
       if (id === virtualModuleId) return resolvedVirtualModuleId;
     },
@@ -121,9 +121,9 @@ export function sigproRouter({ pagesDir = "src/pages" }: { pagesDir?: string } =
 ;
 if (import.meta.hot) {
   import.meta.hot.accept((newMod) => {
-    if (newMod && typeof window !== 'undefined' && window.__sigpro_hmr_page__) {
+    if (newMod && typeof window !== 'undefined' && window.__ignajs_hmr_page__) {
       Promise.resolve().then(() => {
-        window.__sigpro_hmr_page__(${JSON.stringify(url)}, newMod.default ?? newMod);
+        window.__ignajs_hmr_page__(${JSON.stringify(url)}, newMod.default ?? newMod);
       });
     }
   });
@@ -156,12 +156,12 @@ if (import.meta.hot) {
 /*
 
 import { defineConfig } from "vite";
-import { sigproRouter } from "sigpro/vite";
+import { ignajsRouter } from "ignajs/vite";
 
 const dev = process.env.NODE_ENV === "development";
 
 export default defineConfig({
-  plugins: [sigproRouter({ pagesDir: "src/pages" }), tailwindcss()],
+  plugins: [ignajsRouter({ pagesDir: "src/pages" }), tailwindcss()],
 });
 
 */
@@ -172,7 +172,7 @@ export default defineConfig({
 
 /*
 
-import { mount } from 'sigpro'
+import { mount } from 'ignajs'
 import App from './pages/App.js'
 
 let dispose = mount(App, '#root')
