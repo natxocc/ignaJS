@@ -2,9 +2,9 @@
 
 Blazing fast, zero-overhead, vanilla JS renderer with atomic reactivity.
 
-[![npm version](https://img.shields.io/npm/v/sigpro.svg)](https://www.npmjs.com/package/sigpro)
+[![npm version](https://img.shields.io/npm/v/ignajs.svg)](https://www.npmjs.com/package/ignajs)
 ![js size](https://img.shields.io/badge/js_size-~4_kB_brotli-blue)
-[![license](https://img.shields.io/npm/l/sigpro)](https://github.com/natxocc/sigpro/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/ignajs)](https://github.com/natxocc/ignajs/blob/main/LICENSE)
 
 ---
 
@@ -38,8 +38,8 @@ Create reactive, persistent components with a syntax that feels like Vanilla JS,
 ```
 
 ```javascript
-import { signal, computed, local, mount } from "sigpro";
-import { exposeTags } from "sigpro/tags";
+import { signal, computed, local, mount } from "ignajs";
+import { exposeTags } from "ignajs/tags";
 
 exposeTags();
 
@@ -71,7 +71,7 @@ mount(Counter, "#app");
 import {
   signal, computed, effect, onMount, onError,
   batch, untrack, watch, local
-} from "sigpro";
+} from "ignajs";
 
 const count = signal(0);
 count();        // read
@@ -113,8 +113,8 @@ theme("dark");  // stored, survives reloads
 ### Rendering
 
 ```javascript
-import { h, mount } from "sigpro";
-import { exposeTags } from "sigpro/tags";
+import { h, mount } from "ignajs";
+import { exposeTags } from "ignajs/tags";
 
 exposeTags(); // → window.div, window.span, window.button, etc.
 
@@ -153,7 +153,7 @@ SVG tags are detected automatically. `class`, `style`, and every attribute go th
 ### Router
 
 ```javascript
-import { router } from "sigpro/router";
+import { router } from "ignajs/router";
 
 const App = router([
   { path: "/",          component: Home },
@@ -187,30 +187,30 @@ router.path(); // current path
 ## Quick Start
 
 ```bash
-npm install sigpro
+npm install ignajs
 
 or
 
-bun install sigpro
+bun install ignajs
 ```
 
 **With Vite:**
 ```bash
 npm create vite@latest my-app -- --template vanilla
 cd my-app
-npm install sigpro
+npm install ignajs
 ```
 
 **Or without build tools (Native ES Modules):**
 ```html
 <script type="module">
-  import { signal, mount } from "https://esm.sh/sigpro";
-  import { exposeTags } from "https://esm.sh/sigpro/tags";
+  import { signal, mount } from "https://esm.sh/ignajs";
+  import { exposeTags } from "https://esm.sh/ignajs/tags";
   // ...
 </script>
 ```
 
-> **Note:** subpath imports (`sigpro/router`, `sigpro/tags`) require a CDN that resolves export maps — use [esm.sh](https://esm.sh). jsdelivr does not resolve them.
+> **Note:** subpath imports (`ignajs/router`, `ignajs/tags`) require a CDN that resolves export maps — use [esm.sh](https://esm.sh). jsdelivr does not resolve them.
 
 -----
 
