@@ -1,13 +1,12 @@
-# Signals, Computed & Persistent State
+# Signals & Computed
 
-ignaJS's reactivity is built on **three explicit primitives**: `signal()`, `computed()`, and `local()`. Together they cover writable state, derived state, and persisted state. For complex nested objects you **compose signals** — no proxies, no `$$()`, no magic.
+ignaJS's reactivity is built on **two explicit primitives**: `signal()` for writable state and `computed()` for derived state. For complex nested objects you **compose signals** — no proxies, no magic.
 
-## Function Signatures
+## Function signatures
 
 ```typescript
 signal<T>(initialValue: T): Signal<T>
-computed<T>(getter: () => T): () => T
-local<T>(key: string, initial: T): Signal<T>
+computed<T>(getter: (oldValue?: T) => T): () => T
 
 interface Signal<T> {
   (): T;
@@ -15,224 +14,174 @@ interface Signal<T> {
 }
 ```
 
-| Function | Purpose | Persistence |
-| :--- | :--- | :--- |
-| **`signal(v)`** | Writable state. | No |
-| **`computed(fn)`** | Read-only derived value. Lazy. | No |
-| **`local(key, v)`** | Writable state persisted to `localStorage`. | Yes (JSON) |
+| Function | Purpose |
+| :--- | :--- |
+| **`signal(v)`** | Writable state. |
+| **`computed(fn)`** | Read-only derived value. Lazy. |
 
 > **No updater functions.** Signals accept a plain value, not a `(prev) => next` callback. To update based on the previous value, read first, then write: `list([...list(), newItem])`. This is deliberate — the setter has zero dispatch overhead and stays predictable.
 
 ---
 
-## Usage Patterns
+## Usage patterns
 
-### 1. Simple State — `signal(value)`
+### 1. Simple state — `signal(value)`
 
 Creates a writable signal. Returns a function that is both **getter** and **setter**.
 
-<div id="demo-signal-simple"></div>
+```javascript noeval
+const count = signal(0);
 
-```javascript
-{
-  const count = signal(0);
-  const App = () => div({ class: "example" }, [
-    p(() => `Count: ${count()}`),
-    button({ onclick: () => count(count() + 1) }, "+1")
-  ]);
-  mount(App, '#demo-signal-simple'), 50);;
-}
+const App = () => div({ class: "example" }, [
+  p({}, () => `Count: ${count()}`),
+  button({ onclick: () => count(count() + 1) }, "+1")
+]);
+
+mount(App, '#app');
 ```
 
-### 2. Persistent State — `local(key, initial)`
+### 2. Computed (derived) state — `computed(fn)`
 
-Creates a signal that syncs with `localStorage`. The value is JSON-serialized. On load, the stored value takes priority over the initial one.
+Creates a **lazy** read-only value. It recomputes on read and only when its dependencies actually changed. If nothing downstream depends on it, nothing runs. On re-evaluation the getter receives the previous value as 1st argument.
 
-<div id="demo-signal-persist"></div>
+```javascript noeval
+const price = signal(100);
+const tax = signal(0.21);
+const total = computed(() => price() * (1 + tax()));
 
-```javascript
-{
-  const theme = local("theme-persist-demo", "light");
-  const App = () => div([
-    p(() => `Current theme: ${theme()}`),
-    button({
-      onclick: () => theme(theme() === "light" ? "dark" : "light")
-    }, "Toggle theme")
-  ]);
-  mount(App, '#demo-signal-persist'), 50);;
-}
+const App = () => div({}, [
+  p({}, () => `Price: €${price()}`),
+  p({}, () => `Tax rate: ${tax() * 100}%`),
+  p({}, () => `Total: €${total().toFixed(2)}`),
+  button({ onclick: () => price(price() + 10) }, "+€10"),
+  button({ onclick: () => price(price() - 10) }, "-€10")
+]);
+
+mount(App, '#app');
 ```
 
-> **Cleanup contract.** `local()` creates an internal `effect` that writes to `localStorage` on every change of the returned signal. Inside a component, that effect is disposed on unmount. **Outside any scope** (module top-level, `setTimeout`, event handler), the effect lives forever — one effect per `local()` call. Call `local()` once per key and reuse the returned signal. Do **not** call `local()` inside a function that runs multiple times — each call creates a new signal and a new effect on the same key, which is a silent leak.
-
-### 3. Computed (Derived) State — `computed(fn)`
-
-Creates a **lazy** read-only value. It recomputes on read and only when its dependencies actually changed. If nothing downstream depends on it, nothing runs.
-
-<div id="demo-signal-computed"></div>
-
-```javascript
-{
-  const price = signal(100);
-  const tax = signal(0.21);
-  const total = computed(() => price() * (1 + tax()));
-
-  const App = () => div([
-    p(() => `Price: €${price()}`),
-    p(() => `Tax rate: ${tax() * 100}%`),
-    p(() => `Total: €${total().toFixed(2)}`),
-    button({ onclick: () => price(price() + 10) }, "+€10"),
-    button({ onclick: () => price(price() - 10) }, "-€10")
-  ]);
-  mount(App, '#demo-signal-computed'), 50);;
-}
-```
-
-Note: `computed` is **not** a signal. It's a read-only getter with no setter. If you need to write, you write to the underlying signals.
+`computed` is **not** a signal. It's a read-only getter with no setter. If you need to write, write to the underlying signals.
 
 ---
 
-## Updating Based on the Previous Value
+## Updating based on the previous value
 
 Signals do not accept updater callbacks. To update based on the current value, **read it, compute the next value, then write it**:
 
-<div id="demo-signal-updater"></div>
+```javascript noeval
+const list = signal(["A", "B"]);
 
-```javascript
-{
-  const list = signal(["A", "B"]);
-  const App = () => div([
-    ul(() => list().map(item => li(item))),
-    button({ onclick: () => list([...list(), "C"]) }, "Add C")
-  ]);
-  mount(App, '#demo-signal-updater'), 50);;
-}
+const App = () => div({}, [
+  ul({}, () => list().map(item => li({}, item))),
+  button({ onclick: () => list([...list(), "C"]) }, "Add C")
+]);
+
+mount(App, '#app');
 ```
 
-For an increment, the pattern is the same: `count(count() + 1)`. Since a signal write is synchronous and effects flush synchronously (unless inside `batch`), reading the current value right before writing is safe and always reflects the latest state.
-
-If you need to make multiple writes and want to read the updated values in between, wrap them in `batch(() => { ... })` — signals inside a batch still return their latest value on read.
+For an increment, the pattern is the same: `count(count() + 1)`. A signal write is synchronous and effects flush synchronously, so reading the current value right before writing is safe and always reflects the latest state.
 
 ---
 
-## Composing Signals for Complex State
+## Composing signals for complex state
 
 For nested objects, **compose signals** instead of using magic proxies. This gives you explicit control over reactivity and memory.
 
-### 1. Simple Object
+### 1. Simple object
 
-<div id="demo-compose-simple"></div>
+```javascript noeval
+const count = signal(0);
+const name = signal("Juan");
 
-```javascript
-{
-  const count = signal(0);
-  const name = signal("Juan");
+// Optional: a derived combined value
+const state = computed(() => ({ count: count(), name: name() }));
 
-  // Optional: a derived combined value
-  const state = computed(() => ({ count: count(), name: name() }));
+const App = () => div({}, [
+  p({}, () => `Count: ${count()}, Name: ${name()}`),
+  button({ onclick: () => count(count() + 1) }, "Increment count"),
+  button({ onclick: () => name(name() === "Juan" ? "Ana" : "Juan") }, "Toggle name")
+]);
 
-  const App = () => div([
-    p(() => `Count: ${count()}, Name: ${name()}`),
-    button({ onclick: () => count(count() + 1) }, "Increment count"),
-    button({
-      onclick: () => name(name() === "Juan" ? "Ana" : "Juan")
-    }, "Toggle name")
-  ]);
-  mount(App, '#demo-compose-simple'), 50);;
-}
+mount(App, '#app');
 ```
 
-### 2. Deeply Nested State
+### 2. Deeply nested state
 
-<div id="demo-compose-deep"></div>
+```javascript noeval
+const profileName = signal("Juan");
+const profileCity = signal("Madrid");
+const profileZip  = signal("28001");
 
-```javascript
-{
-  const profileName = signal("Juan");
-  const profileCity = signal("Madrid");
-  const profileZip  = signal("28001");
+const fullAddress = computed(() => `${profileCity()}, ${profileZip()}`);
 
-  const fullAddress = computed(() => `${profileCity()}, ${profileZip()}`);
+const App = () => div({}, [
+  p({}, () => `Name: ${profileName()}`),
+  p({}, () => `City: ${profileCity()}`),
+  p({}, () => `Full address: ${fullAddress()}`),
+  button({ onclick: () => profileCity("Barcelona") }, "Change to Barcelona")
+]);
 
-  watch(profileCity, () => console.log("City changed to:", profileCity()));
-
-  const App = () => div([
-    p(() => `Name: ${profileName()}`),
-    p(() => `City: ${profileCity()}`),
-    p(() => `Full address: ${fullAddress()}`),
-    button({ onclick: () => profileCity("Barcelona") }, "Change to Barcelona")
-  ]);
-  mount(App, '#demo-compose-deep'), 50);;
-}
+mount(App, '#app');
 ```
 
 ### 3. Arrays
 
-<div id="demo-compose-array"></div>
+```javascript noeval
+const todos = signal([
+  { id: 1, text: "Learn ignaJS", done: false },
+  { id: 2, text: "Build an app",  done: false }
+]);
 
-```javascript
-{
-  const todos = signal([
-    { id: 1, text: "Learn ignaJS", done: false },
-    { id: 2, text: "Build an app",  done: false }
-  ]);
+const todoCount = computed(() => todos().length);
 
-  const todoCount = computed(() => todos().length);
-  watch(todoCount, () => console.log(`You have ${todoCount()} todos`));
+const App = () => div({}, [
+  ul({}, () => todos().map(todo => li({}, todo.text + (todo.done ? " ✓" : "")))),
+  button({
+    onclick: () => todos([...todos(), { id: Date.now(), text: "New todo", done: false }])
+  }, "Add todo"),
+  button({
+    onclick: () => {
+      const updated = [...todos()];
+      updated[0] = { ...updated[0], done: !updated[0].done };
+      todos(updated);
+    }
+  }, "Toggle first todo")
+]);
 
-  const App = () => div([
-    ul(() => todos().map(todo => li(todo.text + (todo.done ? " ✓" : "")))),
-    button({
-      onclick: () => todos([...todos(), { id: Date.now(), text: "New todo", done: false }])
-    }, "Add todo"),
-    button({
-      onclick: () => {
-        const updated = [...todos()];
-        updated[0] = { ...updated[0], done: !updated[0].done };
-        todos(updated);
-      }
-    }, "Toggle first todo")
-  ]);
-  mount(App, '#demo-compose-array'), 50);;
-}
+mount(App, '#app');
 ```
 
-### 4. Complete Form Example
+### 4. Complete form example
 
-<div id="demo-compose-form"></div>
+```javascript noeval
+const email = signal("");
+const password = signal("");
+const isValid = computed(() => email().includes("@") && password().length > 6);
 
-```javascript
-{
-  const email = signal("");
-  const password = signal("");
-  const isValid = computed(() => email().includes("@") && password().length > 6);
+const App = () => div({}, [
+  input({
+    type: "email",
+    placeholder: "Email",
+    value: () => email(),
+    oninput: e => email(e.target.value)
+  }),
+  input({
+    type: "password",
+    placeholder: "Password",
+    value: () => password(),
+    oninput: e => password(e.target.value)
+  }),
+  p({}, () => `Form valid: ${isValid() ? "Yes" : "No"}`)
+]);
 
-  watch(isValid, valid => console.log("Form valid:", valid));
-
-  const App = () => div([
-    input({
-      type: "email",
-      placeholder: "Email",
-      value: () => email(),
-      oninput: e => email(e.target.value)
-    }),
-    input({
-      type: "password",
-      placeholder: "Password",
-      value: () => password(),
-      oninput: e => password(e.target.value)
-    }),
-    p(() => `Form valid: ${isValid() ? "Yes" : "No"}`)
-  ]);
-  mount(App, '#demo-compose-form'), 50);;
-}
+mount(App, '#app');
 ```
 
 Note the **explicit two-way wiring**: `value: () => email()` for the forward direction, `oninput: e => email(e.target.value)` for the reverse. ignaJS does not auto-bind. This is deliberate.
 
 ---
 
-## Best Practices for Complex State
+## Best practices for complex state
 
 ### ✅ DO: Compose signals explicitly
 
@@ -286,7 +235,6 @@ What you must **not** do is store a signal's *result* and expect it to stay reac
 
 ```javascript noeval
 const n = user.name();   // ❌ `n` is a snapshot, not a signal
-n;                       // won't update when user.name changes
 ```
 
 Rule: keep the signal reference. Call it only when you want the current value.
@@ -317,39 +265,6 @@ todos([...todos(), newTodo]);
 
 ---
 
-## Important Notes
-
-### ✅ DO:
-
-```javascript noeval
-// Update arrays by replacing the reference
-todos([...todos(), newTodo]);
-
-// Update objects immutably
-user({ ...user(), name: "Ana" });
-
-// Derive tracked values with computed
-const fullName = computed(() => `${first()} ${last()}`);
-```
-
-### ❌ DON'T:
-
-```javascript noeval
-// Mutate objects in place — no reactivity
-user().name = "Ana"; // ❌
-
-// Mutate arrays in place — no reactivity
-todos().push(newTodo); // ❌
-
-// Assume a signal read outside an effect will "track" something
-name(); // just reads, no tracking outside an active effect/computed
-
-// Pass an updater function — signals do not accept callbacks
-todos(prev => [...prev, newTodo]); // ❌ stores the function, not the array
-```
-
----
-
 ## Cleanup
 
 Effects and computations created during a component's render are disposed automatically when the component is unmounted. If you create an effect **outside** a component (in a module, in a `setTimeout`, in an event handler), you own its lifecycle:
@@ -360,21 +275,13 @@ const name = signal("Juan");
 // Inside a component — auto-cleanup on unmount
 const App = () => {
   effect(() => console.log("Name:", name()));
-  return div("...");
+  return div({}, "...");
 };
 
 // Outside — must be stopped manually
 const stop = effect(() => console.log("Name:", name()));
 // later:
 stop();
-```
-
-Same for `watch`:
-
-```javascript noeval
-const stopWatch = watch(name, (v) => console.log(v));
-// later:
-stopWatch();
 ```
 
 For **external resources** (`setInterval`, WebSocket, third-party libs), return a cleanup from the effect:
@@ -388,66 +295,59 @@ effect(() => {
 
 ---
 
-## Complete Example
+## Complete example
 
-<div id="demo-complete-final"></div>
+```javascript noeval
+// All state as explicit signals
+const sidebarOpen   = signal(true);
+const userName      = signal("");
+const userEmail     = signal("");
+const notifications = signal(true);
+const language      = signal("es");
 
-```javascript
-{
-  // All state as explicit signals
-  const theme        = local("theme_complete", "dark");
-  const sidebarOpen  = signal(true);
-  const userName     = signal("");
-  const userEmail    = signal("");
-  const notifications = signal(true);
-  const language     = signal("es");
+// Computed
+const isLoggedIn = computed(() => !!userName() && !!userEmail());
 
-  // Computed
-  const isLoggedIn = computed(() => !!userName() && !!userEmail());
+// Actions as plain functions
+const login = (name, email) => {
+  userName(name);
+  userEmail(email);
+};
 
-  // Actions as plain functions
-  const login = (name, email) => {
-    userName(name);
-    userEmail(email);
-  };
+const logout = () => {
+  userName("");
+  userEmail("");
+  notifications(true);
+};
 
-  const logout = () => {
-    userName("");
-    userEmail("");
-    notifications(true);
-  };
+const LoginForm = () => div({}, [
+  input({ placeholder: "Name",  value: () => userName(),  oninput: e => userName(e.target.value) }),
+  input({ placeholder: "Email", value: () => userEmail(), oninput: e => userEmail(e.target.value) }),
+  button({ onclick: () => login(userName(), userEmail()) }, "Login")
+]);
 
-  const LoginForm = () => div([
-    input({ placeholder: "Name",  oninput: e => userName(e.target.value) }),
-    input({ placeholder: "Email", oninput: e => userEmail(e.target.value) }),
-    button({ onclick: () => login(userName(), userEmail()) }, "Login")
-  ]);
+const UserProfile = () => div({}, [
+  h2({}, () => `Welcome ${userName()}`),
+  p({}, () => `Email: ${userEmail()}`),
+  p({}, () => `Notifications: ${notifications() ? "ON" : "OFF"}`),
+  p({}, () => `Language: ${language()}`),
+  button({ onclick: () => notifications(!notifications()) }, "Toggle Notifications"),
+  button({ onclick: logout }, "Logout")
+]);
 
-  const UserProfile = () => div([
-    h2(() => `Welcome ${userName()}`),
-    p(() => `Email: ${userEmail()}`),
-    p(() => `Notifications: ${notifications() ? "ON" : "OFF"}`),
-    p(() => `Language: ${language()}`),
-    button({
-      onclick: () => notifications(!notifications())
-    }, "Toggle Notifications"),
-    button({ onclick: logout }, "Logout")
-  ]);
+const App = () => div({ class: "complete-example" }, [
+  // Reactive conditional — no `when()` primitive needed
+  () => isLoggedIn() ? UserProfile() : LoginForm()
+]);
 
-  const App = () => div({ class: "complete-example" }, [
-    // Reactive conditional — no `when()` primitive needed
-    () => isLoggedIn() ? UserProfile() : LoginForm()
-  ]);
-
-  mount(App, '#demo-complete-final'), 50);;
-}
+mount(App, '#app');
 ```
 
 ---
 
 ## Summary
 
-With **three primitives** — `signal`, `computed`, `local`:
+With **two primitives** — `signal` and `computed`:
 
 - ✅ **Explicit** — you know exactly what's reactive.
 - ✅ **Memory safe** — no hidden proxies, no WeakMap caches.

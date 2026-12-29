@@ -91,7 +91,7 @@ div({ class: 'container' }, h1('Title'), p('Body'));
 
 ### B. Children Only
 
-If you don't need attributes, pass the content directly as the first argument. `h()` detects non-object first arguments and treats them as children.
+Tag helpers accept content directly as the first argument when it is not a props object (this is tag-helper sugar; `h()` itself always takes props as its second argument):
 
 ```javascript
 section(
@@ -108,6 +108,8 @@ section([
   button('I have no props!')
 ]);
 ```
+
+With `h()` pass `{}` (or `null`) as props: `h('section', {}, h('h2', {}, 'Clean Syntax'))`.
 
 ### C. Reactive Attributes
 

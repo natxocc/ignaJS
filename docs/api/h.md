@@ -7,7 +7,7 @@ The `h` function is the **core DOM builder** of ignaJS. It creates DOM elements 
 ```typescript
 h(
   tag: string | ((props: any, children: Child[]) => Node | Node[] | null),
-  props?: object | Child | null,
+  props?: object | null,
   ...children: Child[]
 ): Element | SVGElement | Node | Node[] | null
 ```
@@ -15,7 +15,7 @@ h(
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
 | **`tag`** | `string` or `Function` | HTML/SVG tag name (e.g., `"div"`) or a component function. |
-| **`props`** | `object` | Optional. Attributes, event handlers, `ref`, `style`, etc. If not a plain object, it is treated as the first child. |
+| **`props`** | `object` | Optional. Attributes, event handlers, `ref`, `style`, etc. This argument is **always props**; pass `{}` or `null` when there are no props and put children after it. |
 | **`...children`** | `Child[]` | Optional. Text, nodes, arrays, or reactive functions. Variadic. |
 
 **Returns:** A DOM node, or an array of nodes when the tag is a component that returns an array.
@@ -79,14 +79,14 @@ div({ class: () => `box ${theme()}` }, 'Themed box');
 
 ### 5. Form Inputs
 
-ignaJS offers two ways to bind form inputs to signals: the explicit pattern (wire both directions yourself) and the `bind` prop (auto-detects the input type).
-
-**Explicit** — works identically for `input`, `textarea`, `select`, checkboxes, and radio groups. Deliberate and clear; breaks down the moment you need parse, format, or validation logic.
+Wire form controls explicitly: a reactive `value` / `checked` prop for signal → DOM, and an `oninput` / `onchange` handler for DOM → signal.
 
 ```javascript
 import { signal } from 'ignajs';
 
 const name = signal('');
+const agree = signal(false);
+const country = signal('ES');
 
 input({
   type: 'text',
@@ -95,20 +95,21 @@ input({
   placeholder: 'Your name'
 });
 
-p(() => `Hello, ${name()}`);
-```
+input({
+  type: 'checkbox',
+  checked: () => agree(),
+  onchange: (e) => agree(e.target.checked)
+});
 
-**`bind`** — auto-detects the input type. Text, radio, and textarea use `value`/`input`; checkbox uses `checked`/`change`; `select` uses `value`/`change`. The value may be a signal or a getter function.
-
-```javascript noeval
-input({ type: 'text', bind: name });
-input({ type: 'checkbox', bind: agree });
-input({ type: 'radio', bind: color });
-textarea({ bind: bio });
-select({ bind: country }, [
+select({
+  value: () => country(),
+  onchange: (e) => country(e.target.value)
+}, [
   option({ value: 'AR' }, 'Argentina'),
   option({ value: 'ES' }, 'España'),
 ]);
+
+p({}, () => `Hello, ${name()}`);
 ```
 
 > **Boolean props** (`checked`, `disabled`, `readOnly`, `required`, `selected`, `open`, ...) are handled via the element property + attribute in sync, so `checked: false` on a previously checked input actually unchecks it. For `select`, `value` is deferred until children are appended (so it works with dynamically created `<option>`s).
@@ -149,7 +150,7 @@ input({ oninput: debounce(save, 300) });
 
 **No `emit` helper.** Events flow through props: the parent passes `onX` and the child calls `props.onX(...)` directly. Simpler, no magic.
 
-**Cleanup:** Component functions run inside an `effectScope`. When the component is unmounted, all its effects, listeners, and nested scopes are disposed automatically. If the component throws, the error is reported via `onError` (or `console.error`) and an empty comment node is rendered in its place.
+**Cleanup:** Component functions run inside an `effectScope`. When the component is unmounted, all its effects, listeners, and nested scopes are disposed automatically. If the component throws, the error is logged via `console.error` and an empty comment node is rendered in its place.
 
 ### 7. SVG Elements
 
@@ -169,9 +170,8 @@ Attributes and reactive bindings work the same as HTML — everything goes throu
 
 | Prop | Behaviour |
 | :--- | :--- |
-| **`ref`** | `ref: (el) => ...` or `ref: { current: null }`. Provides direct access to the DOM node after creation. If the node is unmounted, the reference is **not** automatically cleared — handle that yourself if needed. |
-| **`bind`** | Two-way binds a signal to a form control. Auto-detects the input type: `value`/`input` for text, radio, and textarea; `checked`/`change` for checkbox; `value`/`change` for `select`. The value may be a signal or a getter function. |
-| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. The handler is plain JS — wrap it yourself for modifiers (see [Event Helpers](utils.md)). Listeners are tracked and removed on cleanup. **Non-function values log a `console.error` and are skipped.** |
+| **`ref`** | Callback only: `ref: (el) => ...`. Provides direct access to the DOM node after creation. Object refs (`{ current }`) are ignored. If the node is unmounted, the reference is **not** automatically cleared — handle that yourself if needed. |
+| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. The handler is plain JS — wrap it yourself for modifiers (see [Event Helpers](utils.md)). Listeners are tracked and removed on cleanup. |
 | **`class` / `className`** | Both aliases work. Accepts a string or a reactive function. For HTML, uses `el.className = ...`; for SVG, uses `setAttribute('class', ...)`. |
 | **`style`** | Accepts a **string** or an **object** (reactive or static). String → `setAttribute('style', ...)`. Object → per-property diffing with `el.style[p] = v` (camelCase) and `el.style.setProperty('--var', v)` for CSS variables. Values of `null` or `false` remove the property. |
 | **`value` / `checked`** | Plain attributes. No auto-binding. Assign directly or via a reactive getter, and wire `oninput` yourself for the reverse direction. `checked` is specially handled to sync the property + attribute. |
@@ -220,7 +220,7 @@ const App = () =>
   div({ class: 'demo' }, [
     // Wrap in a reactive child so the entire h() call is re-evaluated
     // when dynamicTag changes. The old node is removed, the new one inserted.
-    div(() => h(
+    div({}, () => h(
       dynamicTag(),
       {},
       `Current tag: ${dynamicTag()}`
@@ -243,6 +243,6 @@ mount(App, '#app');
 - `h` is the low-level DOM builder used internally by all tag helpers.
 - It supports reactive attributes, reactive children, event listeners, `ref`, reactive `style` (string or object), boolean props (`checked`, `disabled`, etc.), and SVG — all with automatic cleanup.
 - Security defaults block `innerHTML`/`outerHTML`/`srcdoc`, validate URL props, and auto-set `rel="noopener noreferrer"` on `target="_blank"` links.
-- **`bind` prop for two-way binding, no `emit` helper.** `bind` auto-detects input type (text/radio/textarea vs checkbox vs select). Data also flows in via props (`value: () => s()`) and out via `on*` handlers (`oninput: e => s(e.target.value)`).
-- Use `h` directly when you need a **dynamic tag name**; otherwise, prefer the tag helpers.
+- **Forms are wired explicitly, no `emit` helper.** Data flows in via reactive props (`value: () => s()`, `checked: () => s()`) and out via `on*` handlers (`oninput: e => s(e.target.value)`, `onchange: e => s(e.target.checked)`).
+- Use `h` directly when you need a **dynamic tag name**; otherwise, prefer the tag helpers (which also accept a child as the first argument as sugar).
 - To make the tag name itself reactive, wrap the `h(...)` call in a reactive child function.

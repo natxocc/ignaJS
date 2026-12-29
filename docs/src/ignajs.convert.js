@@ -29,12 +29,12 @@ function html2ignajs(h, mode = "tags") {
             const hasProps = !!props;
 
             if (mode === "core") {
-                if (!children.length) return hasProps ? `${s}${prefix}, ${props})` : `${s}${prefix})`;
+                if (!children.length) return hasProps ? `${s}${prefix}, ${props})` : `${s}${prefix}, {})`;
                 if (children.length === 1 && !children[0].includes("\n"))
-                    return hasProps ? `${s}${prefix}, ${props}, ${children[0].trim()})` : `${s}${prefix}, ${children[0].trim()})`;
+                    return hasProps ? `${s}${prefix}, ${props}, ${children[0].trim()})` : `${s}${prefix}, {}, ${children[0].trim()})`;
                 return hasProps
                     ? `${s}${prefix}, ${props},\n${children.join(",\n")}\n${s})`
-                    : `${s}${prefix},\n${children.join(",\n")}\n${s})`;
+                    : `${s}${prefix}, {},\n${children.join(",\n")}\n${s})`;
             } else {
                 if (!children.length) return hasProps ? `${s}${prefix}(${props})` : `${s}${prefix}`;
                 if (children.length === 1 && !children[0].includes("\n"))

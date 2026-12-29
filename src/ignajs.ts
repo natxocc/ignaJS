@@ -1,4 +1,3 @@
-/// <reference path="./ignajs.virtual.d.ts" />
 /* ============================================================================
  * ignajs.ts — ignaJS core entry ('ignajs')
  * Fine-grained reactivity (alien-signals class push-pull graph) plus the h()
@@ -25,11 +24,7 @@ export type PropValue<T = any> = T | (() => T);
  * Props accepted by `h()` and the tag helpers installed by importing 'ignajs/tags'.
  *
  * Special keys:
- * - `ref`: function or `{ current }` object, receives the element once.
- * - `bind`: two-way binding between a signal (or initial value) and a form
- *   control — input/textarea use the `input` event, checkbox/radio/select use
- *   `change`. Pitfall: `<select>` loses the initial signal value; also pass a
- *   `value` prop.
+ * - `ref`: callback `(el) => void`, called once with the element.
  * - `on*`: DOM listeners. The value goes straight to addEventListener — plain JS, no
  *   built-in modifiers. Wrap the handler yourself when you need preventDefault,
  *   stopPropagation, debounce, etc.; see the Event Helpers guide in the docs.
@@ -46,7 +41,7 @@ export type PropValue<T = any> = T | (() => T);
  * media tags; anything else is dropped.
  */
 export type Props = {
-  ref?: ((el: Element) => void) | { current: Element | null };
+  ref?: (el: Element) => void;
   class?: PropValue<string | null | undefined>;
   className?: PropValue<string | null | undefined>;
   style?: PropValue<
@@ -76,31 +71,11 @@ export type Component<P extends object = any> = (
 export type { RouteDefinition, RouterStatic } from './ignajs.router.js';
 
 // ============================================================================
-// Error handling
+// Reactive core — internal dependency graph (alien-signals class)
 // ============================================================================
 
 const None = 0, Mutable = 1, Watching = 2, RecursedCheck = 4,
   Recursed = 8, Dirty = 16, Pending = 32, HasChildEffect = 64;
-
-let errorHandler: ((err: unknown, where?: unknown) => void) | undefined;
-
-/** Sets the global error handler invoked when an effect/component throws. */
-export function onError(handler: (err: unknown, where?: unknown) => void): void {
-  errorHandler = handler;
-}
-
-/** Reports an error to the `onError` handler. Called internally; rarely used directly. */
-export function reportError(err: unknown, where?: unknown): void {
-  if (errorHandler) {
-    try { errorHandler(err, where); } catch { }
-  } else {
-    console.error('[ignajs] error in', where, err);
-  }
-}
-
-// ============================================================================
-// Reactive core — internal dependency graph (alien-signals class)
-// ============================================================================
 
 function createReactiveSystem({ update, notify, unwatched }: {
   update: (node: any) => boolean;
@@ -227,7 +202,7 @@ function createReactiveSystem({ update, notify, unwatched }: {
   }
 }
 
-let cycle = 0, runDepth = 0, batchDepth = 0, notifyIndex = 0, queuedLength = 0;
+let cycle = 0, runDepth = 0, notifyIndex = 0, queuedLength = 0;
 let activeSub: any;
 const queued: any[] = [];
 
@@ -268,7 +243,7 @@ const { link, unlink, propagate, checkDirty, shallowPropagate } = createReactive
 });
 
 // ============================================================================
-// Public reactivity API — signal, computed, effect, effectScope, batch
+// Public reactivity API — signal, computed, effect, effectScope
 // ============================================================================
 
 /** Creates a reactive signal. */
@@ -313,7 +288,7 @@ export function effect(fn: () => void | (() => void)): () => void {
   } catch (err) {
     e.flags = None;
     disposeAllDepsInReverse(e);
-    reportError(err, e.fn);
+    console.error('[ignajs] error in', e.fn, err);
   } finally {
     --runDepth; activeSub = prevSub;
     e.flags &= ~RecursedCheck;
@@ -342,13 +317,6 @@ export function effectScope(fn: () => void): () => void {
   }
   finally { activeSub = prevSub; }
   return effectScopeOper.bind(e) as unknown as () => void;
-}
-
-/** Batches signal writes into a single flush at the end of `fn`. */
-export function batch<T>(fn: () => T): T {
-  ++batchDepth;
-  try { return fn(); }
-  finally { if (!--batchDepth) flush(); }
 }
 
 // ============================================================================
@@ -407,7 +375,7 @@ function run(e: any): void {
     } catch (err) {
       e.flags = None;
       disposeAllDepsInReverse(e);
-      reportError(err, e.fn);
+      console.error('[ignajs] error in', e.fn, err);
     } finally {
       --runDepth; activeSub = prevSub;
       e.flags &= ~RecursedCheck;
@@ -463,7 +431,7 @@ function signalOper(this: any, ...value: any[]): any {
       const subs = this.subs;
       if (subs !== undefined) {
         propagate(subs, !!runDepth);
-        if (!batchDepth) flush();
+        flush();
       }
     }
   } else {
@@ -516,7 +484,7 @@ function purgeDeps(sub: any): void {
 }
 
 // ============================================================================
-// Reactive utilities — untrack, onMount, watch, local
+// Reactive utilities — untrack, onMount
 // ============================================================================
 
 /** Runs `fn` without tracking its reads as dependencies. */
@@ -533,52 +501,6 @@ export function onMount(fn: () => void | (() => void)): () => void {
     const cleanup = untrack(fn);
     return typeof cleanup === 'function' ? cleanup : undefined;
   });
-}
-
-/**
- * Calls `cb(value, oldValue)` whenever the tracked source changes. Skips the
- * initial run unless `{ immediate: true }`. The callback runs untracked.
- * Returns the disposer.
- */
-export function watch<T>(
-  source: Signal<T> | ReadonlySignal<T>,
-  cb: (value: T, oldValue: T | undefined) => void,
-  { immediate = false }: { immediate?: boolean } = {},
-): () => void {
-  let prev: T | undefined, first = true;
-  return effect(() => {
-    const value = source();
-    if (first) {
-      first = false;
-      prev = value;
-      if (immediate) untrack(() => cb(value, undefined));
-      return;
-    }
-    if (Object.is(prev, value)) return;
-    const old = prev;
-    prev = value;
-    untrack(() => cb(value, old));
-  });
-}
-
-/** Signal persisted to `localStorage` under `key` (JSON). Falls back to `initial` when missing/unparseable. */
-export function local<T>(key: string, initial: T): Signal<T> {
-  const store = typeof localStorage !== 'undefined' ? localStorage : null;
-  let raw: string | null = null;
-  if (store) { try { raw = store.getItem(key); } catch {} }
-  let value = initial, last: string | null = null;
-  if (raw !== null) { try { value = JSON.parse(raw); last = raw; } catch {} }
-
-  const s = signal(value);
-  return ((...args: any[]) => {
-    if (!args.length) return s();
-    const next = args[0];
-    if (!Object.is(untrack(s), next)) s(next);
-    try {
-      const json = JSON.stringify(untrack(s));
-      if (json !== last && store) { store.setItem(key, json as string); last = json; }
-    } catch {}
-  }) as Signal<T>;
 }
 
 // ============================================================================
@@ -705,11 +627,11 @@ function cleanupNode(n: any): void {
 
 /**
  * Creates an HTML/SVG element (string tag), renders a component (function
- * tag), or returns a ready-made node as-is. The second argument may be a
- * child (Node/array/primitive) instead of props.
+ * tag), or returns a ready-made node as-is. For string tags, `props` is always
+ * the props object: pass `{}` or `null` and put children after it.
  */
-export function h(tag: string, props?: Props | Child | null, ...children: Child[]): Element;
-export function h<P extends object>(tag: Component<P>, props?: P | Child | null, ...children: Child[]): Node | Node[] | null;
+export function h(tag: string, props?: Props | null, ...children: Child[]): Element;
+export function h<P extends object>(tag: Component<P>, props?: P | null, ...children: Child[]): Node | Node[] | null;
 export function h(tag: Node): Node;
 export function h(tag: any, props: any = {}, ...children: any[]): any {
   if (tag == null) {
@@ -719,14 +641,20 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
 
   if (typeof Node !== 'undefined' && tag instanceof Node) return tag;
 
+  const cleanProps = (
+    props != null && typeof props === 'object' &&
+    !Array.isArray(props) &&
+    !(typeof Node !== 'undefined' && props instanceof Node)
+  ) ? props : {};
+
   if (typeof tag === 'function') {
     let element: any, failed = false;
     const stop = effectScope(() => {
       try {
-        element = tag(props, children);
+        element = tag(cleanProps, children);
       } catch (err) {
         failed = true;
-        reportError(err, tag);
+        console.error('[ignajs] error in', tag, err);
         element = DOC.createComment('error');
       }
     });
@@ -747,14 +675,7 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
     return DOC.createComment('invalid tag');
   }
 
-  if (
-    props instanceof Node ||
-    Array.isArray(props) ||
-    (props !== null && typeof props !== 'object')
-  ) {
-    children = [props, ...children];
-    props = {};
-  }
+  props = cleanProps;
 
   const isSVG = SVG_TAGS.has(tag);
   const el: AugElement = isSVG ? DOC.createElementNS(SVG_NS, tag) : DOC.createElement(tag) as AugElement;
@@ -769,26 +690,6 @@ export function h(tag: any, props: any = {}, ...children: any[]): any {
 
     if (key === 'ref') {
       if (typeof val === 'function') val(el);
-      else if (val != null && typeof val === 'object') val.current = el;
-      continue;
-    }
-
-    if (key === 'bind') {
-      const s = typeof val === 'function' ? val : signal(val);
-      const type = props.type;
-      const isCheck = type === 'checkbox';
-      const isRadio = type === 'radio';
-      const isSelect = tag === 'select';
-      const eventType = (isCheck || isRadio || isSelect) ? 'change' : 'input';
-      const handler = (e: any) => s(e.target[isCheck ? 'checked' : 'value']);
-      if (isRadio) {
-        keepCleanup(effect(() => setAttr(el, 'checked', s() === el.value, isSVG)));
-      } else {
-        const attr = isCheck ? 'checked' : 'value';
-        keepCleanup(effect(() => setAttr(el, attr, s(), isSVG)));
-      }
-      el.addEventListener(eventType, handler);
-      (el._cln || (el._cln = [])).push(() => el.removeEventListener(eventType, handler));
       continue;
     }
 

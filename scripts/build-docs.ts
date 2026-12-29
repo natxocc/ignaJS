@@ -110,7 +110,7 @@ const renderer = {
   link({ href, title, tokens }) {
     const text = inlineText(tokens);
     let out = href == null ? '' : String(href);
-    // Internal markdown links become hash routes: api/vite.md → #/api/vite.
+    // Internal markdown links become hash routes: api/signal.md → #/api/signal.
     if (out && !/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(out)) {
       const clean = out.split('#')[0].split('?')[0];
       if (/\.md$/i.test(clean)) {

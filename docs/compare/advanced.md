@@ -188,7 +188,7 @@ const visible = computed(() =>
 
 const App = () => div(
   form({ onsubmit: add },
-    input({ type: 'text', placeholder: 'What needs doing?', bind: text }),
+    input({ type: 'text', placeholder: 'What needs doing?', value: () => text(), oninput: e => text(e.target.value) }),
     button({ type: 'submit' }, 'Add'),
   ),
   ul(() => visible().map(t => li(

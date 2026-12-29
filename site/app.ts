@@ -1,17 +1,17 @@
 /* ============================================================================
  * app.ts — ignaJS docs site client shell.
  * Dogfood: the entire UI (layout, sidebar, search, theme) is rendered by
- * ignaJS itself — signals + h()/tag helpers + ignajs/router hash navigation.
+ * ignaJS itself — signals + h()/tag helpers. The docs site keeps its own
+ * hash-based route signal so it stays deployable under any static subpath.
  * Page content modules (./pages/**.js) are generated at build time by
  * scripts/build-docs.mjs and loaded lazily on navigation.
  * ========================================================================== */
 
-import { signal, computed, effect, local, h, mount } from 'ignajs';
+import { signal, computed, effect, h, mount } from 'ignajs';
 import * as Tags from 'ignajs/tags'; // importing auto-registers div(), button(), … on window
 import * as ignaJS from 'ignajs';
 import * as Router from 'ignajs/router';
-import { router, currentPath } from 'ignajs/router';
-import { pages, nav } from './manifest.js';
+import { nav } from './manifest.js';
 // Legacy converter tools assign window.converter / window.converter2 at import
 // time. Static imports guarantee they exist before runDemos executes the
 // mount(...) demo blocks (dynamic imports raced against the microtask).
@@ -62,17 +62,37 @@ window.mount = (component, target) => {
 };
 
 // ============================================================================
-// Global state — theme persisted with local() (dogfood), UI signals below.
+// Global state — theme persisted to localStorage, UI signals below.
 // ============================================================================
 
 const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
-const theme = local('ignajs-theme', prefersDark ? 'dark' : 'light');
+const readTheme = () => {
+  try {
+    const saved = localStorage.getItem('ignajs-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch { }
+  return prefersDark ? 'dark' : 'light';
+};
+const theme = signal(readTheme());
 const menuOpen = signal(false);     // mobile sidebar drawer
 const searchOpen = signal(false);
 const query = signal('');
 const pageData = signal(null);      // { title, html, toc } of the current page
 
-effect(() => { document.documentElement.dataset.theme = theme(); });
+effect(() => {
+  const value = theme();
+  document.documentElement.dataset.theme = value;
+  try { localStorage.setItem('ignajs-theme', value); } catch { }
+});
+
+const readHashRoute = () => {
+  const raw = (typeof location !== 'undefined' ? location.hash.slice(1) : '') || '/';
+  return raw.startsWith('/') ? raw : '/' + raw;
+};
+const routePath = signal(readHashRoute());
+if (typeof window !== 'undefined') {
+  addEventListener('hashchange', () => routePath(readHashRoute()));
+}
 
 // ============================================================================
 // Page loading — lazy dynamic import per route, cached; stale responses are
@@ -94,13 +114,13 @@ const loadModule = route => {
 };
 
 effect(() => {
-  const route = norm(currentPath());
+  const route = norm(routePath());
   pageData(null);
   menuOpen(false);
   window.scrollTo(0, 0);
   loadModule(route)
-    .then(mod => { if (norm(currentPath()) === route) pageData(mod.default); })
-    .catch(() => { if (norm(currentPath()) === route) pageData({ title: 'Not found', html: '', toc: [] }); });
+    .then(mod => { if (norm(routePath()) === route) pageData(mod.default); })
+    .catch(() => { if (norm(routePath()) === route) pageData({ title: 'Not found', html: '', toc: [] }); });
 });
 
 effect(() => {
@@ -208,19 +228,13 @@ const PageView = () => div({ class: 'doc-page' },
   },
 );
 
-const NotFound = () => div({ class: 'doc-page not-found' },
-  h('h1', {}, '404'),
-  p({}, 'This page does not exist (yet).'),
-  a({ href: '#/', class: 'btn btn-primary' }, 'Back home'),
-);
-
 // ============================================================================
 // Sidebar navigation — built from the generated manifest; active state is a
-// reactive class per link reading currentPath. External links open in a new tab
+// reactive class per link reading routePath. External links open in a new tab
 // (h() adds rel="noopener noreferrer" automatically for target="_blank").
 // ============================================================================
 
-const isActive = entry => !entry.external && norm(currentPath()) === String(entry.path || '').slice(1);
+const isActive = entry => !entry.external && norm(routePath()) === String(entry.path || '').slice(1);
 
 const NavLink = entry => entry.external
   ? a({ href: entry.href, target: '_blank', class: 'nav-link external' }, entry.title)
@@ -291,7 +305,8 @@ const SearchOverlay = () => div({
       ref: el => { searchInput = el; },
       type: 'search',
       placeholder: 'Search the docs…',
-      bind: query,
+      value: () => query(),
+      oninput: e => query(e.currentTarget.value),
       onkeydown: e => { if (e.key === 'Escape') closeSearch(); },
     }),
     div({ class: 'search-results' },
@@ -351,17 +366,12 @@ const Topbar = () => header({ class: 'topbar' },
   a({ href: 'https://github.com/natxocc/ignajs', target: '_blank', class: 'icon-btn text-link' }, 'GitHub'),
 );
 
-const App = router([
-  ...pages.map(pg => ({ path: pg.path, component: PageView })),
-  { path: '*', component: NotFound },
-]);
-
 mount(() => div({ class: 'site' },
   Topbar(),
   div({ class: 'layout' },
     Sidebar(),
     div({ class: 'backdrop', onclick: () => menuOpen(false) }),
-    main({ class: 'content' }, App),
+    main({ class: 'content' }, PageView()),
     TocRail(),
   ),
   SearchOverlay(),

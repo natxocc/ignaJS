@@ -1,19 +1,19 @@
 ---
 name: ignajs
-description: How to program with ignaJS, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'ignajs', 'ignajs/router', 'ignajs/tags' or 'ignajs/vite'.
+description: How to program with ignaJS, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'ignajs', 'ignajs/router' or 'ignajs/tags'.
 ---
 
 # ignaJS
 
-Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing, tag helpers and Vite file-based routes. Source of truth is `src/*.ts`; `bun run build` compiles JS and `.d.ts` declarations into `dist/` (published to npm).
+Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscript that wires reactivity to the DOM, plus submodules for routing and tag helpers. Source of truth is `src/*.ts`; `bun run build` compiles JS and `.d.ts` declarations into `dist/` (published to npm).
 
 ## Imports
 
 ```js
-import { signal, computed, effect, watch, batch, untrack, local,
-         h, mount, unmount, onMount, onError } from 'ignajs';
+import { signal, computed, effect, effectScope, untrack, onMount,
+         h, mount, unmount } from 'ignajs';
 import { exposeTags } from 'ignajs/tags';
-import { router, currentPath, routerParams, setRouterMode } from 'ignajs/router';
+import { router, currentPath } from 'ignajs/router';
 ```
 
 ## Reactivity rules
@@ -21,32 +21,46 @@ import { router, currentPath, routerParams, setRouterMode } from 'ignajs/router'
 - `signal(initial)` → function: call with no args to read, call with a value to write. Writes notify only when the value changes (`Object.is`).
 - Deps are tracked **only** where signals are *read* inside a tracked context (effect / computed / render getter / reactive child fn). Reads in event handlers are untracked — writing from a handler is fine; UI reads must live in an effect or function child.
 - `computed(getter)` — lazy + dirty-checked; on re-evaluation the getter receives the previous value as 1st arg (undefined on first run).
-- `effect(fn)` — runs immediately, then synchronously on dep change (unless inside `batch()`). If fn returns a function it is used as cleanup: called before each re-run and on dispose. Returns a disposer.
-- `watch(source, cb, { immediate })` — cb(value, old), untracked; skipped on first run unless `immediate`. Returns a stopper.
-- `batch(fn)` — groups writes; effects flush once after fn completes.
+- `effect(fn)` — runs immediately, then synchronously on dep change. If fn returns a function it is used as cleanup: called before each re-run and on dispose. Returns a disposer. Errors are logged with `console.error` and dispose the effect.
+- To react only when a value actually changes, use `effect` with a previous-value guard:
+  ```js
+  let prev;
+  effect(() => {
+    const value = source();
+    if (Object.is(prev, value)) return;
+    const old = prev;
+    prev = value;
+    if (old !== undefined) callback(value, old);
+  });
+  ```
 - `untrack(fn)` — read signals without creating deps.
-- `local(key, initial)` — signal persisted to localStorage as JSON.
-- `effectScope(fn)` — runs fn in a fresh scope; returns a disposer stopping everything created inside (effects + listeners). Components render in an automatic scope.
+- `effectScope(fn)` — runs fn in a fresh scope; returns a disposer stopping everything created inside (effects + listeners). Components render in an automatic scope. Useful to detach nested state so it survives parent re-renders: create the scope once and keep its disposer for teardown.
 - `onMount(fn)` — runs fn once per component instance, untracked; if it returns a function, that is the cleanup on dispose.
-- `onError(handler)` — global handler for render/effect errors (default: console.error).
 
 ## h() and components
 
 `h(tag, props?, ...children)`:
 
 - **tag**: string (SVG tags auto-detected), component fn, or an existing Node (returned as-is — this is how router hooks mount).
-- Non-object/array/Node `props` is treated as the first child.
+- **The second argument is always the props object** (or `{}` / `null`). Children go after it: `h('div', {}, 'text')`, never `h('div', 'text')`.
 - **Component** = plain fn `(props, children) => Node | Node[] | null`; `children` is the array of remaining h() args. Rendered in an effectScope; its disposer runs on unmount.
 - Function-valued props become reactive effects (re-set on every change).
-- **Events**: `onclick`, `oninput`, … passed straight to `addEventListener` — plain JS, no built-in modifiers (dot-suffixes were removed in 2.1.13). Wrap the handler yourself when needed: `const prevent = fn => e => { e.preventDefault(); fn(e); }`.
-- **`bind` prop**: two-way binding between a signal and form controls — input/textarea (input event), checkbox/radio (change + reactive `checked`), select (change). Pitfall: `<select>` loses the initial signal value (options are appended after props processing); also pass a `value` prop.
+- **`ref`** is callback-only: `ref: el => { ... }`. Called once with the element; `{ current }` objects are ignored.
+- **Events**: `onclick`, `oninput`, … passed straight to `addEventListener` — plain JS, no built-in modifiers. Wrap the handler yourself when needed: `const prevent = fn => e => { e.preventDefault(); fn(e); }`.
+- **Form controls are wired explicitly**:
+  ```js
+  input({ value: () => name(), oninput: e => name(e.target.value) })
+  input({ type: 'checkbox', checked: () => agree(), onchange: e => agree(e.target.checked) })
+  select({ value: () => country(), onchange: e => country(e.target.value) }, options)
+  ```
+  `value` on `<select>` is deferred until options exist, so it works with a function prop.
 - **Function children** render as a reactive list at a comment anchor; null/false/true skipped; arrays flattened.
 - `style`: string or object (camelCase keys, `--custom` via setProperty). Boolean-ish props are set as DOM properties when possible.
 - Silent security: `innerHTML`/`outerHTML`/`srcdoc` props ignored; URL attrs (`href src action formaction poster data xlink:href`) allow only http(s)/mailto/tel/blob (+ safe `data:image/*` on media tags); `<a target="_blank">` auto-gets `rel="noopener noreferrer"`.
 
 ## Mounting & lifecycle
 
-- Call `exposeTags(window)` once at startup → global tag helpers: `div(props, ...children)`, `span()`, …
+- Call `exposeTags(window)` once at startup → global tag helpers: `div(props, ...children)`, `span()`, … Tag helpers also accept a child as the first argument (`span('text')`) as sugar; `h()` itself does not.
 - `mount(component, target)` — clears the target (with cleanup), renders, returns a disposer. component may be a fn or a Node.
 - `unmount(node)` — cleans scopes/listeners in the subtree, then removes it. **Never use plain `.remove()`** on ignaJS-rendered nodes: effects and listeners leak.
 - Named content ("slots") is userland, not an API: pass an object of functions as props — `Card({ header: () => h1('T') })` — and destructure inside the component. Guard optional ones with `?.()`.
@@ -57,25 +71,23 @@ import { router, currentPath, routerParams, setRouterMode } from 'ignajs/router'
 
 ```js
 const App = router([
-  { path: '/', component: Home },
-  { path: '/user/:id', component: User },   // params URL-decoded, passed as 1st arg to the component fn
-  { path: '*', component: NotFound },        // fallback for unmatched paths
+  { when: p => p === '/', component: Home },
+  { when: p => p.startsWith('/settings/'), component: Settings }, // receives { path }
+  { when: () => true, component: NotFound },                      // fallback, last
 ]);
-mount(App, '#app');                          // router() returns a hook Node — mount it directly
+mount(App, '#app'); // router() returns a hook Node — mount it directly
 ```
 
-- `router.to(path)` / `.back()` / `.path()`; `currentPath`, `routerParams` are signals. Default mode is hash (`#/user/42`); `setRouterMode('history')` uses pathname+search (pushState updates the signal manually).
-- Every navigation re-renders the route component from scratch — local state inside a route component is lost; keep shared state in module-level signals.
-
-### Vite plugin (`ignajs/vite`)
-
-`ignajsRouter({ pagesDir = 'src/pages' })` in vite.config plugins: file-based routing (`[param].js` → `:param`, `[...rest].js` → `*`), virtual module `virtual:ignajs-routes` exports `routes`; files starting with `_` and `*.store.*` are excluded; HMR re-renders the current page.
+- First matching predicate wins. `when(path)` receives the pathname with query/hash stripped, so query-only changes do not re-create the page.
+- Route components receive `{ path }` as props. Parse segments yourself when needed (`path.split('/')[2]`).
+- `router.to(path)` uses `history.pushState` (history mode only; configure the server to fall back to `index.html`). `currentPath` is a signal with pathname + search.
+- Every route change re-renders the route component from scratch — local state inside a route component is lost; keep shared state in module-level signals. Components have an effectScope; use `effectScope` if nested state must survive parent re-renders.
 
 ## Pitfalls (quick reference)
 
 1. Signal reads in event handlers don't track — move UI reads into effects or function children.
 2. Plain `.remove()` / `replaceChildren()` on ignaJS nodes leaks effects and listeners — use `unmount()`.
-3. `<select bind={signal}>` ignores the initial signal value — also pass a `value` prop.
+3. `h('tag', 'text')` does not create a text child — the second argument is props; use `h('tag', {}, 'text')`.
 4. Route components are fully re-created on every navigation — hoist shared state to module-level signals.
 5. Trust `src/*.ts`; declarations in `dist/` are generated by `tsc`.
 
@@ -108,12 +120,14 @@ Two-way form binding:
 
 ```js
 const name = signal('');
-mount(() => div({}, input({ bind: name }), p({}, () => `hello ${name()}`)), '#app');
+mount(() => div({},
+  input({ value: () => name(), oninput: e => name(e.target.value) }),
+  p({}, () => `hello ${name()}`),
+), '#app');
 ```
 
 ## Scaffold & tests
 
 - New app: `bun scripts/new-app.ts <name> [--local /path/to/ignajs]` generates a verified SPA skeleton (zero-build dev server via importmap, `bun build` for prod, happy-dom harness) and runs install+test — exits non-zero if not green. Default dep is npm `latest`; use `--local` to develop against source.
 - Test pattern (repo suite lives in `test/`, run with `bun test`): set up happy-dom globals **before** importing ignajs — the core captures `document` at module evaluation time (`test/helpers/dom.js` singleton). Use `exposeTags(globalThis)` in app code so tag helpers resolve as bare identifiers in tests too.
-- Characterized behaviors worth knowing: writes to a watched signal from inside `watch`'s cb apply but don't cascade synchronously (no loops); `<select bind>` initial value is lost unless a `value` prop is also passed; route components re-create on every navigation.
-
+- Route components re-create on every navigation; query-only changes do not re-create them.

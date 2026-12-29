@@ -12,13 +12,10 @@ Creating a dedicated file allows you to export only what you need. This modulari
 
 ```javascript
 // auth.js
-import { signal, computed, local } from 'ignajs';
+import { signal, computed } from 'ignajs';
 
 // A simple global signal
 export const user = signal({ name: "Guest", loggedIn: false });
-
-// A persistent global signal (auto-syncs with localStorage)
-export const theme = local("app-theme-pref", "light");
 
 // A computed global signal that reacts to the 'user' signal
 export const welcomeMessage = computed(() => `Welcome back, ${user().name}!`);
@@ -44,10 +41,10 @@ const Profile = () => div({}, [
 
 ```javascript
 // Navbar.js
-import { welcomeMessage, theme } from "./auth.js";
+import { welcomeMessage } from "./auth.js";
 
-const Navbar = () => nav({ class: () => theme() }, [
-  span(() => welcomeMessage())
+const Navbar = () => nav({ class: "navbar" }, [
+  span({}, () => welcomeMessage())
 ]);
 ```
 
@@ -61,23 +58,30 @@ const Navbar = () => nav({ class: () => theme() }, [
 | :-------------------- | :------------------------------ | :------------------------------ |
 | **Boilerplate**       | **0%** (just a variable)        | High (actions, reducers, stores)|
 | **Organization**      | **Unlimited** (any filename)    | Often strictly "store" files    |
-| **Persistence**       | **Native** (`local()`)          | Requires middleware / plugins   |
 | **Learning Curve**    | **Instant**                     | Steep / complex                 |
 | **Bundle Size**       | **0KB** (part of core)          | 10KB – 30KB+                    |
 | **Reactivity Model**  | Push-pull signals, lazy computed| Varies (diffing, stores, compiler) |
 
 ---
 
-## The Persistence Advantage
+## Saving state to localStorage
 
-The magic of ignaJS's `local(key, value)` is that it works identically for local and global states. By wrapping the signal with `local`, your modular store survives browser refreshes automatically. No manual `localStorage.getItem` or `JSON.parse` logic is ever required.
+Persistence is plain JavaScript: read once, then write in an effect.
 
 ```javascript
-import { local } from 'ignajs';
+import { signal, effect } from 'ignajs';
 
-// This single line creates a global, reactive,
-// and persistent store for a shopping cart.
-export const cart = local("session-cart", []);
+const read = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? fallback : JSON.parse(raw);
+  } catch { return fallback; }
+};
+
+export const cart = signal(read("session-cart", []));
+effect(() => {
+  try { localStorage.setItem("session-cart", JSON.stringify(cart())); } catch {}
+});
 ```
 
 ---
@@ -85,13 +89,12 @@ export const cart = local("session-cart", []);
 ## Summary of Scopes
 
 | Scope           | Definition                                                                   | Behaviour                                          |
-| :-------------- | :--------------------------------------------------------------------------- | :------------------------------------------------- |
+| :-------------- | :--------------------------------------------------------------------------- | -------------------------------------------------- |
 | **Local**       | Signal defined **inside** a component                                        | Unique to every component instance                 |
 | **Module**      | Signal defined **outside** a component (same file)                           | Shared by all instances within that file           |
 | **Global**      | Signal defined in a **separate file** and imported                           | Shared across the entire application               |
-| **Persistent**  | A signal wrapped with **`local(key, initial)`**                              | Shared globally and persisted in `localStorage`    |
 
-> Signals are not scoped to components by default. A signal created inside a component body is **re-created on every render**, so if you want state that survives re-renders, define it **outside** the component body — either as a module-level constant or in the enclosing scope. There is no public `effectScope` to manage this manually; the internal scope is created by `h()` and torn down automatically on unmount.
+> Signals are not scoped to components by default. A signal created inside a component body is **re-created on every render**, so if you want state that survives re-renders, define it **outside** the component body — either as a module-level constant or in the enclosing scope. Use `effectScope` when you need a detached lifetime that you dispose yourself.
 
 ---
 
@@ -99,9 +102,9 @@ export const cart = local("session-cart", []);
 
 ```javascript
 // store/todos.js
-import { signal, computed, local } from 'ignajs';
+import { signal, computed } from 'ignajs';
 
-export const todos = local("todos", []);
+export const todos = signal([]);
 export const filter = signal("all");
 
 export const addTodo = (text) => {
@@ -153,9 +156,9 @@ const TodoApp = () =>
         input({
           type: "checkbox",
           checked: () => todo.done,
-          oninput: () => toggleTodo(todo.id)
+          onchange: () => toggleTodo(todo.id)
         }),
-        span(todo.text)
+        span({}, todo.text)
       ])
     ))
   ]);

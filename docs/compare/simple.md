@@ -211,7 +211,7 @@ mount(App, '#demo-cmp-list');
 
 ## Two-Way Binding
 
-Bind a text input to state. Vue has `v-model`, Svelte has `bind:value`, React needs the controlled-input ritual (`value` + `onChange`). ignaJS's `bind` prop auto-detects the control type — one prop, both directions. Here all four versions need real state, so each shows its state import (Svelte needs none).
+Bind a text input to state. Vue has `v-model`, Svelte has `bind:value`, React needs the controlled-input ritual (`value` + `onChange`). ignaJS wires the same two directions explicitly: a reactive `value` prop and an `oninput` handler. Here all four versions need real state, so each shows its state import (Svelte needs none).
 
 ```vue
 <!-- main.js -->
@@ -276,8 +276,8 @@ import { signal } from 'ignajs';
 
 const name = signal('');
 const App = () => div(
-  input({ type: 'text', placeholder: 'Your name…', bind: name }),
-  () => name() ? p(`Hello, ${name()}!`) : null,
+  input({ type: 'text', placeholder: 'Your name…', value: () => name(), oninput: e => name(e.target.value) }),
+  () => name() ? p({}, `Hello, ${name()}!`) : null,
 );
 
 mount(App, '#demo-cmp-bind');

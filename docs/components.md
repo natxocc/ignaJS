@@ -89,7 +89,7 @@ const Counter = () => {
 ```
 
 - **Shared state**: module-level signals (see [Global Store](api/global.md)).
-- **Persisted state**: `local()` works anywhere a signal does.
+- **Persisted state**: read `localStorage` once into a `signal` and write it back in an `effect`.
 
 ## 6. Rules of Thumb
 

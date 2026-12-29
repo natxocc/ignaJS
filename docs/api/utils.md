@@ -55,9 +55,9 @@ window.addEventListener('scroll', throttle(onScroll, 100));   // works outside i
 
 ---
 
-## 2. Form Binding (`bind`)
+## 2. Form Wiring (explicit)
 
-`bind` is a special prop on `h()`. It auto-detects the input type: text, radio, and textarea use `value`/`input`; checkbox uses `checked`/`change`; `select` uses `value`/`change`. The value may be a signal or a getter function.
+Form controls are plain props plus native events — no auto-binding. Return the state with a reactive prop and write it back in the event handler:
 
 ```javascript
 import { signal } from 'ignajs';
@@ -68,28 +68,34 @@ const color = signal("red");
 const bio = signal("");
 const country = signal("AR");
 
-input({ type: "text", bind: name });
-input({ type: "checkbox", bind: agree });
-input({ type: "radio", bind: color });
-textarea({ bind: bio });
-select({ bind: country }, [
+input({
+  type: "text",
+  value: () => name(),
+  oninput: (e) => name(e.target.value),
+});
+textarea({
+  value: () => bio(),
+  oninput: (e) => bio(e.target.value),
+});
+input({
+  type: "checkbox",
+  checked: () => agree(),
+  onchange: (e) => agree(e.target.checked),
+});
+input({
+  type: "radio",
+  name: "color",
+  value: "red",
+  checked: () => color() === "red",
+  onchange: () => color("red"),
+});
+select({
+  value: () => country(),
+  onchange: (e) => country(e.target.value),
+}, [
   option({ value: "AR" }, "Argentina"),
   option({ value: "ES" }, "España"),
 ]);
 ```
 
-`bind` applies to `input`, `checkbox`, `radio`, `select`, and `textarea`.
-
-**Radio groups.** The signal holds the selected value, not a boolean:
-
-```javascript
-input({ type: "radio", bind: color });
-```
-
-**Checkboxes.** `bind` toggles a boolean signal.
-
-**Select.** `bind` holds the selected option's value.
-
----
-
-> **Note:** `bind` is a built-in prop on `h()` (and all tag helpers), not an exported helper.
+This works identically for every control and leaves parse, format and validation logic in your handler where you can see it. For `select`, the `value` prop is deferred until the options exist.

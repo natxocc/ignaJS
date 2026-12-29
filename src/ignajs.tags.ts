@@ -25,16 +25,24 @@ const htmlTags = "a abbr article aside audio b blockquote br button canvas capti
 // The SVG <title> element gets a dedicated helper instead: svgTitle().
 const svgTags = "svg path circle rect line polyline polygon g defs text textPath tspan use symbol image marker ellipse foreignObject clipPath mask linearGradient radialGradient pattern filter stop animate animateMotion animateTransform view desc metadata switch feGaussianBlur feOffset feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feFlood feFuncA feFuncB feFuncG feFuncR feImage feMerge feMergeNode feMorphology fePointLight feSpecularLighting feSpotLight feTile feTurbulence";
 
+const isProps = (value: unknown): value is Props =>
+  value != null && typeof value === 'object' && !Array.isArray(value) &&
+  !(typeof Node !== 'undefined' && value instanceof Node);
+
 /** Registers all standard HTML tag names as globals on `target` (default `window`). Already called automatically on import; only needed for a custom target. */
 export const exposeTags = (target: any = typeof window !== 'undefined' ? window : null): void => {
   if (!target) return;
+  const make = (tag: string): TagHelper => (props?: Props | Child | null, ...children: Child[]) =>
+    isProps(props)
+      ? h(tag, props, ...children)
+      : h(tag, {}, props as Child, ...children);
   for (const tag of htmlTags.split(' ').concat(svgTags.split(' '))) {
-    target[tag] = (props?: Props | Child | null, ...children: Child[]) => h(tag, props, ...children);
+    target[tag] = make(tag);
   }
   // SVG <title> (accessible name + tooltip): no same-name helper because
   // window.title is the page title. h() always namespaces 'title' as SVG,
   // so svgTitle() is unambiguous.
-  target.svgTitle = (props?: Props | Child | null, ...children: Child[]) => h('title', props, ...children);
+  target.svgTitle = make('title');
 };
 
 // Auto-register on import: `import 'ignajs/tags';` is all an app needs.

@@ -5,9 +5,8 @@
   * [Quick Reference](api/quick.md)
 
 * **Core**
-  * [Signals, Computed & Local](api/signal.md)
+  * [Signals & Computed](api/signal.md)
   * [Effects](api/effects.md)
-  * [watch](api/watch.md)
   * [h](api/h.md)
   * [Tags](api/tags.md)
   * [mount](api/mount.md)
@@ -16,7 +15,6 @@
 
  * **Built-ins**
     * [Router](router.md)
-    * [Vite Plugin](api/vite.md)
 
  * **Tooling**
     * [VS Code Extension](https://open-vsx.org/extension/natxocc/ignajs-vscode)

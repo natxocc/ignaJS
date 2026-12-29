@@ -1,9 +1,9 @@
-// DOM layer: h(), props/events/bind, security sanitising, mount/unmount lifecycle,
+// DOM layer: h(), props/events, security sanitising, mount/unmount lifecycle,
 // exposeTags.
 import './helpers/dom.ts'; // must precede ignajs import (DOC captured at evaluation)
 import { describe, test, expect } from 'bun:test';
 import {
-  signal, effect, h, mount, unmount, onError,
+  signal, effect, h, mount, unmount,
 } from '../src/ignajs.ts';
 import { exposeTags } from '../src/ignajs.tags.ts';
 
@@ -18,12 +18,23 @@ describe('h() basics', () => {
     expect(el.textContent).toBe('hello');
   });
 
-  test('non-object props are treated as the first child', () => {
-    const el = h('div', 'just text');
-    expect(el.textContent).toBe('just text');
+  test('second argument is always props: non-object values are ignored', () => {
+    const el = h('div', 'not props' as any);
+    expect(el.textContent).toBe('');
     const arr = h('ul', null, ['a', 'b']); // null props + array flattened
     expect(arr.querySelectorAll('li').length).toBe(0);
     expect(arr.textContent).toBe('ab');
+    const text = h('div', {}, 'just text');
+    expect(text.textContent).toBe('just text');
+  });
+
+  test('ref is callback-only; object refs are ignored', () => {
+    let seen: Element | null = null;
+    const el = h('div', { ref: node => { seen = node; } });
+    expect(seen).toBe(el);
+    const refObj = { current: null as Element | null };
+    h('div', { ref: refObj as any });
+    expect(refObj.current).toBe(null);
   });
 
   test('Node tags are returned as-is', () => {
@@ -86,7 +97,7 @@ describe('h() basics', () => {
   });
 });
 
-describe('h() events and bind', () => {
+describe('h() events and explicit form wiring', () => {
   test('on* props attach listeners; unmount removes them', () => {
     let clicks = 0;
     const el = h('button', { onclick: () => clicks++ }, 'go');
@@ -97,36 +108,36 @@ describe('h() events and bind', () => {
     expect(clicks).toBe(1); // listener cleaned up with the node
   });
 
-  test('bind: input is two-way', () => {
+  test('input: reactive value prop + oninput', () => {
     const s = signal('');
-    const el = h('input', { bind: s });
+    const el = h('input', { value: () => s(), oninput: (e: Event) => s((e.target as HTMLInputElement).value) });
     el.value = 'typed';
     el.dispatchEvent(new win.Event('input'));
-    expect(s()).toBe('typed'); // DOM → signal
+    expect(s()).toBe('typed');
     s('external');
-    expect(el.value).toBe('external'); // signal → DOM
+    expect(el.value).toBe('external');
   });
 
-  test('bind: checkbox uses change + checked', () => {
+  test('checkbox: reactive checked prop + onchange', () => {
     const s = signal(false);
-    const el = h('input', { type: 'checkbox', bind: s });
+    const el = h('input', {
+      type: 'checkbox',
+      checked: () => s(),
+      onchange: (e: Event) => s((e.target as HTMLInputElement).checked),
+    });
     expect(s()).toBe(false);
     el.checked = true;
     el.dispatchEvent(new win.Event('change'));
     expect(s()).toBe(true);
   });
 
-  test('bind on select loses the initial signal value (known pitfall #3)', () => {
+  test('select: value prop is deferred until options exist', () => {
     const s = signal('b');
-    // Without an explicit `value` prop the initial selection is lost: options are
-    // appended after props processing, so the bind effect ran against an empty
-    // list. (happy-dom falls back to the first option; browsers may report '' —
-    // either way the signal's value does not survive.)
-    const el = h('select', { bind: s }, [h('option', { value: 'a' }, 'A'), h('option', { value: 'b' }, 'B')]);
-    expect(el.value).not.toBe('b');
-    // Passing `value` alongside bind fixes it (deferred until options exist).
-    const el2 = h('select', { bind: s, value: () => s() }, [h('option', { value: 'a' }, 'A'), h('option', { value: 'b' }, 'B')]);
-    expect(el2.value).toBe('b');
+    const el = h('select', { value: () => s() }, [
+      h('option', { value: 'a' }, 'A'),
+      h('option', { value: 'b' }, 'B'),
+    ]);
+    expect(el.value).toBe('b');
   });
 });
 
@@ -219,7 +230,7 @@ describe('mount / unmount lifecycle', () => {
     expect(el.parentNode).toBe(null);
   });
 
-  test('unmount stops effects from reactive props, bind and select value', () => {
+  test('unmount stops effects from reactive props and select value', () => {
     const s = signal('a');
     let runs = 0;
     const el = h('div', { title: () => { s(); runs++; return s(); } });
@@ -227,12 +238,6 @@ describe('mount / unmount lifecycle', () => {
     unmount(el);
     s('b');
     expect(runs).toBe(1); // reactive prop effect cleaned up
-
-    const bound = signal('x');
-    const input = h('input', { bind: bound });
-    unmount(input);
-    bound('y');
-    expect(input.value).toBe('x'); // bind effect cleaned up
 
     const choice = signal('a');
     const select = h('select', { value: () => choice() }, [
@@ -245,46 +250,59 @@ describe('mount / unmount lifecycle', () => {
     expect(select.value).toBe('a'); // deferred select value effect cleaned up
   });
 
-  test('component errors are reported and render an error comment', () => {
-    const seen = [];
-    onError((err, where) => seen.push(err.message));
-    const el = h(() => { throw new Error('render-boom'); });
-    expect(seen).toEqual(['render-boom']);
-    expect(el.nodeType).toBe(8); // comment placeholder
-    onError(undefined); // restore default console.error behaviour
+  test('component errors are logged and render an error comment', () => {
+    const errors: unknown[][] = [];
+    const orig = console.error;
+    console.error = (...args: unknown[]) => { errors.push(args); };
+    try {
+      const el = h(() => { throw new Error('render-boom'); });
+      expect(errors.length).toBe(1);
+      expect(String(errors[0]?.[2])).toContain('render-boom');
+      expect(el.nodeType).toBe(8); // comment placeholder
+    } finally {
+      console.error = orig;
+    }
   });
 
   test('component errors dispose effects created before throwing', () => {
-    const seen = [];
-    onError((err, where) => seen.push(err.message));
-    const s = signal(0);
-    let runs = 0, cleanups = 0;
-    const Broken = () => {
-      effect(() => { s(); runs++; return () => { cleanups++; }; });
-      throw new Error('broken-component');
-    };
-    const el = h(Broken);
-    expect(seen).toEqual(['broken-component']);
-    expect(el.nodeType).toBe(8);
-    expect(runs).toBe(1);
-    expect(cleanups).toBe(1); // scope disposed on failure
+    const errors: unknown[][] = [];
+    const orig = console.error;
+    console.error = (...args: unknown[]) => { errors.push(args); };
+    try {
+      const s = signal(0);
+      let runs = 0, cleanups = 0;
+      const Broken = () => {
+        effect(() => { s(); runs++; return () => { cleanups++; }; });
+        throw new Error('broken-component');
+      };
+      const el = h(Broken);
+      expect(errors.length).toBe(1);
+      expect(String(errors[0]?.[2])).toContain('broken-component');
+      expect(el.nodeType).toBe(8);
+      expect(runs).toBe(1);
+      expect(cleanups).toBe(1); // scope disposed on failure
 
-    s(1);
-    expect(runs).toBe(1); // effect no longer subscribed
-    expect(cleanups).toBe(1);
-    onError(undefined);
+      s(1);
+      expect(runs).toBe(1); // effect no longer subscribed
+      expect(cleanups).toBe(1);
+    } finally {
+      console.error = orig;
+    }
   });
 });
 
 
 describe('exposeTags', () => {
   test('exposeTags installs tag helpers on the target object', () => {
-    const fake = {};
+    const fake: any = {};
     exposeTags(fake);
     expect(typeof fake.div).toBe('function');
     const el = fake.div({ class: 'x' }, 'y');
     expect(el.tagName).toBe('DIV');
+    expect(el.className).toBe('x');
     expect(el.textContent).toBe('y');
+    // Tag helpers still accept a child in the first position.
+    expect(fake.span('text').textContent).toBe('text');
   });
 
 });

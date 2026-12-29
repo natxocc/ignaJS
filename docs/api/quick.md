@@ -4,26 +4,23 @@ The whole ignaJS API at a glance. Each section links to its detail page, where t
 
 ## Core Reactivity
 
-> 📎 Details: [Signals, Computed & Local](signal.md)
+> 📎 Details: [Signals & Computed](signal.md)
 
 | API | What it does |
 | :--- | :--- |
 | `signal(value)` | Writable reactive value: call with no args to read, with a value to write. Writes notify only when the value changes (`Object.is`). |
 | `computed(getter)` | Lazy derived value; recomputed on read, and only when deps actually changed. The getter receives the previous value as 1st arg. |
-| `local(key, initial)` | Signal persisted to localStorage (JSON), write-through on every change. |
 
-## Effects & Control Flow
+## Effects & Scopes
 
-> 📎 Details: [Effects](effects.md) · [watch](watch.md)
+> 📎 Details: [Effects](effects.md)
 
 | API | What it does |
 | :--- | :--- |
-| `effect(fn)` | Runs immediately, then synchronously on dep change (unless batched). If `fn` returns a function it is the cleanup. Returns a disposer. A throwing effect is disposed and reports via `onError`. |
-| `watch(source, cb, opts?)` | Untracked value watcher: `cb(newValue, oldValue)`. Skips the first run unless `{ immediate: true }`. |
-| `batch(fn)` | Groups signal writes; effects flush once after `fn` completes. |
+| `effect(fn)` | Runs immediately, then synchronously on dep change. If `fn` returns a function it is the cleanup. Returns a disposer. Errors are logged with `console.error` and dispose the effect. |
+| `effectScope(fn)` | Runs `fn` in a fresh scope; returns a disposer that stops every effect created inside. Useful for detached state that survives parent re-renders. |
 | `untrack(fn)` | Read signals without registering them as deps of the current effect. |
 | `onMount(fn)` | Runs once per component instance, untracked; returned function is the cleanup on dispose. |
-| `onError(handler)` | Global handler for render/effect errors (default: `console.error`). |
 
 ## DOM
 
@@ -31,7 +28,7 @@ The whole ignaJS API at a glance. Each section links to its detail page, where t
 
 | API | What it does |
 | :--- | :--- |
-| `h(tag, props, ...children)` | The core builder: reactive attributes and children, `on*` events, `ref`, boolean props, SVG auto-namespacing, security defaults. |
+| `h(tag, props?, ...children)` | The core builder: reactive attributes and children, `on*` events, callback `ref`, boolean props, SVG auto-namespacing, security defaults. The second argument is always props (or `null`/`{}`). |
 | `import 'ignajs/tags';` | Installs the tag helpers (`div()`, `button()`, …) as globals on import. Optional `exposeTags(target)` named export for custom targets. Complete tag list: [Tags](tags.md). |
 
 ## Mounting
@@ -48,7 +45,7 @@ The whole ignaJS API at a glance. Each section links to its detail page, where t
 Conditionals and lists are just reactive child functions:
 
 ```javascript noeval
-div({}, () => user.loggedIn() ? span('Welcome') : button({ onclick: login }, 'Login'));
+div({}, () => user.loggedIn() ? span({}, 'Welcome') : button({ onclick: login }, 'Login'));
 ul({}, () => items().map(i => li({}, i.text)));
 ```
 
@@ -62,30 +59,30 @@ For large reordering lists with DOM state (inputs, focus, scroll), keyed reconci
 
 | API | What it does |
 | :--- | :--- |
-| `router(routes)` | Hash-based router: `:param` segments, `*` fallback, static beats dynamic. Route components receive `params`. |
-| `currentPath` / `routerParams` | Reactive signals with the current path / decoded params. |
-| `setRouterMode(mode)` | Switches between `'hash'` (default) and `'history'` (clean URLs — needs server rewrite rules). |
+| `router(routes)` | History router: `{ when: (path) => boolean, component }`, first match wins. Components receive `{ path }`. |
+| `router.to(path)` | `history.pushState` + updates `currentPath`. |
+| `currentPath` | Signal with the current `pathname + search`. |
 
 ## Events & forms
 
 > 📎 Details: [Event Helpers](utils.md)
 
-`on*` props are plain listeners (case-insensitive). Two-way binding via the `bind` prop auto-detects the input type. Modifier one-liners (`prevent`, `debounce`, …) live in **your** code — ready-made recipes on the [Event Helpers](utils.md) page.
+`on*` props are plain listeners (case-insensitive). Wire form controls explicitly: reactive `value`/`checked` props for the signal → DOM direction and `oninput`/`onchange` for DOM → signal. Modifier one-liners (`prevent`, `debounce`, …) live in **your** code — ready-made recipes on the [Event Helpers](utils.md) page.
 
 ---
 
-## Full Example – Counter with Persistence
+## Full Example – Counter
 
-```javascript
-import { local, computed, mount } from 'ignajs';
+```javascript noeval
+import { signal, computed, mount } from 'ignajs';
 import 'ignajs/tags';
 
 const App = () => {
-  const count = local('counter', 0);
+  const count = signal(0);
   const double = computed(() => count() * 2);
 
   return div({ class: 'counter' }, [
-    h1(() => `Count: ${count()} (double: ${double()})`),
+    h1({}, () => `Count: ${count()} (double: ${double()})`),
     button({ onclick: () => count(count() + 1) }, '+'),
     button({ onclick: () => count(count() - 1) }, '−'),
     button({ onclick: () => count(0) }, 'Reset')

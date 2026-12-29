@@ -1,6 +1,6 @@
 {
   "name": "ignajs",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -26,11 +26,6 @@
       "types": "./dist/ignajs.tags.d.ts",
       "import": "./dist/ignajs.tags.js",
       "default": "./dist/ignajs.tags.js"
-    },
-    "./vite": {
-      "types": "./dist/ignajs.vite.d.ts",
-      "import": "./dist/ignajs.vite.js",
-      "default": "./dist/ignajs.vite.js"
     }
   },
   "files": [

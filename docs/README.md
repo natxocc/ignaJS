@@ -18,7 +18,7 @@ ignaJS replaces slow template parsing with high-efficiency function calls. While
 
 | Feature | Standard HTML / JSX | ignaJS Functional |
 | --- | --- | --- |
-| Syntax | `<div>Hello</div>` | `div("Hello")` (or `h('div', "Hello")`) |
+| Syntax | `<div>Hello</div>` | `div("Hello")` (or `h('div', {}, "Hello")`) |
 | Processing | Parse → Diff → Patch | Direct API call |
 | Overhead | High (V-DOM / Parser) | **Near-zero** |
 | Reactivity | Component-wide | **Atomic (node-level)** |

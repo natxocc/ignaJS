@@ -171,7 +171,7 @@ Order doesn't strictly matter, but cleaning up the small thing before the big th
 
 - **Does not remove siblings.** It removes the node and cleans up its subtree. Siblings are untouched.
 - **Does not stop external resources.** If an effect inside the subtree created a `setInterval`, the effect's cleanup runs (which should call `clearInterval`). But if you created the interval **outside** an effect, ignaJS doesn't know about it. Return a cleanup from an effect to make it tracked.
-- **Does not clear `ref` values.** If you passed `ref: { current: null }`, the object still points to the (now detached) node. Clear it yourself if needed.
+- **Does not clear caught references.** A `ref: el => { ... }` callback may have stored the element in a variable; the callback is not re-invoked with `null` on unmount. Clear your own reference if needed.
 - **Does not affect other references.** If you hold a reference to the node in a variable, the variable still points to it. The node is just detached from the DOM.
 - **Does not run on the root of a component you still want.** Once unmounted, the component is gone. If you want to re-show it, create it again.
 

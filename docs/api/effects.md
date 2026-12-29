@@ -1,22 +1,19 @@
 # Effects
 
-Effects are the bridge between reactive state and side effects. ignaJS has five primitives that together cover everything you'd want from a reactive runtime:
+Effects are the bridge between reactive state and side effects. ignaJS exposes four primitives:
 
 - **`effect`** — runs a function reactively and tracks what it reads.
-- **`onMount`** — runs a function once when the effect is created (no tracking).
-- **`onError`** — sets a global error handler for failing effects and components.
-- **`batch`** — defers flushing until a group of writes finishes.
-- **`untrack`** — reads a signal without registering it as a dependency.
+- **`effectScope`** — groups effects so they can be disposed together.
+- **`untrack`** — reads signals without registering them as dependencies.
+- **`onMount`** — runs a function once when created (no tracking).
 
-All five are exported from the module. None require any setup — no tag helpers, no registration.
-
-> **Note:** `effectScope` backs `h()`, `mount()`, and `router()` internally. It is exported (and typed) for advanced manual scope management, but you almost certainly don't need it — components already wrap every render in a scope and dispose it on unmount.
+All are exported from `ignajs`. None require any setup.
 
 ---
 
 ## `effect(fn)`
 
-Runs `fn` immediately, tracks the signals it reads, and re-runs it whenever any of them change. `fn` may return a **cleanup function**, which runs before the next re-execution and again on stop.
+Runs `fn` immediately, tracks the signals it reads, and re-runs it whenever any of them change. `fn` may return a **cleanup function**, which runs before the next re-execution and again on dispose.
 
 ```typescript
 effect(fn: () => void | (() => void)): () => void
@@ -24,53 +21,52 @@ effect(fn: () => void | (() => void)): () => void
 
 **Returns:** a stop function. Call it to dispose the effect.
 
-If `fn` throws, the effect is disposed (`flags = None`), its dependencies are removed, and the error is forwarded to `onError` (or `console.error`). A dead effect does **not** re-run on subsequent signal changes.
+If `fn` throws, the effect is disposed (`flags = None`), its dependencies are removed, and the error is logged with `console.error('[ignajs] error in', where, err)`. A dead effect does **not** re-run on subsequent signal changes.
 
-### Basic Usage
-
-<div id="demo-effect-basic"></div>
+### Basic usage
 
 ```js
-{
-  const count = signal(0);
-  const out = document.createElement("p");
+const count = signal(0);
 
-  effect(() => {
-    out.textContent = `effect ran → count: ${count()}`;
-  });
-
-  const App = () => div(out, button({ onclick: () => count(count() + 1) }, "Increment"));
-
-  mount(App, "#demo-effect-basic"), 50);;
-}
+const stop = effect(() => {
+  console.log(`count: ${count()}`);
+});
 ```
 
-Every time `count` changes, the effect re-runs. The signal read inside `fn` is the only dependency.
+Every time `count` changes, the effect re-runs synchronously. The signal read inside `fn` is the only dependency.
 
 ### Cleanup
 
 The cleanup runs **before** the next re-execution (so you can undo the previous run) and **when the effect is stopped**.
 
-<div id="demo-effect-cleanup"></div>
-
 ```js
-{
-  const out = document.createElement("p");
-  let ticks = 0;
+const stop = effect(() => {
+  const id = setInterval(() => console.log("tick"), 1000);
+  return () => clearInterval(id);
+});
 
-  const stop = effect(() => {
-    const id = setInterval(() => {
-      out.textContent = `tick ${++ticks} — every second`;
-    }, 1000);
-    return () => { clearInterval(id); out.textContent = `stopped after ${ticks} ticks`; };
-  });
-
-  document.querySelector("#demo-effect-cleanup").appendChild(out);
-  setTimeout(stop, 5000); // cleanup runs on stop(): interval cleared, message updated
-}
+// later
+stop(); // cleanup runs: interval cleared
 ```
 
 If you never return a cleanup, the effect has nothing to undo on re-run. Return one for timers, sockets, subscriptions, or any resource that needs explicit release.
+
+### Reacting only to changes
+
+There is no separate watcher helper; use `effect` with a previous-value guard:
+
+```js
+let prev;
+const stop = effect(() => {
+  const value = count();
+  if (Object.is(prev, value)) return;
+  const old = prev;
+  prev = value;
+  if (old !== undefined) console.log(`${old} → ${value}`);
+});
+```
+
+`count` starts at 0, so the initial run stores `prev = 0` without calling the callback. The next distinct write logs the transition.
 
 ### Stop
 
@@ -82,6 +78,90 @@ stop();
 ```
 
 Effects created **inside a component** are automatically bound to that component's scope and disposed on unmount. Effects created **outside any scope** (module top-level, `setTimeout`, event handler) live until you stop them.
+
+---
+
+## `effectScope(fn)`
+
+Runs `fn` inside a fresh scope. Every effect created synchronously inside `fn` belongs to that scope, and the returned disposer stops them all (running their cleanups).
+
+```typescript
+effectScope(fn: () => void): () => void
+```
+
+**Returns:** a scope disposer. The return value of `fn` is discarded — use a closure if you need it outside.
+
+### Example
+
+```js
+import { effect, effectScope, signal } from "ignajs";
+
+const s = signal(0);
+const dispose = effectScope(() => {
+  effect(() => console.log("a", s()));
+  effect(() => console.log("b", s()));
+});
+
+s(1);       // both effects run
+dispose();  // both effects stop
+s(2);       // nothing runs
+```
+
+### Detached state that survives parent re-renders
+
+Components render inside their own scope. When a parent re-renders or navigates, everything a child created inside its render is disposed. If nested state must outlive the parent's render, create that state once in an `effectScope` and dispose it explicitly when the owner goes away:
+
+```js
+import { effect, effectScope, h } from "ignajs";
+
+const createNestedState = () => {
+  const count = signal(0);
+  const stop = effectScope(() => {
+    effect(() => console.log(count()));
+  });
+  return { count, dispose: stop };
+};
+
+const state = createNestedState(); // owned outside the parent render
+const Child = () => h("span", {}, () => `count: ${state.count()}`);
+```
+
+`h()` and `mount()` already wrap component renders in a scope and attach the disposer to the returned node; `unmount(node)` triggers it. Call `effectScope` yourself only when you need a lifetime independent of the DOM tree.
+
+### Errors
+
+If `fn` throws inside `effectScope`, the scope is disposed (child effects are stopped) and the error is rethrown to the caller.
+
+---
+
+## `untrack(fn)`
+
+Runs `fn` and prevents any signal reads inside it from registering as dependencies of the current effect.
+
+```typescript
+untrack<T>(fn: () => T): T
+```
+
+**Returns:** whatever `fn` returns.
+
+```js
+const a = signal(0);
+const b = signal(0);
+
+effect(() => {
+  console.log("a:", a(), "b (untracked):", untrack(() => b()));
+});
+```
+
+Changing `a` re-runs the effect. Changing `b` does **not**, because `b` was read inside `untrack`.
+
+### When you need it
+
+- Reading configuration, feature flags, or other "static" values that happen to live in signals.
+- Logging from inside an effect without adding the logged signal as a dependency.
+- Calling a function that reads signals but whose reactivity you don't want to inherit.
+
+If you're never inside an effect or computed, `untrack` is a no-op. Don't sprinkle it defensively — it hides intent.
 
 ---
 
@@ -102,7 +182,7 @@ import { onMount } from 'ignajs';
 
 onMount(() => {
   const chart = new Chart(el, config);
-  return () => chart.destroy();   // cleanup on unmount
+  return () => chart.destroy(); // cleanup on unmount
 });
 ```
 
@@ -110,223 +190,18 @@ Inside a component, `onMount` is automatically tied to the component's scope. Ou
 
 ---
 
-## `onError(handler)`
-
-Sets a global handler called when an `effect`, an `h()` component, or a router component throws. Without a handler, errors go to `console.error('[ignajs] error in', where, err)`.
-
-```typescript
-onError(handler: (err: unknown, where: unknown) => void): void
-```
-
-`where` is the throwing function (the effect's `fn`, the component function, or the router component). It is `undefined` if not available.
-
-`onError` is entirely native — no dependencies. Without it, ignaJS already reports errors via `console.error`; you only need a handler when you want your own behavior:
-
-```js noeval
-import { onError } from 'ignajs';
-
-onError((err, where) => {
-  // Your call: custom logging, a toast in the UI, metrics…
-  console.error('[app] error in', where?.name, err);
-});
-```
-
-If you do use an error-monitoring service, forward to it from the handler — e.g. Sentry:
-
-```js noeval
-import { onError } from 'ignajs';
-import * as Sentry from '@sentry/browser'; // npm i @sentry/browser
-
-onError((err, where) => {
-  Sentry.captureException(err, { extra: { where: where?.name } });
-});
-```
-
-Only **one** handler exists at a time — calling `onError` again replaces the previous one. Pass `null` or `undefined` to reset to the default `console.error` behavior.
-
-`reportError(err, where)` is also exported: it is the dispatcher that invokes your handler (or falls back to `console.error`). Effects, components and router components call it internally — you only need it directly when building tooling on top of ignaJS.
-
----
-
-## `batch(fn)`
-
-Defers the flush of effects until `fn` returns. Multiple writes inside the same batch trigger effects **once**, after all writes complete.
-
-```typescript
-batch<T>(fn: () => T): T
-```
-
-**Returns:** whatever `fn` returns.
-
-### Without Batch
-
-<div id="demo-batch-without"></div>
-
-```js
-{
-  const a = signal(0);
-  const b = signal(0);
-  let runs = 0;
-  const out = document.createElement("p");
-
-  effect(() => {
-    out.textContent = `effect ran ${++runs}× — a: ${a()}, b: ${b()}`;
-  });
-
-  // two separate writes = two runs per click
-  const run = () => {
-    a(a() + 1);
-    b(b() + 1);
-  };
-
-  const App = () => div(out, button({ onclick: run }, "Both +1"));
-
-  mount(App, "#demo-batch-without"), 50);;
-}
-```
-
-### With Batch
-
-<div id="demo-batch-with"></div>
-
-```js
-{
-  const a = signal(0);
-  const b = signal(0);
-  let runs = 0;
-  const out = document.createElement("p");
-
-  effect(() => {
-    out.textContent = `effect ran ${++runs}× — a: ${a()}, b: ${b()}`;
-  });
-
-  // one batched flush = one run per click
-  const run = () => batch(() => {
-    a(a() + 1);
-    b(b() + 1);
-  });
-
-  const App = () => div(out, button({ onclick: run }, "Both +1"));
-
-  mount(App, "#demo-batch-with"), 50);;
-}
-```
-
-In the first example, the effect runs twice per click. In the second, once. The values the effect sees are the same in both — `batch` only eliminates the intermediate run.
-
-### What Batch Does Not Do
-
-- It does not defer the effects to a microtask. Flush happens **synchronously** at the end of `fn`.
-- It does not coalesce across ticks. `setTimeout` or `queueMicrotask` between writes breaks the batch.
-- Nested batches are supported. The flush happens when the outermost batch ends.
-
-> **If `fn` throws, the batch is flushed anyway** in a `finally` block. Signal writes made before the throw are **not rolled back** — the effects fire with the partial state, and the error propagates to the caller. This matches the general behavior: signal writes are synchronous and immediately visible. `batch` only coalesces the *flush*, not the writes themselves.
-
----
-
-## `untrack(fn)`
-
-Runs `fn` and prevents any signal reads inside it from registering as dependencies of the current effect.
-
-```typescript
-untrack<T>(fn: () => T): T
-```
-
-**Returns:** whatever `fn` returns.
-
-<div id="demo-untrack"></div>
-
-```js
-{
-  const a = signal(0);
-  const b = signal(0);
-  let runs = 0;
-  const out = document.createElement("p");
-
-  effect(() => {
-    runs++;
-    out.textContent = `effect ran ${runs}× — a: ${a()}, b (untracked): ${untrack(() => b())}`;
-  });
-
-  const App = () => div(out, button({ onclick: () => a(a() + 1) }, "a +1"), button({ onclick: () => b(b() + 1) }, "b +1 (no effect re-run)"));
-
-  mount(App, "#demo-untrack"), 50);;
-}
-```
-
-Clicking the first button re-runs the effect. Clicking the second updates `b` but does **not** re-run the effect, because `b` was read inside `untrack`.
-
-### When You Need It
-
-- Reading configuration, feature flags, or other "static" values that happen to live in signals.
-- Logging from inside an effect without adding the logged signal as a dependency.
-- Calling a function that reads signals but whose reactivity you don't want to inherit.
-
-### When You Don't
-
-If you're never inside an effect or computed, `untrack` is a no-op. Don't sprinkle it defensively — it hides intent.
-
----
-
-## How They Fit Together
+## How they fit together
 
 | Primitive | Purpose | Returns |
 | :--- | :--- | :--- |
 | `effect` | Run a reactive function | Stop function |
-| `onMount` | Run once on mount, no tracking | Stop function |
-| `onError` | Global error handler | — |
-| `batch` | Coalesce writes into one flush | `fn`'s return value |
+| `effectScope` | Group effects under one disposer | Scope disposer |
 | `untrack` | Read without subscribing | `fn`'s return value |
-
-Typical composition inside a component:
-
-<div id="demo-combined"></div>
-
-```js
-{
-  const items = signal([]);
-  const query = signal("");
-  let logRuns = 0, filterRuns = 0;
-  const out = document.createElement("p");
-  const render = () => { out.textContent = `items effect ran ${logRuns}× · filtered effect ran ${filterRuns}×`; };
-
-  const App = () => {
-    effect(() => {
-      // Tracks items: re-runs when the list changes.
-      logRuns++;
-      render();
-    });
-
-    effect(() => {
-      // Tracks query only — items is read untracked, so list changes don't re-run it.
-      filterRuns++;
-      const filtered = untrack(() => items()).filter(i => i.includes(query()));
-      console.log("filtered:", filtered);
-      render();
-    });
-
-    const addAndSearch = () => batch(() => {
-      items([...items(), "new"]);
-      query(query() === "" ? "n" : "");
-    });
-
-    return div(out, button({ onclick: addAndSearch }, "Add + Search"));
-  };
-
-  mount(App, "#demo-combined"), 50);;
-}
-```
-
-Both effects are owned by the component's internal scope and disposed when the component unmounts. No manual `effectScope` call needed.
-
----
-
-## Summary
+| `onMount` | Run once on mount, no tracking | Stop function |
 
 - `effect` tracks reads and re-runs on change. Return a cleanup to release resources.
-- `onMount` runs once on mount. Use it for external libraries with a teardown.
-- `onError` sets a global handler for failing effects and components.
-- `batch` coalesces multiple writes into a single flush. Synchronous.
+- `effectScope` groups effects so one call stops them all; useful for detached state that must survive parent re-renders.
 - `untrack` reads a signal without subscribing. Use it deliberately, not defensively.
+- `onMount` runs once when created. Use it for external libraries with a teardown.
 - Effects created inside a component are disposed automatically on unmount. Effects created outside are your responsibility.
-- `effectScope` is exported but effectively internal — components manage their own scopes; leave it alone unless you are building scope machinery yourself.
+- Errors in effects and components are logged with `console.error` and the failing effect/component is disposed.

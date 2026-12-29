@@ -24,35 +24,32 @@ That extra development time and the cognitive load of "learning the framework" i
 * **Build-Tool Agnostic:** Total freedom. Use it with **Vite, Webpack, or Rollup** for enterprise projects, or simply import it via a **`<script type="module">` tag** for rapid prototyping. No tooling required.
 * **Zero-Scale Bloat:** Unlike other frameworks where the bundle grows exponentially, ignaJS's footprint remains **flat and predictable**.
 * **Premium DX:** Forget boilerplate imports. ignaJS injects an elegant, functional syntax (`div()`, `button()`, `span()`) directly into your scope (via `exposeTags()`) for a **"Zero-Import"** workflow.
-* **Fully Loaded:** Built-in Hash Routing, native **`localStorage` persistence**, **SVG support**, and automatic cleanup of listeners and scopes—all in a single file.
+* **Fully Loaded:** Built-in History Routing, **SVG support**, and automatic cleanup of listeners and scopes—all in a single file.
 * **No Memory Leaks:** Scopes cascade idempotently. Event listeners are tracked and removed with the node. Computeds die with their owners.
 
 -----
 
 ## Elegance in Action
 
-Create reactive, persistent components with a syntax that feels like Vanilla JS, but works like magic:
+Create reactive components with a syntax that feels like Vanilla JS, but works like magic:
 
 ```html
 <div id="app"></div>
 ```
 
 ```javascript
-import { signal, computed, local, mount } from "ignajs";
+import { signal, computed, mount } from "ignajs";
 import { exposeTags } from "ignajs/tags";
 
 exposeTags();
 
 const Counter = () => {
-  // Simple signal
-  const value = signal(100);
-  // One-line persistence: state survives page reloads automatically
-  const count = local("user-counter-pref", 0); 
-  const ref   = signal(100);
-  const doubleValue = computed(() => value() * ref());
+  const count = signal(0);
+  const step = signal(1);
+  const doubleCount = computed(() => count() * step());
 
   return div({ class: "card" }, [
-    h1(() => `Count: ${count()}, Reference: ${value()}, Double: ${doubleValue()}`),
+    h1({}, () => `Count: ${count()}, Double: ${doubleCount()}`),
     p("Atomic updates. Zero re-renders of the parent tree."),
     button({ onclick: () => count(count() + 1) }, "Increment +1")
   ]);
@@ -69,8 +66,7 @@ mount(Counter, "#app");
 
 ```javascript
 import {
-  signal, computed, effect, onMount, onError,
-  batch, untrack, watch, local
+  signal, computed, effect, effectScope, untrack, onMount
 } from "ignajs";
 
 const count = signal(0);
@@ -93,21 +89,23 @@ const dispose = onMount(() => {
   return () => chart.destroy();
 });
 
-// Batching: defer flush until the end
-batch(() => {
-  count(1);
-  count(2);
-});
-
-// Watch: skip initial run, receive old/new values
-watch(count, (newval, oldval) => console.log(oldval, "→", newval));
-
 // Untrack: read without subscribing
 untrack(() => count());
 
-// Persistent signal (localStorage-backed, JSON)
-const theme = local("theme", "light");
-theme("dark");  // stored, survives reloads
+// Group effects so they can be disposed together
+const disposeAll = effectScope(() => {
+  effect(() => console.log(count()));
+});
+
+// React only to actual changes with an effect + previous-value guard
+let prev;
+effect(() => {
+  const value = count();
+  if (Object.is(prev, value)) return;
+  const old = prev;
+  prev = value;
+  if (old !== undefined) console.log(old, "→", value);
+});
 ```
 
 ### Rendering
@@ -156,15 +154,14 @@ SVG tags are detected automatically. `class`, `style`, and every attribute go th
 import { router } from "ignajs/router";
 
 const App = router([
-  { path: "/",          component: Home },
-  { path: "/about",     component: About },
-  { path: "/blog/:slug", component: BlogPost },
-  { path: "*",          component: NotFound }
+  { when: p => p === "/", component: Home },
+  { when: p => p === "/about", component: About },
+  { when: p => p.startsWith("/blog/"), component: BlogPost }, // receives { path }
+  { when: () => true, component: NotFound }
 ]);
 
-router.to("/about");
-router.back();
-router.path(); // current path
+router.to("/about"); // history.pushState + updates currentPath
+currentPath();       // pathname + search
 ```
 
 -----
@@ -176,10 +173,9 @@ router.path(); // current path
 | **Payload (Brotli)** | **~4KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
 | **State Logic** | **Push-pull Signals** | Virtual DOM Diffing | Compiler Dirty Bits |
 | **Update Speed** | **Direct Node Access** | Component Re-render | Block Reconciliation |
-| **Native Persistence** | **`local()`** | Requires Plugins | Manual |
 | **Dependencies** | **Zero** | Many | Build Toolchain |
 | **Lifecycle Mgmt** | **Automatic (Scopes + `_cln`)** | Manual / Hook-based | Manual / Hook-based |
-| **Routing** | **Reactive Hash Router** | Virtual Router (External) | File-based / External |
+| **Routing** | **Predicate History Router** | Virtual Router (External) | File-based / External |
 | **Learning Curve** | **Zero (Vanilla JS)** | Steep (JSX/Templates) | Medium (Directives) |
 
 -----
