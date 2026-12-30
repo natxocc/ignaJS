@@ -105,6 +105,8 @@ mount(App, "#app");
 
 > **No build step required.** ignaJS ships as plain ES Modules. You can import it from a CDN with no bundler at all, or run it through Vite/esbuild/whatever you already use. Only add a build step if you want minification and tree-shaking for production.
 
+Using Vite in development? Add the opt-in HMR plugin in `vite.config.js` with `plugins: [ignajs()]` (imported from `ignajs/vite`) to update components in place without reloading the page. See [Vite HMR](hmr-vite.md).
+
 ---
 
 ## 3. Why no build step?

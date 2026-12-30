@@ -197,6 +197,17 @@ cd my-app
 npm install ignajs
 ```
 
+Add dev-only hot reload for ignaJS components in `vite.config.js`:
+
+```js
+import { defineConfig } from "vite";
+import ignajs from "ignajs/vite";
+
+export default defineConfig({ plugins: [ignajs()] });
+```
+
+See [Vite HMR](docs/hmr-vite.md) for details.
+
 **Or without build tools (Native ES Modules):**
 ```html
 <script type="module">

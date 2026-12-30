@@ -1,6 +1,6 @@
 ---
 name: ignajs
-description: How to program with ignaJS, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'ignajs', 'ignajs/router' or 'ignajs/tags'.
+description: How to program with ignaJS, a vanilla JS reactive renderer (signals + h() hyperscript + mount lifecycle). Use when writing code that imports from 'ignajs', 'ignajs/router' or 'ignajs/tags', or configuring the dev-only Vite HMR plugin from 'ignajs/vite'.
 ---
 
 # ignaJS
@@ -14,6 +14,14 @@ import { signal, computed, effect, effectScope, untrack, onMount,
          h, mount, unmount } from 'ignajs';
 import { exposeTags } from 'ignajs/tags';
 import { router, currentPath } from 'ignajs/router';
+```
+
+Vite config (development only; never imported by app code):
+
+```js
+import { defineConfig } from 'vite';
+import ignajs from 'ignajs/vite';
+export default defineConfig({ plugins: [ignajs()] });
 ```
 
 ## Reactivity rules
@@ -125,6 +133,14 @@ mount(() => div({},
   p({}, () => `hello ${name()}`),
 ), '#app');
 ```
+
+## Vite HMR (development only)
+
+- Add `ignajs()` from `ignajs/vite` to Vite's `plugins`. The plugin uses `apply: 'serve'`, so production builds use plain `ignajs` with no HMR code in the bundle.
+- It wraps top-level PascalCase component functions (`export function Page()`, `export const Card = () => ...`), including components called directly instead of through `h()`. On save it replaces only that component's DOM subtree; module-level signals/stores, router state and session remain mounted.
+- Works with linked workspace sources served by Vite (aliased component libraries) and relies on Vite's native CSS/asset HMR.
+- Component-local `signal()` state is recreated when that component updates; keep shared state in module-level signals.
+- Modules without components (stores, config, entry files) still follow Vite's normal HMR propagation and may trigger a full reload.
 
 ## Scaffold & tests
 

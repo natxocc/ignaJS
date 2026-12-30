@@ -1,6 +1,6 @@
 {
   "name": "ignajs",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -26,6 +26,16 @@
       "types": "./dist/ignajs.tags.d.ts",
       "import": "./dist/ignajs.tags.js",
       "default": "./dist/ignajs.tags.js"
+    },
+    "./hmr": {
+      "types": "./dist/ignajs.hmr.d.ts",
+      "import": "./dist/ignajs.hmr.js",
+      "default": "./dist/ignajs.hmr.js"
+    },
+    "./vite": {
+      "types": "./dist/ignajs.vite.d.ts",
+      "import": "./dist/ignajs.vite.js",
+      "default": "./dist/ignajs.vite.js"
     }
   },
   "files": [
@@ -71,6 +81,7 @@
     "happy-dom": "^21.0.4",
     "highlight.js": "^11.12.0",
     "marked": "^18.4.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
   }
 }
