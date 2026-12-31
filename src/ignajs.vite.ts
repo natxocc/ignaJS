@@ -41,8 +41,70 @@ function shouldTransform(id: string, options: IgnajsViteOptions): boolean {
   return true;
 }
 
+function skipWhitespace(text: string, index: number): number {
+  let i = index;
+  while (i < text.length && /\s/.test(text[i]!)) i++;
+  return i;
+}
+
+/** True when the text right after `=` starts with a function expression or arrow. */
 function isFunctionInitializer(rest: string): boolean {
-  return /^(?:async\s+)?(?:function\b|\([\s\S]*?\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>)/.test(rest);
+  let i = skipWhitespace(rest, 0);
+  if (rest.startsWith('async', i) && /\s/.test(rest[i + 5] ?? '')) {
+    i = skipWhitespace(rest, i + 5);
+  }
+  if (/^function\b/.test(rest.slice(i))) return true;
+  // Bare arrow parameter: `props => ...`
+  if (/^[A-Za-z_$][\w$]*\s*=>/.test(rest.slice(i))) return true;
+  if (rest[i] !== '(') return false;
+
+  // Find the `)` matching this opening `(` so an IIFE like
+  // `(() => { ... })()` is not mistaken for an arrow component.
+  let depth = 0;
+  let quote: string | null = null;
+  let escaped = false;
+  let end = -1;
+  for (let j = i; j < rest.length; j++) {
+    const ch = rest[j]!;
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) {
+        end = j;
+        break;
+      }
+    }
+  }
+  if (end === -1) return false;
+
+  let k = skipWhitespace(rest, end + 1);
+  if (rest.startsWith('=>', k)) return true;
+  if (rest[k] !== ':') return false;
+
+  // Optional TypeScript return type: `(props): JSX.Element => ...`
+  let nested = 0;
+  for (k++; k < rest.length; k++) {
+    if (rest.startsWith('=>', k)) return true;
+    const ch = rest[k]!;
+    if (ch === '(' || ch === '{' || ch === '[' || ch === '<') nested++;
+    else if (ch === ')' || ch === '}' || ch === ']' || ch === '>') {
+      if (nested === 0) return false;
+      nested--;
+    } else if ((ch === ';' || ch === '\n') && nested === 0) {
+      return false;
+    }
+  }
+  return false;
 }
 
 /**

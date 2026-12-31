@@ -107,6 +107,34 @@ describe('ignajs Vite plugin transform', () => {
     expect(res.code).toContain('Card = __ignajsHmrHot(import.meta.url, "Card", Card);');
   });
 
+  test('does not wrap PascalCase const IIFEs with arrow functions inside', () => {
+    const id = '/tmp/app/src/zip.ts';
+    const code = [
+      'const CRC_TABLE = (() => {',
+      '  const table = new Uint32Array(256);',
+      '  for (let n = 0; n < 256; n++) table[n] = n;',
+      '  return table;',
+      '})();',
+      '',
+    ].join('\n');
+    expect(transform(code, id)).toBeNull();
+  });
+
+  test('keeps wrapping async and typed arrow components', () => {
+    const id = '/tmp/app/src/Widget.ts';
+    const code = [
+      'export const Widget = async (props: { id: string }): Promise<string> => props.id;',
+      'const Other = (value: number) => value + 1;',
+      '',
+    ].join('\n');
+    const res = transform(code, id);
+    expect(res).not.toBeNull();
+    expect(res.code).toContain('export let Widget =');
+    expect(res.code).toContain('Widget = __ignajsHmrHot(import.meta.url, "Widget", Widget);');
+    expect(res.code).toContain('let Other =');
+    expect(res.code).toContain('Other = __ignajsHmrHot(import.meta.url, "Other", Other);');
+  });
+
   test('leaves modules without components untouched', () => {
     const id = '/tmp/app/src/store.ts';
     const code = 'export const user = signal(null);\nexport function login() {}\n';
