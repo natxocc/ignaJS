@@ -1,5 +1,4 @@
 <div class="hero">
-  <img src="./logo.svg" alt="ignaJS logo" width="160" height="160" />
   <h1><span class="gradient-text">ignaJS</span></h1>
   <p class="tagline"><strong>Atomic Unified Reactive Engine.</strong> The efficiency of direct DOM manipulation with the elegance of functional reactivity.</p>
   <div class="hero-actions">

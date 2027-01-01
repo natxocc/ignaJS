@@ -27,7 +27,7 @@ const count = ref(0)
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './Counter';
@@ -59,7 +59,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-counter"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal } from 'ignajs';
 
@@ -92,7 +92,7 @@ const open = ref(false)
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './Toggle';
@@ -130,7 +130,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-toggle"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal } from 'ignajs';
 
@@ -162,7 +162,7 @@ createApp(App).mount('#app')
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './NameList';
@@ -201,7 +201,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-list"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 const names = ['Ada', 'Grace', 'Linus'];
 const App = () => ul(names.map(name => li(name)));
@@ -232,7 +232,7 @@ const name = ref('')
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './Greeter';
@@ -270,7 +270,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-bind"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal } from 'ignajs';
 

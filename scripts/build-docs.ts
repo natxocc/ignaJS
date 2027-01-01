@@ -79,6 +79,8 @@ const renderer = {
   code({ text, lang }) {
     const info = (lang || '').trim();
     const language = info.split(/\s+/)[0];
+    const labelToken = info.split(/\s+/).find(t => t.startsWith('label='));
+    const label = labelToken ? labelToken.slice(6).replace(/^(['"])(.*)\1$/, '$2') : '';
     let body;
     if (language && hljs.getLanguage(language)) {
       try {
@@ -90,10 +92,11 @@ const renderer = {
       body = esc(text);
     }
     const langAttr = language ? ` data-lang="${esc(language)}"` : '';
+    const labelAttr = label ? ` data-label="${esc(label)}"` : '';
     // Info-string meta words (e.g. ```javascript noeval) opt a snippet out of
     // live evaluation; the demo runner skips blocks tagged data-norun.
     const norunAttr = /\bnoeval\b/.test(info) ? ' data-norun' : '';
-    return `<pre${langAttr}${norunAttr}><code>${body}</code></pre>\n`;
+    return `<pre${langAttr}${labelAttr}${norunAttr}><code>${body}</code></pre>\n`;
   },
 
   heading({ tokens, depth }) {
@@ -236,9 +239,8 @@ for (const f of fs.readdirSync(distDir)) {
   if (f.endsWith('.js')) fs.copyFileSync(path.join(distDir, f), path.join(libOut, f));
 }
 
-// Hand-written assets the shell needs at runtime: favicon/brand logo and the
-// legacy converter tools imported by app.js as ./src/*.js (tracked in docs/).
-fs.copyFileSync(path.join(docsDir, 'logo.svg'), path.join(outDir, 'logo.svg'));
+// Hand-written assets the shell needs at runtime: legacy converter tools
+// imported by app.js as ./src/*.js (tracked in docs/).
 const srcOut = path.join(outDir, 'src');
 fs.mkdirSync(srcOut, { recursive: true });
 for (const f of fs.readdirSync(path.join(docsDir, 'src'))) {
@@ -261,7 +263,6 @@ write('index.html', `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ignaJS Docs</title>
   <meta name="description" content="ignaJS — the atomic unified reactive engine. Dependency-free vanilla JS reactivity: signals, h(), mount()." />
-  <link rel="icon" href="./logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./demo.css" />
   <script type="importmap">

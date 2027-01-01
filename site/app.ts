@@ -356,7 +356,6 @@ const TocRail = () => aside({ class: () => 'toc-rail' + (pageData() && pageData(
 const Topbar = () => header({ class: 'topbar' },
   button({ class: 'icon-btn menu-btn', onclick: () => menuOpen(!menuOpen()), title: 'Menu' }, '☰'),
   a({ href: '#/', class: 'brand' },
-    img({ src: './logo.svg', alt: '', class: 'brand-logo' }),
     span({ class: 'brand-name' }, 'ignaJS'),
   ),
   div({ class: 'topbar-spacer' }),

@@ -125,12 +125,8 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
   border-bottom: 1px solid var(--border);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.brand { display: flex; align-items: center; font-weight: 700; font-size: 1.05rem; color: var(--text); }
 .brand:hover { text-decoration: none; color: var(--accent); }
-.brand-logo { width: 28px; height: 28px; }
-
-/* The logo SVG is pure black paths — invert it on dark themes. */
-[data-theme="dark"] .brand-logo, [data-theme="dark"] .hero img { filter: invert(0.92); }
 
 .topbar-spacer { flex: 1; }
 
@@ -264,7 +260,8 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
 }
 
 /* Language badge on fenced blocks */
-.doc-page pre[data-lang]::before {
+.doc-page pre[data-lang]::before,
+.doc-page pre[data-label]::before {
   content: attr(data-lang);
   position: absolute;
   top: 8px;
@@ -275,6 +272,10 @@ a:hover { color: var(--accent-strong); text-decoration: underline; }
   text-transform: uppercase;
   letter-spacing: 0.05em;
   pointer-events: none;
+}
+.doc-page pre[data-label]::before {
+  content: attr(data-label);
+  text-transform: none;
 }
 
 /* ----------------------------------------------------------------------------

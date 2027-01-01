@@ -58,7 +58,7 @@ const visible = computed(() =>
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './Todo';
@@ -163,7 +163,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-todo"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal, computed } from 'ignajs';
 
@@ -241,7 +241,7 @@ onMounted(async () => {
 </template>
 ```
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './UserProfile';
@@ -296,7 +296,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-fetch"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal } from 'ignajs';
 
@@ -321,7 +321,7 @@ mount(App, '#demo-cmp-fetch');
 
 A `Stepper` component used twice, each instance with its own state. React and Svelte pass callbacks as props; Vue uses props + emitted events; ignaJS components are plain functions — you call them like functions, because that's all they are. No JSX, no `.svelte`/`.vue` files, no compiler step between your code and the DOM.
 
-```jsx
+```jsx label=REACT
 // main.jsx
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -419,7 +419,7 @@ new App({ target: document.querySelector('#app') });
 
 <div id="demo-cmp-stepper"></div>
 
-```javascript
+```javascript label=ignaJS
 // main.js
 import { signal } from 'ignajs';
 
