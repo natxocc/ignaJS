@@ -25,7 +25,7 @@ ignaJS replaces slow template parsing with high-efficiency function calls. While
 <div class="feature-grid">
   <div class="feature-card"><h3>Functional</h3><p>No strings. No templates. Pure JS function calls for instant DOM mounting.</p></div>
   <div class="feature-card"><h3>Atomic</h3><p>Fine-grained signals update exactly what changes. No V-DOM diffing overhead.</p></div>
-  <div class="feature-card"><h3>Ultra-thin</h3><p>~5.6KB brotli runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
+  <div class="feature-card"><h3>Ultra-thin</h3><p>~4KB brotli runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
   <div class="feature-card"><h3>Compiler-free</h3><p>Standard vanilla JS. What you write is what the browser executes. Period.</p></div>
 </div>
 
@@ -36,7 +36,7 @@ ignaJS replaces slow template parsing with high-efficiency function calls. While
   <div class="strike-card"><s>Others…</s></div>
 </div>
 
-<p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · ~5.6 KB brotli</p>
+<p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · ~4KB brotli</p>
 
 ## ignaUI
 

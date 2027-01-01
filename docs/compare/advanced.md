@@ -450,6 +450,6 @@ Non-blank lines you write, per example — every column counts the same categori
 | Fetching data | 25 | 17 | 17 | 13 |
 | Reusable component | 24 | 23 | 17 | 13 |
 
-The line counts are close — that's the point. The difference is what surrounds them: ignaJS needs no compiler, no build step, no file conventions, and its core is **5.6 KB brotli**. Every ignaJS block on this page is executing in your browser right now.
+The line counts are close — that's the point. The difference is what surrounds them: ignaJS needs no compiler, no build step, no file conventions, and its core is **~4KB brotli**. Every ignaJS block on this page is executing in your browser right now.
 
 Back to the basics → [Simple Examples](simple.md)

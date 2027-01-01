@@ -3,7 +3,7 @@
 Blazing fast, zero-overhead, vanilla JS renderer with atomic reactivity.
 
 [![npm version](https://img.shields.io/npm/v/ignajs.svg)](https://www.npmjs.com/package/ignajs)
-![js size](https://img.shields.io/badge/js_size-~5.6_kB_brotli-blue)
+![js size](https://img.shields.io/badge/js_size-~4_kB_brotli-blue)
 [![license](https://img.shields.io/npm/l/ignajs)](https://github.com/natxocc/ignajs/blob/main/LICENSE)
 
 ---
@@ -166,7 +166,7 @@ currentPath();       // pathname + search
 
 | Feature | **ignaJS** | React / Vue | Svelte |
 | :--- | :--- | :--- | :--- |
-| **Payload (Brotli)** | **~5.6KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
+| **Payload (Brotli)** | **~4KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
 | **State Logic** | **Push-pull Signals** | Virtual DOM Diffing | Compiler Dirty Bits |
 | **Update Speed** | **Direct Node Access** | Component Re-render | Block Reconciliation |
 | **Dependencies** | **Zero** | Many | Build Toolchain |

@@ -294,6 +294,6 @@ Non-blank lines you write, per example — every column counts the same categori
 | List rendering | 8 | 11 | 10 | 3 |
 | Two-way binding | 11 | 13 | 7 | 7 |
 
-Line counts are only part of the story. The ignaJS column is plain JavaScript you can run in a bare `<script type="module">` tag — no compiler, no JSX transform, no single-file-component conventions, no framework CLI. The core library is **5.6 KB brotli** (measured in this repo), and every block on this page executes right here in your browser.
+Line counts are only part of the story. The ignaJS column is plain JavaScript you can run in a bare `<script type="module">` tag — no compiler, no JSX transform, no single-file-component conventions, no framework CLI. The core library is **~4KB brotli**, and every block on this page executes right here in your browser.
 
 Ready for harder problems? → [Advanced Examples](advanced.md)
