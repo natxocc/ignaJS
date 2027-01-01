@@ -4,7 +4,7 @@
 
 ```javascript noeval
 import { router, currentPath } from "ignajs/router";
-import { mount } from "ignajs";
+import { h, mount } from "ignajs";
 
 const App = router([
   { when: p => p === "/", component: Home },
@@ -36,7 +36,7 @@ const Settings = ({ path }) => {
 
 const routes = router([
   { when: p => p === "/settings" || p.startsWith("/settings/"), component: Settings },
-  { when: () => true, component: () => "Not found" },
+  { when: () => true, component: () => h("p", {}, "Not found") },
 ]);
 ```
 

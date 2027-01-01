@@ -5,20 +5,18 @@ The `h` function is the **core DOM builder** of ignaJS. It creates DOM elements 
 ## Function Signature
 
 ```typescript
-h(
-  tag: string | ((props: any, children: Child[]) => Node | Node[] | null),
-  props?: object | null,
-  ...children: Child[]
-): Element | SVGElement | Node | Node[] | null
+h(tag: string, props?: object | null, ...children: Child[]): Element;
+h<P extends object>(tag: Component<P>, props?: P | null, ...children: Child[]): Node | Node[] | null;
+h(tag: Node): Node;
 ```
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| **`tag`** | `string` or `Function` | HTML/SVG tag name (e.g., `"div"`) or a component function. |
+| **`tag`** | `string`, `Function`, or `Node` | HTML/SVG tag name (e.g., `"div"`), a component function, or an existing DOM node (returned as-is). |
 | **`props`** | `object` | Optional. Attributes, event handlers, `ref`, `style`, etc. This argument is **always props**; pass `{}` or `null` when there are no props and put children after it. |
 | **`...children`** | `Child[]` | Optional. Text, nodes, arrays, or reactive functions. Variadic. |
 
-**Returns:** A DOM node, or an array of nodes when the tag is a component that returns an array.
+**Returns:** A DOM node, an existing node when `tag` is a `Node`, or an array of nodes when the tag is a component that returns an array.
 
 **SVG detection:** If `tag` is in the built-in SVG tag set (`svg`, `path`, `circle`, `g`, `defs`, `linearGradient`, ...), `h` uses `createElementNS` automatically. No `xmlns` prop required.
 
@@ -128,7 +126,7 @@ const App = () =>
   ]);
 ```
 
-### 6. Events
+### 7. Events
 
 Any prop starting with `on` becomes an event listener — the value goes straight to `addEventListener`, no magic in between:
 
@@ -150,9 +148,9 @@ input({ oninput: debounce(save, 300) });
 
 **No `emit` helper.** Events flow through props: the parent passes `onX` and the child calls `props.onX(...)` directly. Simpler, no magic.
 
-**Cleanup:** Component functions run inside an `effectScope`. When the component is unmounted, all its effects, listeners, and nested scopes are disposed automatically. If the component throws, the error is logged via `console.error` and an empty comment node is rendered in its place.
+**Cleanup:** Component functions run inside an `effectScope`. When the component is unmounted, all its effects, listeners, and nested scopes are disposed automatically. If the component throws, the error is logged via `console.error` and an error comment node is rendered in its place.
 
-### 7. SVG Elements
+### 8. SVG Elements
 
 SVG tags are detected by name. No namespace prop needed.
 
@@ -171,7 +169,7 @@ Attributes and reactive bindings work the same as HTML — everything goes throu
 | Prop | Behaviour |
 | :--- | :--- |
 | **`ref`** | Callback only: `ref: (el) => ...`. Provides direct access to the DOM node after creation. Object refs (`{ current }`) are ignored. If the node is unmounted, the reference is **not** automatically cleared — handle that yourself if needed. |
-| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. The handler is plain JS — wrap it yourself for modifiers (see [Event Helpers](utils.md)). Listeners are tracked and removed on cleanup. |
+| **`on*`** | Any prop starting with `on` is treated as an event listener. Case-insensitive: `onclick`, `onClick`, `onINPUT` all normalize to `addEventListener('click')`, `addEventListener('input')`. The value is passed straight to `addEventListener`, so pass a function (or an event listener object). The handler is plain JS — wrap it yourself for modifiers (see [Event Helpers](utils.md)). Listeners are tracked and removed on cleanup. |
 | **`class` / `className`** | Both aliases work. Accepts a string or a reactive function. For HTML, uses `el.className = ...`; for SVG, uses `setAttribute('class', ...)`. |
 | **`style`** | Accepts a **string** or an **object** (reactive or static). String → `setAttribute('style', ...)`. Object → per-property diffing with `el.style[p] = v` (camelCase) and `el.style.setProperty('--var', v)` for CSS variables. Values of `null` or `false` remove the property. |
 | **`value` / `checked`** | Plain attributes. No auto-binding. Assign directly or via a reactive getter, and wire `oninput` yourself for the reverse direction. `checked` is specially handled to sync the property + attribute. |
@@ -183,9 +181,8 @@ Attributes and reactive bindings work the same as HTML — everything goes throu
 `h()` applies defensive defaults that you can't accidentally disable through props:
 
 - **`innerHTML`, `outerHTML`, `srcdoc`** are **ignored**. Setting them via props has no effect. This prevents accidental XSS through reactive bindings.
-- **URL attributes** (`href`, `src`, `action`, `formAction`, `poster`, `data`, `xlink:href`) are **validated**: only `http:`, `https:`, `mailto:`, `tel:`, `blob:`, and `data:image/*` (on `<img>`, `<source>`, `<video>`, `<audio>`, `<track>`, `<input>`) are allowed. Invalid URLs are silently skipped.
+- **URL attributes** (`href`, `src`, `action`, `formAction`, `poster`, `data`, `xlink:href`) are **validated**: only `http:`, `https:`, `mailto:`, `tel:`, and `blob:` are allowed, plus `data:image/(png|jpeg|jpg|gif|webp|avif|bmp)` on the `src` attribute of `<img>`, `<source>`, `<video>`, `<audio>`, `<track>`, and `<input>`. Invalid URLs are silently skipped.
 - **`<a target="_blank">`** automatically gets `rel="noopener noreferrer"` if no `rel` is set.
-- **`on*` props** that are not functions log a `console.error` and are skipped.
 
 If you genuinely need raw HTML insertion, do it manually with a `ref`:
 

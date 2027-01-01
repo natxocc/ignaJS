@@ -6,14 +6,14 @@ The `mount` function is the entry point of your reactive world. It bridges the g
 
 ```typescript
 mount(
-  component: (props?: any) => Node | Node[] | null,
+  component: Component | Node | string,
   target: string | Element
 ): () => void
 ```
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| **`component`** | `Function` | Yes | A component function that returns a node, an array of nodes, or `null`. |
+| **`component`** | `Function`, `Node`, or `string` | Yes | A component function that returns a node, an array of nodes, or `null`; a ready-made DOM node (mounted as-is); or a tag name string (creates an empty element with that tag). |
 | **`target`** | `string` or `Element` | Yes | CSS selector (e.g., `"#app"`) or DOM element where the app will be mounted. |
 
 **Returns:** A **stop function**. Call it to dispose the app's root scope and clear the target. There is no runtime object, no `.destroy()` method, no `.container` property — just a plain function.
@@ -58,11 +58,14 @@ const stop = mount(Counter, '#sidebar-widget');
 
 ### 3. Dynamic tag or pre-built node
 
-`mount` accepts a component function. If you already have a node, wrap it in a function:
+`mount` accepts a component function, an existing `Node`, or a tag name string directly:
 
 ```javascript
 const myDiv = div('I am already a node');
-mount(() => myDiv, '#container');
+mount(myDiv, '#container');
+
+// Or create an empty element by tag name
+mount('section', '#container');
 ```
 
 Note: mounting a static node is possible but unusual — `h()` already lets you insert nodes anywhere in a tree. `mount` is designed for **component functions** that own their own reactive scope.
@@ -80,7 +83,7 @@ When you call `mount`, ignaJS performs these steps:
    An `effectScope()` wraps the component call. Every effect, event listener, and nested scope created during the render is registered inside this scope.
 
 3. **Render component**
-   `h(component, {})` is called. The result may be a single node, an array of nodes, or `null`. Arrays are filtered to remove falsy entries.
+   `h(component, {})` is called. The result may be a single node, an array of nodes, or `null`. `null`, `false`, and `true` entries are skipped; other values become text nodes.
 
 4. **Inject into target**
     The target's existing children are removed and their scopes/listeners cleaned up, then the new nodes are appended via `appendChild()`. This guarantees no orphaned listeners from a previous render.

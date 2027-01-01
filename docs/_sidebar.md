@@ -18,7 +18,6 @@
 
  * **Tooling**
     * [Vite HMR](hmr-vite.md)
-    * [VS Code Extension](https://open-vsx.org/extension/natxocc/ignajs-vscode)
 
 * **Guides**
   * [Building Components](components.md)

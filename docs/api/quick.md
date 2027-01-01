@@ -37,7 +37,7 @@ The whole ignaJS API at a glance. Each section links to its detail page, where t
 
 | API | What it does |
 | :--- | :--- |
-| `mount(component, target)` | Renders a component into a target and owns its root scope. Returns a **stop function**. No auto-replace on the same target — keep the stopper. |
+| `mount(component, target)` | Renders a component function, ready-made `Node`, or tag name string into a target and owns its root scope. Returns a **stop function**. No auto-replace on the same target — keep the stopper. |
 | `unmount(node)` | Manual removal of hand-made nodes: stops subtree scopes, runs `_cln` cleanups, detaches. Only needed outside the `h()` tree. |
 
 ## Patterns — no primitives needed

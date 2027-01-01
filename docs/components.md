@@ -7,16 +7,16 @@ A ignaJS component is a plain function that returns `Node | Node[] | null`. No c
 ```javascript
 import { h } from 'ignajs';
 
-const Badge = text => h('span', { class: 'badge' }, text);
+const Badge = (props, children) => h('span', { class: 'badge' }, children);
 
-Badge('new'); // → <span class="badge">new</span>
+Badge({}, ['new']); // → <span class="badge">new</span>
 ```
 
 Use a component wherever you would use `h()`:
 
 ```javascript
 // Direct call — it is just a function
-const node = Badge('new');
+const node = Badge({}, ['new']);
 
 // As an h() tag — the component runs inside an effect scope tied to its output,
 // so unmount() cleans it up like any other ignaJS node

@@ -3,7 +3,7 @@
 Blazing fast, zero-overhead, vanilla JS renderer with atomic reactivity.
 
 [![npm version](https://img.shields.io/npm/v/ignajs.svg)](https://www.npmjs.com/package/ignajs)
-![js size](https://img.shields.io/badge/js_size-~4_kB_brotli-blue)
+![js size](https://img.shields.io/badge/js_size-~5.6_kB_brotli-blue)
 [![license](https://img.shields.io/npm/l/ignajs)](https://github.com/natxocc/ignajs/blob/main/LICENSE)
 
 ---
@@ -23,7 +23,7 @@ That extra development time and the cognitive load of "learning the framework" i
 * **Lazy Computation:** `computed()` is lazy and verified with `checkDirty`. Effects don't re-run when a dependency's value didn't actually change.
 * **Build-Tool Agnostic:** Total freedom. Use it with **Vite, Webpack, or Rollup** for enterprise projects, or simply import it via a **`<script type="module">` tag** for rapid prototyping. No tooling required.
 * **Zero-Scale Bloat:** Unlike other frameworks where the bundle grows exponentially, ignaJS's footprint remains **flat and predictable**.
-* **Premium DX:** Forget boilerplate imports. ignaJS injects an elegant, functional syntax (`div()`, `button()`, `span()`) directly into your scope (via `exposeTags()`) for a **"Zero-Import"** workflow.
+* **Premium DX:** Forget boilerplate imports. Importing `ignajs/tags` injects an elegant, functional syntax (`div()`, `button()`, `span()`) directly into your scope for a **"Zero-Import"** workflow.
 * **Fully Loaded:** Built-in History Routing, **SVG support**, and automatic cleanup of listeners and scopes—all in a single file.
 * **No Memory Leaks:** Scopes cascade idempotently. Event listeners are tracked and removed with the node. Computeds die with their owners.
 
@@ -39,9 +39,7 @@ Create reactive components with a syntax that feels like Vanilla JS, but works l
 
 ```javascript
 import { signal, computed, mount } from "ignajs";
-import { exposeTags } from "ignajs/tags";
-
-exposeTags();
+import "ignajs/tags";
 
 const Counter = () => {
   const count = signal(0);
@@ -112,9 +110,7 @@ effect(() => {
 
 ```javascript
 import { h, mount } from "ignajs";
-import { exposeTags } from "ignajs/tags";
-
-exposeTags(); // → window.div, window.span, window.button, etc.
+import "ignajs/tags"; // → window.div, window.span, window.button, etc.
 
 // Static
 div({ class: "card" }, "Hello");
@@ -170,7 +166,7 @@ currentPath();       // pathname + search
 
 | Feature | **ignaJS** | React / Vue | Svelte |
 | :--- | :--- | :--- | :--- |
-| **Payload (Brotli)** | **~4KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
+| **Payload (Brotli)** | **~5.6KB** | ~30KB - 50KB | ~5KB (Compiled Runtime) |
 | **State Logic** | **Push-pull Signals** | Virtual DOM Diffing | Compiler Dirty Bits |
 | **Update Speed** | **Direct Node Access** | Component Re-render | Block Reconciliation |
 | **Dependencies** | **Zero** | Many | Build Toolchain |
@@ -212,7 +208,7 @@ See [Vite HMR](docs/hmr-vite.md) for details.
 ```html
 <script type="module">
   import { signal, mount } from "https://esm.sh/ignajs";
-  import { exposeTags } from "https://esm.sh/ignajs/tags";
+  import "https://esm.sh/ignajs/tags";
   // ...
 </script>
 ```

@@ -12,7 +12,7 @@ Dependency-free ESM reactive renderer: fine-grained signals, an `h()` hyperscrip
 ```js
 import { signal, computed, effect, effectScope, untrack, onMount,
          h, mount, unmount } from 'ignajs';
-import { exposeTags } from 'ignajs/tags';
+import 'ignajs/tags'; // installs div(), span(), … on window
 import { router, currentPath } from 'ignajs/router';
 ```
 
@@ -64,12 +64,12 @@ export default defineConfig({ plugins: [ignajs()] });
   `value` on `<select>` is deferred until options exist, so it works with a function prop.
 - **Function children** render as a reactive list at a comment anchor; null/false/true skipped; arrays flattened.
 - `style`: string or object (camelCase keys, `--custom` via setProperty). Boolean-ish props are set as DOM properties when possible.
-- Silent security: `innerHTML`/`outerHTML`/`srcdoc` props ignored; URL attrs (`href src action formaction poster data xlink:href`) allow only http(s)/mailto/tel/blob (+ safe `data:image/*` on media tags); `<a target="_blank">` auto-gets `rel="noopener noreferrer"`.
+- Silent security: `innerHTML`/`outerHTML`/`srcdoc` props ignored; URL attrs (`href src action formaction poster data xlink:href`) allow only http(s)/mailto/tel/blob (+ `data:image/(png|jpeg|jpg|gif|webp|avif|bmp)` on `src` of media tags); `<a target="_blank">` auto-gets `rel="noopener noreferrer"`.
 
 ## Mounting & lifecycle
 
-- Call `exposeTags(window)` once at startup → global tag helpers: `div(props, ...children)`, `span()`, … Tag helpers also accept a child as the first argument (`span('text')`) as sugar; `h()` itself does not.
-- `mount(component, target)` — clears the target (with cleanup), renders, returns a disposer. component may be a fn or a Node.
+- Importing `ignajs/tags` installs global tag helpers on `window`: `div(props, ...children)`, `span()`, … Tag helpers also accept a child as the first argument (`span('text')`) as sugar; `h()` itself does not. For a custom target (tests/SSR) use the exported `exposeTags(target)`.
+- `mount(component, target)` — clears the target (with cleanup), renders, returns a disposer. component may be a fn, a Node, or a tag name string.
 - `unmount(node)` — cleans scopes/listeners in the subtree, then removes it. **Never use plain `.remove()`** on ignaJS-rendered nodes: effects and listeners leak.
 - Named content ("slots") is userland, not an API: pass an object of functions as props — `Card({ header: () => h1('T') })` — and destructure inside the component. Guard optional ones with `?.()`.
 
@@ -101,7 +101,7 @@ mount(App, '#app'); // router() returns a hook Node — mount it directly
 
 ## Recipes
 
-Counter + reactive list (after `exposeTags(window)`):
+Counter + reactive list (after `import 'ignajs/tags'`):
 
 ```js
 const count = signal(0);
@@ -145,5 +145,5 @@ mount(() => div({},
 ## Scaffold & tests
 
 - New app: `bun scripts/new-app.ts <name> [--local /path/to/ignajs]` generates a verified SPA skeleton (zero-build dev server via importmap, `bun build` for prod, happy-dom harness) and runs install+test — exits non-zero if not green. Default dep is npm `latest`; use `--local` to develop against source.
-- Test pattern (repo suite lives in `test/`, run with `bun test`): set up happy-dom globals **before** importing ignajs — the core captures `document` at module evaluation time (`test/helpers/dom.js` singleton). Use `exposeTags(globalThis)` in app code so tag helpers resolve as bare identifiers in tests too.
+- Test pattern (repo suite lives in `test/`, run with `bun test`): set up happy-dom globals **before** importing ignajs — the core captures `document` at module evaluation time (`test/helpers/dom.js` singleton). Use `import { exposeTags } from 'ignajs/tags'; exposeTags(globalThis)` in tests so tag helpers resolve as bare identifiers too.
 - Route components re-create on every navigation; query-only changes do not re-create them.

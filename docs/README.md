@@ -26,7 +26,7 @@ ignaJS replaces slow template parsing with high-efficiency function calls. While
 <div class="feature-grid">
   <div class="feature-card"><h3>Functional</h3><p>No strings. No templates. Pure JS function calls for instant DOM mounting.</p></div>
   <div class="feature-card"><h3>Atomic</h3><p>Fine-grained signals update exactly what changes. No V-DOM diffing overhead.</p></div>
-  <div class="feature-card"><h3>Ultra-thin</h3><p>Under 4KB runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
+  <div class="feature-card"><h3>Ultra-thin</h3><p>~5.6KB brotli runtime. A fraction of the size of React, Vue, or even Svelte.</p></div>
   <div class="feature-card"><h3>Compiler-free</h3><p>Standard vanilla JS. What you write is what the browser executes. Period.</p></div>
 </div>
 
@@ -37,7 +37,7 @@ ignaJS replaces slow template parsing with high-efficiency function calls. While
   <div class="strike-card"><s>Others…</s></div>
 </div>
 
-<p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · Under 4 KB</p>
+<p class="virtue-row">Ergonomics · Performance · No build step · No compiler · Zero dependencies · Atomic reactivity · Pure JavaScript · ~5.6 KB brotli</p>
 
 ## ignaUI
 
@@ -47,15 +47,8 @@ Need ready-made components? **ignaUI** is a self-styling component library built
 npm install ignaui
 ```
 
-- [Documentation & demos](https://ignaui.natxocc.com/#/)
+- [Documentation & demos](https://ignaui.natxocc.com)
 - [Source code](https://github.com/natxocc/ignaui)
-
-## VS Code Extension
-
-Syntax highlighting and snippets for `div()`, `span()`, `input()`, `h()` and the rest of the render functions, right inside JavaScript and TypeScript. No build step, no server — just a TextMate grammar injected into the JS/TS grammar. Published on **Open VSX**, the open registry for VS Code extensions.
-
-- [Install on Open VSX](https://open-vsx.org/extension/natxocc/ignajs-vscode)
-- [Source code](https://github.com/natxocc/ignajs-vscode)
 
 ---
 

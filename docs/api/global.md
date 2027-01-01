@@ -129,8 +129,8 @@ import { mount, signal } from 'ignajs';
 import 'ignajs/tags';
 import { filteredTodos, addTodo, toggleTodo, filter } from "../store/todos.js";
 
-// Signal local al componente para el texto del input.
-// Definida FUERA del cuerpo de render para no recrearla en cada cambio.
+// Component-local signal for the input text.
+// Defined OUTSIDE the render body so it is not recreated on every change.
 const draft = signal("");
 
 const TodoApp = () =>

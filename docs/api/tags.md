@@ -24,15 +24,15 @@ button({ onclick: () => console.log('clicked') }, 'Click me');
 
 After that, you can write `div(...)`, `button(...)`, `span(...)` directly in any script that runs in the same global context.
 
-Need the helpers on an object other than `window` (an isolated test scope, SSR)? Call `exposeTags(target)` explicitly — for normal apps the import alone is all you need:
+Need the helpers on an object other than `window` (an isolated test scope, SSR)? Call `exposeTags(target)` explicitly — for normal apps the import alone is all you need. In a browser, importing the module has already installed them on `window`; in a non-DOM environment only the target gets them:
 
 ```javascript
 import { exposeTags } from 'ignajs/tags';
 
 const myScope = {};                // any object you own
-exposeTags(myScope);              // optional: custom target instead of window
+exposeTags(myScope);              // optional: extra custom target
 
-myScope.div({ class: 'card' }, 'Hello'); // helpers live on myScope, not window
+myScope.div({ class: 'card' }, 'Hello'); // helpers are also available on myScope
 ```
 
 If you prefer to avoid globals, use `h('div', ...)` — it's the underlying primitive and works identically:
@@ -221,7 +221,7 @@ textarea({ onkeydown: e => e.key === 'Tab' && e.preventDefault() });
 
 Listeners are stored on the element (`el._cln`) and removed automatically when the node is cleaned up via `unmount()`, a reactive child swap, or a scope dispose.
 
-> **Validation:** an `on*` prop whose value is not a function logs a `console.error` and is skipped. It does not break the render.
+> **Handler value:** the value is passed straight to `addEventListener`, so pass a function (or an object with `handleEvent`).
 
 ---
 
